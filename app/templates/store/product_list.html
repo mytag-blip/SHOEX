@@ -1,0 +1,152 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}Bộ sưu tập Giày Chính Hãng{% endblock %}
+{% block content %}
+
+<div style="margin:18px 0 8px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+  <div>
+    <div class="section-eyebrow">SHOEX FOOTWEAR CATALOG</div>
+    <h1 style="font-size:clamp(24px,3vw,34px);">Khám Phá Giày Chính Hãng ({{ total_items }} mẫu)</h1>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="btn btn-sm {% if not filters.category_id %}btn-primary{% else %}btn-secondary{% endif %}" href="/products">Tất cả</a>
+    {% for cat in categories %}
+      <a class="btn btn-sm {% if filters.category_id == cat.category_id %}btn-primary{% else %}btn-secondary{% endif %}" href="/products?category_id={{ cat.category_id }}">
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="catalog-layout">
+  <!-- LEFT SIDEBAR FILTER -->
+  <aside class="filter-sidebar" aria-label="Bộ lọc sản phẩm">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong style="font-size:15px;font-family:var(--font-display);">Bộ Lọc Tìm Kiếm</strong>
+      <a href="/products" style="font-size:12.5px;color:var(--text-secondary);text-decoration:underline;">Đặt lại</a>
+    </div>
+
+    <form method="get" action="/products">
+      <div class="filter-group">
+        <div class="filter-group-title">Từ khóa</div>
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Tên giày, SKU..." style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Danh mục</div>
+        <select name="category_id" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+          <option value="">Tất cả danh mục</option>
+          {% for cat in categories %}
+            <option value="{{ cat.category_id }}" {% if filters.category_id == cat.category_id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Thương hiệu</div>
+        <select name="brand" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+          <option value="">Tất cả thương hiệu</option>
+          {% for b in brands %}
+            <option value="{{ b }}" {% if filters.brand == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Size giày còn hàng</div>
+        <select name="shoe_size" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+          <option value="">Tất cả Size (38 - 44)</option>
+          {% for s in sizes %}
+            <option value="{{ s }}" {% if filters.shoe_size == s %}selected{% endif %}>Size {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Màu sắc</div>
+        <select name="color" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+          <option value="">Tất cả phối màu</option>
+          {% for c in colors %}
+            <option value="{{ c }}" {% if filters.color == c %}selected{% endif %}>Phối màu {{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Khoảng giá (VNĐ)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="number" name="min_price" value="{{ filters.min_price }}" placeholder="Từ..." min="0" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
+          <input type="number" name="max_price" value="{{ filters.max_price }}" placeholder="Đến..." min="0" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-group-title">Sắp xếp theo</div>
+        <select name="sort" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;">
+          <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Phổ biến & Bán chạy nhất</option>
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Mới ra mắt</option>
+          <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Giá: Thấp đến Cao</option>
+          <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Giá: Cao đến Thấp</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" type="submit" style="width:100%;">Áp dụng Bộ lọc</button>
+    </form>
+  </aside>
+
+  <!-- RIGHT CATALOG GRID -->
+  <section>
+    {% if products %}
+      <div class="product-grid">
+        {% for p in products %}
+          <a class="product-card" href="/products/{{ p.product_id }}">
+            <div class="product-thumb-wrap">
+              <span class="brand-tag">{{ p.brand }}</span>
+              {% if p.discount_percent > 0 %}
+                <span class="discount-tag">-{{ p.discount_percent }}%</span>
+              {% endif %}
+              <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" loading="lazy">
+            </div>
+            <div class="product-body">
+              <div class="product-cat-label">{{ p.category.name if p.category else p.brand }} · {{ p.sku }}</div>
+              <h2 class="product-title">{{ p.name }}</h2>
+              <div class="price-row">
+                <span class="price-current">{{ p.base_price|vnd }}</span>
+                {% if p.original_price and p.original_price > p.base_price %}
+                  <span class="price-old">{{ p.original_price|vnd }}</span>
+                {% endif %}
+              </div>
+              <div class="meta-row">
+                <span>Size: {{ p.available_sizes|join(', ') }}</span>
+                <span class="card-cta-text">Chọn Size →</span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      {% if pagination and pagination.total_pages > 1 %}
+        <nav class="pagination-bar" aria-label="Phân trang sản phẩm">
+          {% if pagination.has_prev %}
+            <a class="page-link" href="/products?page={{ pagination.page - 1 }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">← Trước</a>
+          {% endif %}
+          {% for p_num in range(1, pagination.total_pages + 1) %}
+            <a class="page-link {% if p_num == pagination.page %}active{% endif %}" href="/products?page={{ p_num }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">
+              {{ p_num }}
+            </a>
+          {% endfor %}
+          {% if pagination.has_next %}
+            <a class="page-link" href="/products?page={{ pagination.page + 1 }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">Tiếp →</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="card" style="text-align:center;padding:64px 24px;">
+        <h3 style="font-size:20px;margin-bottom:8px;">Không tìm thấy mẫu giày phù hợp với bộ lọc</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">Thử mở rộng khoảng giá, chọn size khác hoặc xem toàn bộ bộ sưu tập của SHOEX.</p>
+        <a class="btn btn-primary" href="/products">Xem tất cả Giày Chính Hãng</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+{% endblock %}

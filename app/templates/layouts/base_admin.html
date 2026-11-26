@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Quản trị{% endblock %} — SHOEX SaaS Admin & AI Control Center</title>
+  <link rel="stylesheet" href="/static/css/store.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Fixed SaaS Sidebar -->
+    <aside class="admin-sidebar" aria-label="Menu quản trị">
+      <a class="admin-brand" href="/admin">
+        <span class="brand-mark" style="background:var(--accent);color:var(--primary);width:32px;height:32px;font-size:16px;">S</span>
+        <span>SHOEX ADMIN<span class="brand-dot"></span></span>
+      </a>
+
+      <div class="admin-section-label">Điều hành & AI</div>
+      <a class="nav-item {% if request.url.path == '/admin' %}active{% endif %}" href="/admin">
+        <span>▣</span> <span>Tổng quan & AI Metrics</span>
+      </a>
+      <a class="nav-item {% if '/admin/orders' in request.url.path %}active{% endif %}" href="/admin/orders">
+        <span>⚡</span> <span>Đơn hàng & AI Priority</span>
+      </a>
+      <a class="nav-item {% if '/admin/order-logs' in request.url.path %}active{% endif %}" href="/admin/order-logs">
+        <span>✉</span> <span>Nhật ký Email (OrderLogs)</span>
+      </a>
+
+      <div class="admin-section-label">Thương mại & Kho</div>
+      <a class="nav-item {% if '/admin/products' in request.url.path %}active{% endif %}" href="/admin/products">
+        <span>👟</span> <span>Sản phẩm & Tồn kho Size/Màu</span>
+      </a>
+      <a class="nav-item {% if '/admin/categories' in request.url.path %}active{% endif %}" href="/admin/categories">
+        <span>▤</span> <span>Danh mục Giày</span>
+      </a>
+      <a class="nav-item {% if '/admin/customers' in request.url.path %}active{% endif %}" href="/admin/customers">
+        <span>☺</span> <span>Khách hàng & Tài khoản</span>
+      </a>
+
+      <div class="admin-section-label" style="margin-top:auto;">Liên kết Hệ thống</div>
+      <a class="nav-item" href="/">
+        <span>←</span> <span>Mở Cửa hàng Storefront</span>
+      </a>
+      <a class="nav-item" href="/docs" target="_blank">
+        <span>⌘</span> <span>Swagger REST API (/docs)</span>
+      </a>
+    </aside>
+
+    <!-- Main SaaS Workspace -->
+    <div class="admin-content-wrap">
+      <header class="admin-topbar">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--text-secondary);text-transform:uppercase;">
+            SHOEX ENTERPRISE CONSOLE · ITA203 AI PIPELINE
+          </div>
+          <strong style="font-family:var(--font-display);font-size:18px;">{% block heading %}Bảng Điều Khiển{% endblock %}</strong>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;">
+          <input
+            id="admin-table-search"
+            type="search"
+            placeholder="Tìm nhanh trên bảng hiện tại..."
+            aria-label="Tìm nhanh trên bảng"
+            style="height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg);font-size:13px;width:230px;"
+          >
+          {% if current_user %}
+            <span class="badge badge-status">{{ current_user.full_name }}</span>
+            <form method="post" action="/logout" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-secondary btn-sm" type="submit">Đăng xuất</button>
+            </form>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="admin-main">
+        {% if flashes %}
+          <div class="flash-list">
+            {% for f in flashes %}
+              <div class="flash {{ f.category }}">
+                <span>{{ f.message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

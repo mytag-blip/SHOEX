@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SHOEX{% endblock %} — Premium Sneaker & Performance Footwear Store</title>
+  <link rel="stylesheet" href="/static/css/store.css">
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <div class="container announcement-inner">
+      <div>
+        <span class="announcement-pill">AI EXPRESS</span>
+        <span>Miễn phí giao hàng toàn quốc · Đơn hàng VIP / Khẩn cấp được AI tự động ưu tiên xuất kho hỏa tốc</span>
+      </div>
+      <div class="announcement-links">
+        <a href="/products">Bộ sưu tập 2026</a>
+        <a href="/my-orders">Tra cứu đơn hàng</a>
+        <a href="/docs" target="_blank">OpenAPI (/docs)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Minimal Sneaker Store Header -->
+  <header class="store-header">
+    <div class="container header-main">
+      <a class="brand-logo" href="/" aria-label="SHOEX Trang chủ">
+        <span class="brand-mark">S</span>
+        <span>SHOEX<span class="brand-dot"></span></span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Điều hướng chính">
+        <a class="nav-link {% if request.url.path == '/' %}active{% endif %}" href="/">Trang chủ</a>
+        <a class="nav-link {% if request.url.path == '/products' and not request.query_params.get('category_id') %}active{% endif %}" href="/products">Tất cả Giày</a>
+        <a class="nav-link" href="/products?q=Nike">Nike</a>
+        <a class="nav-link" href="/products?q=Adidas">Adidas</a>
+        <a class="nav-link" href="/products?q=Jordan">Jordan</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a class="nav-link nav-link-accent" href="/admin">⚡ Quản trị AI</a>
+        {% endif %}
+      </nav>
+
+      <form class="header-search" method="get" action="/products" role="search">
+        <input type="text" name="q" value="{{ request.query_params.get('q', '') }}" placeholder="Tìm Pegasus, Air Force 1, Jordan 1, Ultraboost..." aria-label="Tìm kiếm giày">
+        <button type="submit" aria-label="Tìm kiếm">⌕</button>
+      </form>
+
+      <div class="header-actions">
+        {% if current_user %}
+          <a class="action-pill hide-on-mobile" href="/my-orders" title="Hồ sơ & Đơn hàng của tôi">
+            <span>☺</span>
+            <span>{{ current_user.full_name.split(' ')[-1] }}</span>
+          </a>
+          <form class="hide-on-mobile" method="post" action="/logout" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="action-pill" type="submit" title="Đăng xuất">Thoát</button>
+          </form>
+        {% else %}
+          <a class="action-pill hide-on-mobile" href="/login">Đăng nhập</a>
+        {% endif %}
+
+        <a class="action-pill cart-pill" href="/cart" aria-label="Giỏ hàng">
+          <span>Giỏ</span>
+          <span class="cart-badge">{{ cart_count }}</span>
+        </a>
+
+        <button id="mobile-menu-toggle" class="mobile-menu-btn" type="button" aria-label="Mở menu" aria-expanded="false">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Responsive Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="mobile-drawer">
+      <form method="get" action="/products" style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" name="q" value="{{ request.query_params.get('q', '') }}" placeholder="Tìm kiếm sneaker, size..." style="flex:1;padding:10px 14px;border:1px solid var(--border-strong);border-radius:999px;">
+        <button class="btn btn-primary btn-sm" type="submit">Tìm</button>
+      </form>
+      <div style="display:grid;gap:8px;">
+        <a class="nav-link" href="/">Trang chủ</a>
+        <a class="nav-link" href="/products">Tất cả Giày Chính Hãng</a>
+        <a class="nav-link" href="/my-orders">Hồ sơ & Đơn hàng của tôi</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a class="nav-link nav-link-accent" href="/admin">⚡ Bảng điều khiển SHOEX Admin</a>
+        {% endif %}
+        {% if not current_user %}
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            <a class="btn btn-primary btn-sm" href="/login" style="flex:1;">Đăng nhập</a>
+            <a class="btn btn-secondary btn-sm" href="/register" style="flex:1;">Đăng ký</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" style="min-height:68vh;">
+    {% if flashes %}
+      <div class="flash-list" role="region" aria-label="Thông báo">
+        {% for f in flashes %}
+          <div class="flash {{ f.category }}">
+            <span>{{ f.message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Multi-Column Editorial Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;margin-bottom:14px;">
+            <span class="brand-mark" style="background:var(--accent);color:var(--primary);">S</span>
+            <span>SHOEX.</span>
+          </div>
+          <p style="font-size:13.5px;color:#9E9E99;max-width:340px;margin:0 0 18px;">
+            Điểm đến dành cho cộng đồng yêu Sneaker & Giày thể thao hiệu năng cao. Tích hợp hệ thống Trí tuệ Nhân tạo phân loại ưu tiên đơn hàng và chăm sóc khách hàng VIP tự động.
+          </p>
+          <div style="font-size:12.5px;color:#BDBDB8;">
+            <b>Hotline VIP:</b> 1900 6868 · <b>Email:</b> concierge@shoex.vn
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Danh mục Giày</h4>
+          <ul>
+            <li><a href="/products?q=Pegasus">Running — Giày Chạy Bộ</a></li>
+            <li><a href="/products?q=Air+Force">Sneakers — Lifestyle Đường Phố</a></li>
+            <li><a href="/products?q=Jordan">Basketball — Giày Bóng Rổ</a></li>
+            <li><a href="/products?q=Mercurial">Sports / Football — Đá Bóng TF</a></li>
+            <li><a href="/products?q=Hunter">Walking & Casual — Đi Học & Công Sở</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Dịch vụ & Chính sách</h4>
+          <ul>
+            <li><a href="/my-orders">Theo dõi trạng thái đơn hàng</a></li>
+            <li><a href="/cart">Giỏ hàng & Thanh toán</a></li>
+            <li><a href="/products">Cam kết Chính hãng 100% Double-Box</a></li>
+            <li><a href="/products">Chính sách đổi size trong 14 ngày</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Công nghệ & Hệ thống</h4>
+          <ul>
+            <li><a href="/docs" target="_blank">FastAPI Swagger UI (/docs)</a></li>
+            <li><a href="/admin">SHOEX AI Control Center</a></li>
+            <li><span style="color:#777;">Scikit-learn Priority Model (.pkl)</span></li>
+            <li><span style="color:#777;">OpenAI Automated VIP Response</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 SHOEX Vietnam. Designed with Premium Minimal Sneaker Aesthetic.</div>
+        <div>FastAPI · SQLAlchemy 2.0 · Scikit-learn · OpenAI API · BackgroundTasks</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

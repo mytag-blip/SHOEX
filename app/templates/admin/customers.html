@@ -1,0 +1,43 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Quản lý Khách hàng{% endblock %}
+{% block heading %}Quản Lý Khách Hàng & Phân Quyền Hệ Thống ({{ users|length }}){% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>user_id</th>
+          <th>Họ và tên</th>
+          <th>Email đăng nhập</th>
+          <th>Số điện thoại</th>
+          <th>Địa chỉ giao nhận mặc định</th>
+          <th>Phân quyền</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr data-searchable>
+            <td><b>#{{ u.user_id }}</b></td>
+            <td><b>{{ u.full_name }}</b></td>
+            <td><code>{{ u.email }}</code></td>
+            <td>{{ u.phone or '—' }}</td>
+            <td>{{ u.default_address or '—' }}</td>
+            <td>
+              {% if u.role == 'admin' %}
+                <span class="badge badge-accent">ADMIN</span>
+              {% else %}
+                <span class="badge badge-status">CUSTOMER</span>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-COMPLETED">{{ 'Đang hoạt động' if u.is_active else 'Tạm khóa' }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,164 @@
+{
+  "dataset_path": "ml_training\\dataset\\shoe_orders_training.csv",
+  "total_samples": 540,
+  "train_samples": 432,
+  "test_samples": 108,
+  "class_distribution": {
+    "High": 180,
+    "Medium": 180,
+    "Low": 180
+  },
+  "selected_best_model": "RandomForestClassifier",
+  "selected_vectorizer": "TfidfVectorizer",
+  "count_vectorizer_rf_macro_f1": 1.0,
+  "artifacts_saved": {
+    "vectorizer_pkl": "app\\ai\\artifacts\\tfidf_vectorizer.pkl",
+    "model_pkl": "app\\ai\\artifacts\\priority_model.pkl"
+  },
+  "models_evaluation": {
+    "RandomForestClassifier": {
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "cv_5fold_macro_f1_mean": 1.0,
+      "per_class_metrics": {
+        "High": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Medium": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Low": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        }
+      },
+      "confusion_matrix_labels": [
+        "High",
+        "Medium",
+        "Low"
+      ],
+      "confusion_matrix": [
+        [
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          36
+        ]
+      ]
+    },
+    "LogisticRegression": {
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "cv_5fold_macro_f1_mean": 1.0,
+      "per_class_metrics": {
+        "High": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Medium": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Low": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        }
+      },
+      "confusion_matrix_labels": [
+        "High",
+        "Medium",
+        "Low"
+      ],
+      "confusion_matrix": [
+        [
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          36
+        ]
+      ]
+    },
+    "DecisionTreeClassifier": {
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "cv_5fold_macro_f1_mean": 1.0,
+      "per_class_metrics": {
+        "High": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Medium": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        },
+        "Low": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 36
+        }
+      },
+      "confusion_matrix_labels": [
+        "High",
+        "Medium",
+        "Low"
+      ],
+      "confusion_matrix": [
+        [
+          36,
+          0,
+          0
+        ],
+        [
+          0,
+          36,
+          0
+        ],
+        [
+          0,
+          0,
+          36
+        ]
+      ]
+    }
+  }
+}

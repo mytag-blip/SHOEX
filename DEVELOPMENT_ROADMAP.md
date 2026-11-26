@@ -1,0 +1,10 @@
+# DEVELOPMENT ROADMAP — Lộ trình Phát triển Tự động Dự án SHOEX
+
+| Giai đoạn (Stage) | Hạng mục Triển khai | Trạng thái |
+| :--- | :--- | :---: |
+| **Stage 1: Architecture & Database Schema** | Thiết kế kiến trúc, tạo 10 bảng trên `SHOEX_DB` (SQL Server) & kịch bản PostgreSQL (`SHOEX_DATABASE_SCHEMA.sql`), nạp dữ liệu mẫu idempotent (`SHOEX_SAMPLE_DATA_SQLSERVER.sql`) và kiểm thử toàn vẹn (`SHOEX_DATABASE_TEST.sql`). | `COMPLETED` |
+| **Stage 2: Core Config, Database Engine & SQLAlchemy 2.0 Models** | Xây dựng `app/core/config.py`, `app/core/database.py` (hỗ trợ cả SQL Server `SHOEX_DB` và Supabase cổng `6543`), `app/core/security.py`, `app/core/logging_config.py` và 10 SQLAlchemy 2.0 ORM Models trong `app/models/`. | `COMPLETED` |
+| **Stage 3: Machine Learning Pipeline (`.pkl`) & OpenAI BackgroundTasks** | Tạo tập dữ liệu huấn luyện `shoe_orders_training.csv` (540 mẫu), chạy `train_priority_model.py` (đánh giá Precision, Recall, F1, Confusion Matrix thật cho Random Forest, Logistic Regression, Decision Tree), xuất file `.pkl`, xây dựng `ml_classifier.py`, `openai_mailer.py` và `order_background.py`. | `COMPLETED` |
+| **Stage 4: Business Services & RESTful APIs (`/api/v1`)** | Xây dựng `product_service.py`, `cart_service.py`, `order_service.py`, `auth_service.py`, `storage_service.py`, `dashboard_service.py` và các FastAPI Routers có bảo mật `X-API-Key` + Swagger `/docs`. | `COMPLETED` |
+| **Stage 5: Server-Side Rendered Storefront & Admin Portal** | Xây dựng giao diện khách hàng SHOEX (Trang chủ, Danh sách & Lọc giày, Chi tiết giày chọn Size/Màu, Giỏ hàng, Đặt hàng, Theo dõi đơn & Xem Email AI) và giao diện Admin (Dashboard, CRUD Giày/Danh mục/Tồn kho, Đơn hàng AI, Nhật ký `OrderLogs` + Retry). | `COMPLETED` |
+| **Stage 6: Automated Integration Testing & Deployment Config** | Viết và chạy bộ kiểm thử tự động (`tests/`) kết nối trực tiếp vào `SHOEX_DB`, kiểm tra toàn bộ API, ML `.pkl`, `BackgroundTasks`, CSRF, `X-API-Key` và hoàn thiện `vercel.json`, `api/index.py`, `README.md`. | `COMPLETED` |

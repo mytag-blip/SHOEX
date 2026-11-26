@@ -1,0 +1,91 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}Giỏ hàng của bạn{% endblock %}
+{% block content %}
+
+<div style="margin:20px 0 18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div class="section-eyebrow">YOUR SHOPPING BAG</div>
+    <h1 style="font-size:28px;">Giỏ Hàng SHOEX ({{ cart.total_quantity }} đôi)</h1>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/products">← Tiếp tục chọn giày</a>
+</div>
+
+{% if cart.items %}
+  <div style="display:grid;grid-template-columns:1.6fr 0.9fr;gap:24px;align-items:start;">
+    <div class="card" style="padding:12px 24px;">
+      {% for item in cart.items %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:16px;min-width:240px;flex:1;">
+            <a href="/products/{{ item.product_id }}" style="width:88px;height:66px;border-radius:10px;overflow:hidden;background:var(--surface-subtle);flex-shrink:0;border:1px solid var(--border);">
+              <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width:100%;height:100%;object-fit:cover;">
+            </a>
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;">{{ item.brand }}</div>
+              <a href="/products/{{ item.product_id }}" style="font-weight:800;font-size:16px;color:var(--primary);">{{ item.product_name }}</a>
+              <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
+                <span class="badge badge-status">Size {{ item.shoe_size }}</span>
+                <span class="badge badge-status">{{ item.color }}</span>
+                <span style="font-size:12.5px;color:var(--text-secondary);">Đơn giá: <b>{{ item.unit_price|vnd }}</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:14px;">
+            <form method="post" action="/cart/update" style="display:flex;align-items:center;gap:6px;margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.stock }}" aria-label="Số lượng" style="width:64px;height:38px;text-align:center;border:1px solid var(--border-strong);border-radius:8px;font-weight:700;">
+              <button class="btn btn-secondary btn-sm" type="submit">Cập nhật</button>
+            </form>
+
+            <div style="min-width:115px;text-align:right;font-weight:800;font-size:16px;">
+              {{ item.subtotal|vnd }}
+            </div>
+
+            <form method="post" action="/cart/remove" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+              <button class="btn btn-danger btn-sm" type="submit" aria-label="Xóa khỏi giỏ">✕</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT SUMMARY CARD -->
+    <div class="card" style="position:sticky;top:94px;">
+      <h3 style="font-size:18px;margin-bottom:16px;">Tóm Tắt Đơn Hàng</h3>
+      <div style="display:grid;gap:12px;font-size:14px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Tổng số lượng</span>
+          <b>{{ cart.total_quantity }} đôi giày</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Đóng gói Double-Box</span>
+          <b style="color:var(--success);">Miễn phí</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Phân loại ưu tiên AI</span>
+          <span class="badge badge-accent">Tự động</span>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 22px;">
+        <span style="font-weight:700;">Tổng thanh toán</span>
+        <strong style="font-family:var(--font-display);font-size:26px;font-weight:900;">{{ cart.total_amount|vnd }}</strong>
+      </div>
+
+      <a class="btn btn-accent btn-lg" href="/checkout" style="width:100%;">
+        Tiến Hành Thanh Toán →
+      </a>
+    </div>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:64px 24px;">
+    <h3 style="font-size:22px;margin-bottom:8px;">Giỏ hàng của bạn đang trống</h3>
+    <p style="color:var(--text-secondary);margin-bottom:24px;">Khám phá các mẫu Sneaker & Giày chạy bộ mới nhất tại SHOEX.</p>
+    <a class="btn btn-primary btn-lg" href="/products">Khám phá Giày ngay →</a>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,67 @@
+"""Environment-driven application configuration for SHOEX."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from urllib.parse import quote_plus
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+class Settings:
+    APP_NAME: str = "SHOEX – AI E-Commerce Shoe Store"
+    APP_VERSION: str = "1.0.0"
+
+    # Database settings (Supports both Supabase PostgreSQL Port 6543 and Local SQL Server SHOEX_DB)
+    RAW_DATABASE_URL: str = os.getenv("DATABASE_URL", "").strip()
+    SQL_SERVER_HOST: str = os.getenv("SQL_SERVER_HOST", "KHOAMA").strip()
+    SQL_SERVER_DB: str = os.getenv("SQL_SERVER_DB", "SHOEX_DB").strip()
+    SQL_SERVER_DRIVER: str = os.getenv("SQL_SERVER_DRIVER", "ODBC Driver 18 for SQL Server").strip()
+
+    # OpenAI API Settings (ASM Module 3)
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "").strip()
+    OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
+
+    # Security Settings (ASM Criterion Y4)
+    APP_API_KEY: str = os.getenv("APP_API_KEY", "shoex-asm-secret-api-key-2026").strip()
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "shoex-super-secret-session-csrf-key-2026-ita203").strip()
+
+    # Supabase Storage Settings
+    SUPABASE_URL: str = os.getenv("SUPABASE_URL", "https://shoex.supabase.co").strip().rstrip("/")
+    SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    SUPABASE_STORAGE_BUCKET: str = os.getenv("SUPABASE_STORAGE_BUCKET", "shoex-product-images").strip()
+
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        """
+        Resolve SQLAlchemy 2.0 connection URL:
+        1. If DATABASE_URL is configured (e.g. Supabase PostgreSQL on Vercel port 6543),
+           normalize postgres:// or postgresql:// to postgresql+psycopg2://.
+        2. Otherwise, connect to local Microsoft SQL Server SHOEX_DB via pyodbc.
+        """
+        if self.RAW_DATABASE_URL:
+            url = self.RAW_DATABASE_URL
+            if url.startswith("postgres://"):
+                url = "postgresql+psycopg2://" + url[len("postgres://") :]
+            elif url.startswith("postgresql://"):
+                url = "postgresql+psycopg2://" + url[len("postgresql://") :]
+            return url
+
+        odbc_conn = (
+            f"DRIVER={{{self.SQL_SERVER_DRIVER}}};"
+            f"SERVER={self.SQL_SERVER_HOST};"
+            f"DATABASE={self.SQL_SERVER_DB};"
+            "Trusted_Connection=yes;"
+            "Encrypt=yes;"
+            "TrustServerCertificate=yes;"
+        )
+        return f"mssql+pyodbc:///?odbc_connect={quote_plus(odbc_conn)}"
+
+    @property
+    def is_postgres(self) -> bool:
+        return self.sqlalchemy_database_url.startswith("postgresql")
+
+
+settings = Settings()

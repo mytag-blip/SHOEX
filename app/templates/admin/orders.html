@@ -1,0 +1,143 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Quản lý Đơn hàng & Test AI{% endblock %}
+{% block heading %}Quản Lý Đơn Hàng & Phân Loại Độ Ưu Tiên AI (ASM Module 1, 2, 3){% endblock %}
+{% block content %}
+
+<!-- ASM DIRECT ORDER CREATOR -->
+<div class="card" style="border:2px solid var(--primary);">
+  <div class="card-header">
+    <div>
+      <div class="section-eyebrow">ASM DIRECT TEST CONSOLE</div>
+      <h3 style="font-size:19px;">⚡ Tạo Nhanh Đơn Hàng & Kích Hoạt AI Phân Loại (.pkl) + BackgroundTasks</h3>
+    </div>
+    <span class="badge badge-accent">TfidfVectorizer + RandomForest (.pkl)</span>
+  </div>
+  <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 16px;">
+    Nhập <code>customer_name</code> và <code>product_description</code>. Hệ thống tự động dự đoán nhãn <code>priority</code> (<b>High / Medium / Low</b>). Khi đơn hàng được phân loại là <b>High</b>, FastAPI <code>BackgroundTasks</code> sẽ tự động gọi <b>OpenAI API</b> soạn email và lưu vào bảng <b>OrderLogs</b>.
+  </p>
+
+  <form method="post" action="/admin/orders/create">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="field">
+        <label>Tên khách hàng (customer_name) *</label>
+        <input type="text" name="customer_name" required placeholder="VD: Trần Minh Quân (Khách VIP)">
+      </div>
+      <div class="field">
+        <label>Email khách hàng</label>
+        <input type="email" name="customer_email" placeholder="quan.vip@gmail.com">
+      </div>
+      <div class="field">
+        <label>Trạng thái (status)</label>
+        <select name="status">
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Shipping">Shipping</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tổng tiền (VNĐ)</label>
+        <input type="number" name="total_amount" value="5500000" min="0">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <label>Mô tả sản phẩm & Yêu cầu đơn hàng (product_description) *</label>
+      <textarea name="product_description" rows="2" required placeholder="VD: Air Jordan 1 Retro High OG Chicago (Size 42) x2 đôi. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp làm quà tặng sự kiện!"></textarea>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-accent" type="submit">⚡ Tạo Đơn & Chạy AI Phân Loại Ngay</button>
+    </div>
+  </form>
+</div>
+
+<!-- ORDERS DATA TABLE -->
+<div class="card">
+  <div class="card-header">
+    <h3 style="font-size:18px;">Danh Sách Đơn Hàng ({{ orders|length }})</h3>
+    <form method="get" action="/admin/orders" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select name="priority" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
+        <option value="">Tất cả Priority</option>
+        <option value="High" {% if filter_priority == 'High' %}selected{% endif %}>High Priority</option>
+        <option value="Medium" {% if filter_priority == 'Medium' %}selected{% endif %}>Medium Priority</option>
+        <option value="Low" {% if filter_priority == 'Low' %}selected{% endif %}>Low Priority</option>
+      </select>
+      <select name="status" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
+        <option value="">Tất cả Trạng thái</option>
+        {% for st in ['Pending', 'Confirmed', 'Shipping', 'Completed', 'Cancelled'] %}
+          <option value="{{ st }}" {% if filter_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-secondary btn-sm" type="submit">Lọc dữ liệu</button>
+      {% if filter_priority or filter_status %}
+        <a class="btn btn-secondary btn-sm" href="/admin/orders">Xóa lọc</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>order_id</th>
+          <th>customer_name</th>
+          <th>product_description</th>
+          <th>priority</th>
+          <th>status</th>
+          <th>OrderLogs</th>
+          <th>Cập nhật / Xóa</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr data-searchable>
+            <td>
+              <b>#{{ o.order_id }}</b>
+              <div style="font-size:12px;color:var(--text-secondary);">{{ o.total_amount|vnd }}</div>
+            </td>
+            <td>
+              <b>{{ o.customer_name }}</b>
+              {% if o.customer_email %}
+                <div style="font-size:12px;color:var(--text-secondary);">{{ o.customer_email }}</div>
+              {% endif %}
+            </td>
+            <td style="max-width:360px;">{{ o.product_description }}</td>
+            <td><span class="badge badge-{{ o.priority }}">{{ o.priority }}</span></td>
+            <td><span class="badge badge-status">{{ o.status }}</span></td>
+            <td>
+              {% if o.logs %}
+                <a href="/admin/order-logs" class="badge badge-{{ o.logs[0].log_status }}">{{ o.logs[0].log_status }}</a>
+              {% else %}
+                <span style="font-size:12px;color:var(--text-muted);">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="/admin/orders/{{ o.order_id }}/update" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="priority" aria-label="Độ ưu tiên" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                  <option value="High" {% if o.priority == 'High' %}selected{% endif %}>High</option>
+                  <option value="Medium" {% if o.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                  <option value="Low" {% if o.priority == 'Low' %}selected{% endif %}>Low</option>
+                </select>
+                <select name="status" aria-label="Trạng thái" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                  {% for st in ['Pending', 'Confirmed', 'Shipping', 'Completed', 'Cancelled'] %}
+                    <option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-secondary btn-sm" type="submit">Lưu</button>
+              </form>
+              <form method="post" action="/admin/orders/{{ o.order_id }}/delete" onsubmit="return confirm('Bạn có chắc muốn xóa đơn hàng #{{ o.order_id }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

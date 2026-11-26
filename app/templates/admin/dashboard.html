@@ -1,0 +1,175 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Tổng quan & AI Metrics{% endblock %}
+{% block heading %}Tổng Quan Hệ Thống & Hiệu Năng Mô Hình AI{% endblock %}
+{% block content %}
+
+<!-- 1. KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Tổng Doanh Thu Thực</div>
+    <div class="value">{{ metrics.total_revenue|vnd }}</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">
+      Tính trên {{ metrics.total_orders }} đơn hàng hợp lệ
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="label">Phân Loại Độ Ưu Tiên AI (.pkl)</div>
+    <div class="value">{{ metrics.total_orders }} đơn</div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+      <span class="badge badge-High">High: {{ metrics.priority_counts.High }}</span>
+      <span class="badge badge-Medium">Medium: {{ metrics.priority_counts.Medium }}</span>
+      <span class="badge badge-Low">Low: {{ metrics.priority_counts.Low }}</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="label">Tự Động Soạn Email (OrderLogs)</div>
+    <div class="value">{{ metrics.order_log_counts.total }} thư</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">
+      Hoàn tất: <b style="color:var(--success);">{{ metrics.order_log_counts.COMPLETED }}</b> ·
+      Chờ xử lý: <b style="color:var(--warning);">{{ metrics.order_log_counts.PENDING }}</b>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="label">Danh Mục & Tồn Kho Size/Màu</div>
+    <div class="value">{{ metrics.total_products }} mẫu giày</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">
+      Tổng tồn kho: <b>{{ metrics.total_stock }} đôi</b> · {{ metrics.total_customers }} khách hàng
+    </div>
+  </div>
+</div>
+
+<!-- 2. VISUAL AI PRIORITY DISTRIBUTION & QUICK ACTIONS -->
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-bottom:24px;">
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="section-eyebrow">AI ORDER PRIORITY DISTRIBUTION</div>
+        <h3 style="font-size:18px;">Tỷ Lệ Phân Bố Đơn Hàng Theo Mức Ưu Tiên AI</h3>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/admin/orders">+ Test Phân loại Đơn mới</a>
+    </div>
+
+    {% set total_ord = metrics.total_orders if metrics.total_orders > 0 else 1 %}
+    {% set pct_high = (metrics.priority_counts.High * 100 / total_ord)|round(1) %}
+    {% set pct_med  = (metrics.priority_counts.Medium * 100 / total_ord)|round(1) %}
+    {% set pct_low  = (metrics.priority_counts.Low * 100 / total_ord)|round(1) %}
+
+    <div class="priority-bar-track" role="img" aria-label="Biểu đồ tỷ lệ mức độ ưu tiên đơn hàng">
+      <div class="priority-seg-high" style="width:{{ pct_high }}%;" title="High Priority: {{ pct_high }}%"></div>
+      <div class="priority-seg-med" style="width:{{ pct_med }}%;" title="Medium Priority: {{ pct_med }}%"></div>
+      <div class="priority-seg-low" style="width:{{ pct_low }}%;" title="Low Priority: {{ pct_low }}%"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;font-size:13px;">
+      <div style="padding:12px;border-radius:10px;background:var(--danger-bg);color:var(--danger);">
+        <strong>HIGH ({{ pct_high }}%)</strong>
+        <div style="font-size:12px;margin-top:2px;">{{ metrics.priority_counts.High }} đơn VIP / Hỏa tốc → Kích hoạt OpenAI Email</div>
+      </div>
+      <div style="padding:12px;border-radius:10px;background:var(--warning-bg);color:#B45309;">
+        <strong>MEDIUM ({{ pct_med }}%)</strong>
+        <div style="font-size:12px;margin-top:2px;">{{ metrics.priority_counts.Medium }} đơn giao khung giờ hành chính</div>
+      </div>
+      <div style="padding:12px;border-radius:10px;background:var(--success-bg);color:var(--success);">
+        <strong>LOW ({{ pct_low }}%)</strong>
+        <div style="font-size:12px;margin-top:2px;">{{ metrics.priority_counts.Low }} đơn giao tiêu chuẩn tiết kiệm</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;background:var(--primary);color:var(--secondary);">
+    <span class="badge badge-accent" style="margin-bottom:10px;">ITA203 ASM PIPELINE STATUS</span>
+    <h3 style="color:#fff;font-size:19px;margin-bottom:8px;">Trạng Thái Mô Hình ML (.pkl) & BackgroundTasks</h3>
+    <p style="font-size:13.5px;color:#BDBDB8;margin:0 0 18px;">
+      Mô hình phân loại đang hoạt động trực tiếp từ file <code>app/ai/artifacts/priority_model.pkl</code> kết hợp <code>tfidf_vectorizer.pkl</code>.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-accent btn-sm" href="/admin/orders">Tạo Đơn AI (ASM Mode) →</a>
+      <a class="btn btn-secondary btn-sm" href="/admin/order-logs">Xem Bảng OrderLogs ({{ metrics.order_log_counts.total }})</a>
+    </div>
+  </div>
+</div>
+
+<!-- 3. ML EVALUATION BENCHMARK TABLE -->
+{% if ml_report %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="section-eyebrow">SCIKIT-LEARN MODEL EVALUATION REPORT</div>
+      <h3 style="font-size:18px;">So Sánh Thực Nghiệm 3 Mô Hình ML Theo Yêu Cầu ASM ({{ ml_report.total_samples }} mẫu)</h3>
+    </div>
+    <span class="badge badge-accent">{{ ml_report.selected_vectorizer }} + {{ ml_report.selected_best_model }}</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Thuật toán (ASM Module 2)</th>
+          <th>Test Accuracy</th>
+          <th>Test Macro F1</th>
+          <th>5-Fold CV F1</th>
+          <th>F1 (High Priority)</th>
+          <th>F1 (Medium)</th>
+          <th>F1 (Low)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m_name, m_data in ml_report.models_evaluation.items() %}
+          <tr data-searchable>
+            <td>
+              <b>{{ m_name }}</b>
+              {% if m_name == ml_report.selected_best_model %}
+                <span class="badge badge-accent" style="margin-left:6px;">Active .pkl</span>
+              {% endif %}
+            </td>
+            <td>{{ (m_data.test_accuracy * 100)|round(2) }}%</td>
+            <td><b>{{ m_data.test_macro_f1 }}</b></td>
+            <td>{{ m_data.cv_5fold_macro_f1_mean }}</td>
+            <td>{{ m_data.per_class_metrics.High.f1_score }}</td>
+            <td>{{ m_data.per_class_metrics.Medium.f1_score }}</td>
+            <td>{{ m_data.per_class_metrics.Low.f1_score }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- 4. RECENT ORDERS TABLE -->
+<div class="card">
+  <div class="card-header">
+    <h3 style="font-size:18px;">Đơn Hàng Gần Đây</h3>
+    <a class="btn btn-secondary btn-sm" href="/admin/orders">Xem toàn bộ đơn hàng →</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>order_id</th>
+          <th>customer_name</th>
+          <th>product_description</th>
+          <th>priority (AI)</th>
+          <th>status</th>
+          <th>Tổng tiền</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+          <tr data-searchable>
+            <td><b>#{{ o.order_id }}</b></td>
+            <td><b>{{ o.customer_name }}</b></td>
+            <td style="max-width:440px;">{{ o.product_description }}</td>
+            <td><span class="badge badge-{{ o.priority }}">{{ o.priority }}</span></td>
+            <td><span class="badge badge-status">{{ o.status }}</span></td>
+            <td><b>{{ o.total_amount|vnd }}</b></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

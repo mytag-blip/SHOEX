@@ -1,0 +1,65 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Nhật ký Email AI (OrderLogs){% endblock %}
+{% block heading %}Nhật Ký Soạn Thảo Email Tự Động Bằng OpenAI & BackgroundTasks (Bảng OrderLogs){% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="section-eyebrow">ASM MODULE 3 · BACKGROUNDTASKS & OPENAI LOGS</div>
+      <h3 style="font-size:18px;">Danh Sách Bản Ghi OrderLogs ({{ logs|length }})</h3>
+    </div>
+    <form method="get" action="/admin/order-logs" style="display:flex;gap:8px;">
+      <select name="log_status" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
+        <option value="">Tất cả Trạng thái</option>
+        <option value="COMPLETED" {% if filter_status == 'COMPLETED' %}selected{% endif %}>COMPLETED</option>
+        <option value="PENDING" {% if filter_status == 'PENDING' %}selected{% endif %}>PENDING</option>
+        <option value="PROCESSING" {% if filter_status == 'PROCESSING' %}selected{% endif %}>PROCESSING</option>
+        <option value="FAILED" {% if filter_status == 'FAILED' %}selected{% endif %}>FAILED</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" type="submit">Lọc</button>
+    </form>
+  </div>
+
+  {% for log in logs %}
+    <div style="border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;background:var(--bg);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:15px;">OrderLog #{{ log.log_id }}</strong>
+          <span>· Đơn hàng <b>#{{ log.order_id }}</b> {% if log.order %}({{ log.order.customer_name }}){% endif %}</span>
+          <span class="badge badge-{{ log.priority_level }}">Priority: {{ log.priority_level }}</span>
+          <span class="badge badge-{{ log.log_status }}">{{ log.log_status }}</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:12.5px;color:var(--text-secondary);">
+            Lần thử: <b>{{ log.attempt_count }}</b> · Nguồn: <b>{{ log.email_source or 'Chờ chạy' }}</b> · Model: <code>{{ log.ai_model_used or 'gpt-4o-mini' }}</code>
+          </span>
+          <form method="post" action="/admin/order-logs/{{ log.log_id }}/retry" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-primary btn-sm" type="submit">↻ Chạy / Thử lại AI Email</button>
+          </form>
+        </div>
+      </div>
+
+      {% if log.email_subject %}
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">✉ Tiêu đề: {{ log.email_subject }}</div>
+          <pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:13.5px;margin:0;color:var(--text-primary);line-height:1.6;">{{ log.email_content }}</pre>
+        </div>
+      {% else %}
+        <div style="background:var(--surface);border:1px dashed var(--border-strong);border-radius:10px;padding:14px;font-size:13.5px;color:var(--text-secondary);">
+          Bản ghi đang ở trạng thái <b>{{ log.log_status }}</b>. Bấm nút <b>"Chạy / Thử lại AI Email"</b> để thực thi BackgroundTasks gọi OpenAI soạn thảo email phản hồi ngay.
+        </div>
+      {% endif %}
+
+      {% if log.error_message %}
+        <div style="margin-top:10px;font-size:12px;color:#B45309;">
+          <b>Ghi chú hệ thống / Fallback:</b> {{ log.error_message }}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

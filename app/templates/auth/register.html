@@ -1,0 +1,53 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}Đăng ký Thành viên{% endblock %}
+{% block content %}
+
+<div style="max-width:520px;margin:40px auto;">
+  <div class="card" style="padding:32px;">
+    <div class="section-eyebrow">JOIN SHOEX CLUB</div>
+    <h1 style="font-size:26px;margin-bottom:8px;">Tạo Tài Khoản Thành Viên</h1>
+    <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 22px;">
+      Tự động khởi tạo Giỏ hàng cá nhân 1-1 và hưởng đặc quyền ưu tiên xử lý đơn hàng bằng AI.
+    </p>
+
+    <form method="post" action="/register">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>Họ và tên *</label>
+        <input type="text" name="full_name" value="{{ full_name or '' }}" required maxlength="150" placeholder="Nguyễn Văn A">
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>Địa chỉ Email *</label>
+        <input type="email" name="email" value="{{ email or '' }}" required maxlength="150" placeholder="email@example.com">
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>Mật khẩu *</label>
+        <input type="password" name="password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
+      </div>
+
+      <div class="form-grid" style="margin-bottom:20px;">
+        <div class="field">
+          <label>Số điện thoại</label>
+          <input type="text" name="phone" value="{{ phone or '' }}" maxlength="20" placeholder="0912345678">
+        </div>
+        <div class="field">
+          <label>Địa chỉ giao giày mặc định</label>
+          <input type="text" name="default_address" value="{{ default_address or '' }}" maxlength="500" placeholder="Quận 1, TP. Hồ Chí Minh">
+        </div>
+      </div>
+
+      <button class="btn btn-accent btn-lg" type="submit" style="width:100%;">
+        Đăng Ký Thành Viên SHOEX →
+      </button>
+    </form>
+
+    <p style="text-align:center;font-size:13.5px;margin:20px 0 0;color:var(--text-secondary);">
+      Đã có tài khoản? <a href="/login" style="color:var(--primary);font-weight:800;text-decoration:underline;">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+
+{% endblock %}

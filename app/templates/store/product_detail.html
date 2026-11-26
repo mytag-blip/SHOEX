@@ -1,0 +1,167 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+
+<nav aria-label="Breadcrumb" style="font-size:13px;color:var(--text-secondary);margin:14px 0 18px;">
+  <a href="/">Trang chủ</a> &nbsp;/&nbsp;
+  <a href="/products">Giày Chính Hãng</a>
+  {% if product.category %}
+    &nbsp;/&nbsp; <a href="/products?category_id={{ product.category_id }}">{{ product.category.name }}</a>
+  {% endif %}
+  &nbsp;/&nbsp; <strong style="color:var(--primary);">{{ product.name }}</strong>
+</nav>
+
+<div class="pdp-grid">
+  <!-- LEFT: LARGE GALLERY + 3 STUDIO ANGLE THUMBNAILS -->
+  <div class="pdp-gallery">
+    <div class="pdp-main-stage">
+      <img id="pdp-main-image" src="{{ product.primary_image_url }}" alt="{{ product.name }}">
+    </div>
+    <div class="pdp-thumbs" role="list" aria-label="Góc chụp sản phẩm">
+      {% for img_url in product.gallery_image_urls %}
+        <button type="button" class="pdp-thumb-btn {% if loop.first %}active{% endif %}" data-src="{{ img_url }}" aria-label="Xem góc chụp {{ loop.index }}">
+          <img src="{{ img_url }}" alt="{{ product.name }} góc {{ loop.index }}">
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- RIGHT: PRODUCT DETAILS & INTERACTIVE SIZE/COLOR PILLS -->
+  <div class="pdp-info-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge badge-accent">{{ product.brand }}</span>
+        {% if product.category %}
+          <span class="badge badge-status">{{ product.category.name }}</span>
+        {% endif %}
+      </div>
+      <span style="font-size:12.5px;color:var(--text-secondary);">
+        SKU: <strong id="variant-sku-display">{{ product.sku }}</strong> · Đã bán <b>{{ product.sold_count }}</b>
+      </span>
+    </div>
+
+    <h1 style="font-size:clamp(24px,2.8vw,32px);margin-bottom:6px;">{{ product.name }}</h1>
+
+    <div class="pdp-price-box">
+      <span id="variant-price-display" style="font-family:var(--font-display);font-size:30px;font-weight:900;color:var(--primary);">
+        {{ product.base_price|vnd }}
+      </span>
+      {% if product.original_price and product.original_price > product.base_price %}
+        <span style="text-decoration:line-through;color:var(--text-muted);font-size:16px;">{{ product.original_price|vnd }}</span>
+        <span class="badge badge-High">Tiết kiệm {{ product.discount_percent }}%</span>
+      {% endif %}
+    </div>
+
+    <p style="color:#3F3F3C;font-size:14.5px;line-height:1.65;margin:0 0 24px;">
+      {{ product.description }}
+    </p>
+
+    {% if product.variants %}
+      <form method="post" action="/cart/add">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <!-- Interactive Pill Selector for Size & Color -->
+        <div style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label for="variant-select" style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">
+              Chọn Phân Loại (Size & Phối Màu)
+            </label>
+            <span id="variant-stock-display" style="font-size:12.5px;font-weight:700;color:var(--success);">
+              Còn {{ product.total_stock }} đôi sẵn sàng giao ngay
+            </span>
+          </div>
+
+          <div class="variant-pill-grid" role="radiogroup" aria-label="Chọn Size và Màu giày">
+            {% for v in product.variants %}
+              {% if v.is_active %}
+                <button
+                  type="button"
+                  class="variant-pill {% if loop.first and v.stock > 0 %}is-selected{% endif %} {% if v.stock <= 0 %}is-out{% endif %}"
+                  data-variant-id="{{ v.variant_id }}"
+                  {% if v.stock <= 0 %}disabled title="Phân loại này tạm hết hàng"{% endif %}
+                >
+                  Size {{ v.shoe_size }} · {{ v.color }}
+                  {% if v.stock <= 0 %}(Hết hàng){% endif %}
+                </button>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <!-- Accessible Select synced with Variant Pills -->
+          <select id="variant-select" name="variant_id" required style="margin-top:10px;width:100%;padding:10px 14px;border:1px solid var(--border-strong);border-radius:10px;font-size:13.5px;background:var(--bg);">
+            {% for v in product.variants %}
+              {% if v.is_active %}
+                <option
+                  value="{{ v.variant_id }}"
+                  data-stock="{{ v.stock }}"
+                  data-price="{{ v.effective_price|vnd }}"
+                  data-vsku="{{ v.variant_sku or product.sku }}"
+                  {% if v.stock <= 0 %}disabled{% endif %}
+                >
+                  Size {{ v.shoe_size }} — Màu {{ v.color }} ({{ v.effective_price|vnd }} · Còn {{ v.stock }} đôi)
+                </option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Quantity Stepper & CTA Buttons -->
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">SỐ LƯỢNG</div>
+            <div class="qty-stepper">
+              <button type="button" data-qty-step="-1" data-target="pdp-qty-input" aria-label="Giảm số lượng">−</button>
+              <input id="pdp-qty-input" type="number" name="quantity" value="1" min="1" max="20" required aria-label="Số lượng mua">
+              <button type="button" data-qty-step="1" data-target="pdp-qty-input" aria-label="Tăng số lượng">＋</button>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;gap:12px;margin-top:18px;min-width:240px;">
+            <button class="btn btn-secondary btn-lg" type="submit" name="buy_now" value="0" style="flex:1;">
+              ＋ Thêm vào Giỏ
+            </button>
+            <button class="btn btn-accent btn-lg" type="submit" name="buy_now" value="1" style="flex:1;">
+              Mua Ngay →
+            </button>
+          </div>
+        </div>
+      </form>
+    {% else %}
+      <div class="flash error">Sản phẩm này hiện đang tạm hết biến thể Size & Màu.</div>
+    {% endif %}
+
+    <!-- Shipping & Authenticity Guarantees -->
+    <div style="border-top:1px solid var(--border);padding-top:18px;display:grid;gap:10px;font-size:13px;color:var(--text-secondary);">
+      <div>✔ <b>Đóng gói Double-Box:</b> Bảo vệ hộp giày nguyên vẹn 100% khi vận chuyển.</div>
+      <div>✔ <b>AI Priority Routing:</b> Đơn hàng ghi chú giao gấp/VIP được phân loại ưu tiên tự động.</div>
+      <div>✔ <b>Đổi Size miễn phí 14 ngày:</b> Hỗ trợ đổi size tận nơi nếu mang chưa vừa chân.</div>
+    </div>
+  </div>
+</div>
+
+{% if related_products %}
+  <div class="section-head">
+    <div>
+      <div class="section-eyebrow">YOU MAY ALSO LIKE</div>
+      <h2 class="section-title">Sản Phẩm Cùng Phân Khúc</h2>
+    </div>
+  </div>
+  <div class="product-grid">
+    {% for rp in related_products %}
+      <a class="product-card" href="/products/{{ rp.product_id }}">
+        <div class="product-thumb-wrap">
+          <span class="brand-tag">{{ rp.brand }}</span>
+          <img src="{{ rp.primary_image_url }}" alt="{{ rp.name }}" loading="lazy">
+        </div>
+        <div class="product-body">
+          <div class="product-cat-label">{{ rp.sku }}</div>
+          <h3 class="product-title">{{ rp.name }}</h3>
+          <div class="price-row">
+            <span class="price-current">{{ rp.base_price|vnd }}</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

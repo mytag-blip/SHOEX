@@ -1,0 +1,65 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Quản lý Danh mục Giày{% endblock %}
+{% block heading %}Quản Lý Danh Mục Giày Chính Hãng{% endblock %}
+{% block content %}
+
+<div class="card">
+  <h3 style="font-size:18px;margin-bottom:14px;">＋ Thêm Danh Mục Giày Mới</h3>
+  <form method="post" action="/admin/categories/create">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="field">
+        <label>Tên danh mục *</label>
+        <input type="text" name="name" required placeholder="VD: Giày Tennis & Pickleball">
+      </div>
+      <div class="field">
+        <label>Slug định danh URL *</label>
+        <input type="text" name="slug" required placeholder="VD: giay-tennis-pickleball">
+      </div>
+      <div class="field">
+        <label>Mô tả danh mục</label>
+        <input type="text" name="description" placeholder="Mô tả đặc trưng dòng giày">
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" type="submit">Thêm Danh Mục</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3 style="font-size:18px;margin-bottom:14px;">Danh Sách Danh Mục ({{ categories|length }})</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>category_id</th>
+          <th>Tên danh mục</th>
+          <th>Slug</th>
+          <th>Mô tả</th>
+          <th>Số lượng mẫu giày</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+          <tr data-searchable>
+            <td><b>#{{ cat.category_id }}</b></td>
+            <td><b>{{ cat.name }}</b></td>
+            <td><code>{{ cat.slug }}</code></td>
+            <td>{{ cat.description or '—' }}</td>
+            <td><span class="badge badge-status">{{ cat.products|length }} sản phẩm</span></td>
+            <td>
+              <form method="post" action="/admin/categories/{{ cat.category_id }}/delete" onsubmit="return confirm('Xóa danh mục {{ cat.name }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

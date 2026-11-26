@@ -1,0 +1,141 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Quản lý Sản phẩm & Tồn kho{% endblock %}
+{% block heading %}Quản Lý Sản Phẩm Giày, Ảnh Supabase Storage & Tồn Kho Size/Màu{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="section-eyebrow">NEW FOOTWEAR PRODUCT</div>
+      <h3 style="font-size:18px;">＋ Thêm Sản Phẩm Giày Mới</h3>
+    </div>
+  </div>
+
+  <form method="post" action="/admin/products/create" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="field">
+        <label>Danh mục *</label>
+        <select name="category_id" required>
+          {% for cat in categories %}
+            <option value="{{ cat.category_id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Mã SKU *</label>
+        <input type="text" name="sku" required placeholder="VD: SHX-SNK-011">
+      </div>
+      <div class="field">
+        <label>Tên mẫu giày *</label>
+        <input type="text" name="name" required placeholder="VD: Nike Dunk Low Retro Panda">
+      </div>
+      <div class="field">
+        <label>Thương hiệu *</label>
+        <input type="text" name="brand" required placeholder="Nike, Adidas, Jordan, New Balance...">
+      </div>
+      <div class="field">
+        <label>Giá bán hiện tại (VNĐ) *</label>
+        <input type="number" name="base_price" required min="1000" value="2850000">
+      </div>
+      <div class="field">
+        <label>Giá niêm yết gốc (VNĐ)</label>
+        <input type="number" name="original_price" min="1000" value="3200000">
+      </div>
+      <div class="field">
+        <label>Size khởi tạo</label>
+        <input type="text" name="shoe_size" value="41" required>
+      </div>
+      <div class="field">
+        <label>Phối màu khởi tạo</label>
+        <input type="text" name="color" value="Đen Trắng" required>
+      </div>
+      <div class="field">
+        <label>Số lượng tồn kho (&ge; 0)</label>
+        <input type="number" name="stock" value="20" min="0" required>
+      </div>
+      <div class="field">
+        <label>Upload Ảnh lên Supabase Storage</label>
+        <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+      <div class="field">
+        <label>Hoặc nhập Public Image URL</label>
+        <input type="text" name="primary_image_url" placeholder="https://shoex.supabase.co/storage/v1/object/public/...">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <label>Mô tả kỹ thuật & chất liệu giày *</label>
+      <textarea name="description" rows="2" required placeholder="Mô tả công nghệ đế đệm, chất liệu thân giày, độ bám sân..."></textarea>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" type="submit">Lưu Sản Phẩm Giày</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 style="font-size:18px;">Danh Mục Sản Phẩm & Quản Lý Tồn Kho Theo Size/Màu ({{ products|length }} mẫu)</h3>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hình ảnh</th>
+          <th>SKU & Tên Giày</th>
+          <th>Giá bán</th>
+          <th>Biến thể (Size · Màu · Tồn kho)</th>
+          <th>Cập nhật / Thêm Size & Màu</th>
+          <th>Xóa</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr data-searchable>
+            <td style="width:92px;">
+              <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            </td>
+            <td>
+              <span class="badge badge-status">{{ p.brand }}</span>
+              <code style="font-size:12px;margin-left:6px;">{{ p.sku }}</code>
+              <div style="font-weight:800;font-size:15px;margin-top:4px;">{{ p.name }}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Đã bán: {{ p.sold_count }} · Tổng kho: <b>{{ p.total_stock }} đôi</b></div>
+            </td>
+            <td>
+              <b style="font-size:15px;">{{ p.base_price|vnd }}</b>
+              {% if p.original_price %}<br><small style="text-decoration:line-through;color:var(--text-muted);">{{ p.original_price|vnd }}</small>{% endif %}
+            </td>
+            <td>
+              {% for v in p.variants %}
+                <div style="font-size:12.5px;margin-bottom:5px;">
+                  <span class="badge badge-status">Size {{ v.shoe_size }}</span>
+                  <b>{{ v.color }}</b>: <span style="font-weight:800;color:var(--success);">{{ v.stock }} đôi</span>
+                </div>
+              {% endfor %}
+            </td>
+            <td>
+              <form method="post" action="/admin/products/{{ p.product_id }}/variants" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="text" name="shoe_size" placeholder="Size" required style="width:58px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                <input type="text" name="color" placeholder="Phối màu" required style="width:105px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                <input type="number" name="stock" placeholder="Kho" min="0" required style="width:68px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                <button class="btn btn-secondary btn-sm" type="submit">Lưu Kho</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/admin/products/{{ p.product_id }}/delete" onsubmit="return confirm('Xóa sản phẩm {{ p.name }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

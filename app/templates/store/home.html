@@ -1,0 +1,206 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+
+<!-- 1. HERO SECTION — PREMIUM SNEAKER EDITORIAL -->
+<section class="hero-showcase">
+  <div>
+    <div class="hero-eyebrow">
+      <span>●</span>
+      <span>SHOEX 2026 PERFORMANCE & STREETWEAR DROP</span>
+    </div>
+    <h1 class="hero-title">
+      Bứt Phá Tốc Độ.<br>
+      <span>Định Hình Phong Cách.</span>
+    </h1>
+    <p class="hero-desc">
+      Từ những đôi giày chạy marathon đệm khí đỉnh cao đến biểu tượng sneaker giới hạn. Hệ thống AI của SHOEX tự động nhận diện đơn hàng ưu tiên cao để đóng gói Double-Box và giao hỏa tốc ngay trong ngày.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn btn-accent btn-lg" href="/products">Khám phá Bộ sưu tập →</a>
+      {% if hero_product %}
+        <a class="btn btn-secondary btn-lg" href="/products/{{ hero_product.product_id }}" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">
+          Xem {{ hero_product.name }}
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <strong>100% Authentic</strong>
+        <span>Kiểm định chính hãng & Double-Box</span>
+      </div>
+      <div class="hero-metric">
+        <strong>AI Priority</strong>
+        <span>Phân loại & ưu tiên đơn VIP tự động</span>
+      </div>
+      <div class="hero-metric">
+        <strong>2H Express</strong>
+        <span>Giao nhanh nội thành cho đơn High Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual-card">
+    {% if hero_product %}
+      <a href="/products/{{ hero_product.product_id }}">
+        <img src="{{ hero_product.primary_image_url }}" alt="{{ hero_product.name }}">
+      </a>
+      <div class="hero-floating-tag">
+        <div>
+          <span class="badge badge-accent">{{ hero_product.brand }} · LIMITED</span>
+          <div style="font-weight:800;font-size:17px;color:#fff;margin-top:6px;">{{ hero_product.name }}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:20px;font-weight:900;color:var(--accent);">{{ hero_product.base_price|vnd }}</div>
+          <a href="/products/{{ hero_product.product_id }}" style="font-size:12.5px;color:#D4D4D0;text-decoration:underline;">Chọn Size ngay →</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 2. CATEGORY SECTION (Running, Sneakers, Basketball, Sports, Walking) -->
+<div class="section-head">
+  <div>
+    <div class="section-eyebrow">CURATED COLLECTIONS</div>
+    <h2 class="section-title">Khám Phá Theo Dòng Giày</h2>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/products">Xem toàn bộ danh mục →</a>
+</div>
+
+<div class="category-bento">
+  {% set cat_Badges = ['RUNNING', 'SNEAKERS', 'BASKETBALL', 'SPORTS / TF', 'WALKING / CASUAL'] %}
+  {% for cat in categories %}
+    <a class="category-tile" href="/products?category_id={{ cat.category_id }}">
+      <div class="category-tile-top">
+        <span class="category-icon">0{{ loop.index }}</span>
+        <span class="badge badge-status">{{ cat_Badges[loop.index0] if loop.index0 < 5 else 'FOOTWEAR' }}</span>
+      </div>
+      <div>
+        <h3>{{ cat.name }}</h3>
+        <p>{{ cat.description or 'Bộ sưu tập giày chính hãng tuyển chọn.' }}</p>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- 3. FEATURED PRODUCTS -->
+<div class="section-head">
+  <div>
+    <div class="section-eyebrow">FEATURED DROPS</div>
+    <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/products">Xem tất cả ({{ featured_products|length }}+) →</a>
+</div>
+
+<div class="product-grid">
+  {% for p in featured_products %}
+    <a class="product-card" href="/products/{{ p.product_id }}">
+      <div class="product-thumb-wrap">
+        <span class="brand-tag">{{ p.brand }}</span>
+        {% if p.discount_percent > 0 %}
+          <span class="discount-tag">-{{ p.discount_percent }}%</span>
+        {% endif %}
+        <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" loading="lazy">
+      </div>
+      <div class="product-body">
+        <div class="product-cat-label">{{ p.category.name if p.category else p.brand }} · SKU {{ p.sku }}</div>
+        <h3 class="product-title">{{ p.name }}</h3>
+        <div class="price-row">
+          <span class="price-current">{{ p.base_price|vnd }}</span>
+          {% if p.original_price and p.original_price > p.base_price %}
+            <span class="price-old">{{ p.original_price|vnd }}</span>
+          {% endif %}
+        </div>
+        <div class="meta-row">
+          <span>Đã bán {{ p.sold_count }} · Kho {{ p.total_stock }}</span>
+          <span class="card-cta-text">Chi tiết →</span>
+        </div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- 4. PROMOTIONAL BANNER -->
+<section class="promo-banner">
+  <div style="max-width:620px;">
+    <span class="badge badge-accent" style="margin-bottom:12px;">SHOEX AI CONCIERGE · HIGH PRIORITY SERVICE</span>
+    <h2 style="color:#fff;font-size:clamp(24px,3vw,34px);margin-bottom:10px;">Cần Giày Gấp Cho Giải Đấu Hoặc Quà Tặng Sự Kiện?</h2>
+    <p style="color:#BDBDB8;margin:0;font-size:15px;">
+      Chỉ cần ghi chú yêu cầu giao gấp hoặc VIP ở bước Thanh toán. Mô hình Học máy của SHOEX sẽ tự động phân loại đơn hàng ở mức <b>High Priority</b> và kích hoạt trợ lý OpenAI gửi xác nhận điều phối hỏa tốc ngay lập tức.
+    </p>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a class="btn btn-accent btn-lg" href="/products">Mua sắm & Trải nghiệm ngay</a>
+  </div>
+</section>
+
+<!-- 5. BEST SELLERS -->
+<div class="section-head">
+  <div>
+    <div class="section-eyebrow">TOP RATED BY RUNNERS & SNEAKERHEADS</div>
+    <h2 class="section-title">Top Giày Bán Chạy Nhất</h2>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/products?sort=popular">Bảng xếp hạng →</a>
+</div>
+
+<div class="product-grid">
+  {% for p in best_sellers %}
+    <a class="product-card" href="/products/{{ p.product_id }}">
+      <div class="product-thumb-wrap">
+        <span class="brand-tag">TOP #{{ loop.index }} · {{ p.brand }}</span>
+        <span class="discount-tag">{{ p.sold_count }} đã bán</span>
+        <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" loading="lazy">
+      </div>
+      <div class="product-body">
+        <div class="product-cat-label">{{ p.category.name if p.category else p.brand }}</div>
+        <h3 class="product-title">{{ p.name }}</h3>
+        <div class="price-row">
+          <span class="price-current">{{ p.base_price|vnd }}</span>
+          {% if p.original_price and p.original_price > p.base_price %}
+            <span class="price-old">{{ p.original_price|vnd }}</span>
+          {% endif %}
+        </div>
+        <div class="meta-row">
+          <span>Size: {{ p.available_sizes|join(', ') }}</span>
+          <span class="card-cta-text">Mua ngay →</span>
+        </div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- 6. BRAND STORY -->
+<div class="section-head">
+  <div>
+    <div class="section-eyebrow">THE SHOEX STANDARD</div>
+    <h2 class="section-title">Vì Sao Cộng Đồng Sneaker Chọn SHOEX?</h2>
+  </div>
+</div>
+
+<div class="brand-story-grid">
+  <div class="story-card">
+    <span class="story-num">01</span>
+    <h3 style="font-size:18px;margin-bottom:8px;">Tuyển Chọn Chính Hãng & Double-Box</h3>
+    <p style="color:var(--text-secondary);font-size:14px;margin:0;">
+      Mỗi đôi giày tại SHOEX đều được kiểm tra đường may, keo đế, phụ kiện và đóng gói 2 lớp hộp tiêu chuẩn bảo vệ form hộp nguyên bản.
+    </p>
+  </div>
+  <div class="story-card">
+    <span class="story-num">02</span>
+    <h3 style="font-size:18px;margin-bottom:8px;">Tồn Kho Thực Theo Từng Size & Màu</h3>
+    <p style="color:var(--text-secondary);font-size:14px;margin:0;">
+      Quản lý biến thể chính xác tới từng kích cỡ (38–44) và phối màu. Không bao giờ báo ảo, chốt giá cố định tại đúng thời điểm đặt mua.
+    </p>
+  </div>
+  <div class="story-card">
+    <span class="story-num">03</span>
+    <h3 style="font-size:18px;margin-bottom:8px;">Trí Tuệ Nhân Tạo Phân Loại Đơn Hàng</h3>
+    <p style="color:var(--text-secondary);font-size:14px;margin:0;">
+      Kết hợp Scikit-learn Vectorizer/Classifier (.pkl) và OpenAI API trong BackgroundTasks để không một đơn hàng khẩn cấp nào bị chậm trễ.
+    </p>
+  </div>
+</div>
+
+{% endblock %}
