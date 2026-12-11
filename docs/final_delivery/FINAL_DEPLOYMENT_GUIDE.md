@@ -46,7 +46,11 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ## 3. Cấu hình Supabase PostgreSQL (Cloud Database)
 
 1. Tạo project mới trên [Supabase](https://supabase.com/).
-2. Vào **SQL Editor** và chạy script tạo bảng PostgreSQL đã chuẩn hóa tại [database/postgres/schema_postgres.sql](file:///E:/CNTT/SHOEX/database/postgres/schema_postgres.sql) (nếu có file seed PostgreSQL thì nạp thêm dữ liệu mẫu).
+2. Vào **SQL Editor**, mở **New query**, dán và chạy lần lượt 2 file (theo đúng thứ tự):
+   1. [database/postgres/SHOEX_DATABASE_SCHEMA.sql](../../database/postgres/SHOEX_DATABASE_SCHEMA.sql): tạo 10 bảng, CHECK constraints, index và trigger `updated_at`. Các dòng `NOTICE: trigger ... does not exist, skipping` ở lần chạy đầu là bình thường.
+   2. [database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql](../../database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql): nạp dữ liệu mẫu (5 danh mục, 6 tài khoản, 10 sản phẩm, 20 biến thể, 4 đơn hàng, 2 OrderLogs). Script idempotent: chạy lại nhiều lần không tạo dòng trùng.
+   - Kiểm tra: cuối file seed có sẵn câu `SELECT ... COUNT(*)` (đang để trong comment) để đối chiếu số dòng.
+   - Tài khoản demo sau khi seed: `admin@shoex.vn` / `admin123`, `minh.nguyen@gmail.com` / `customer123`.
 3. Lấy chuỗi kết nối **Transaction Pooler (Supavisor Port 6543)**:
    ```text
    postgresql+psycopg2://postgres.<project_ref>:<PASSWORD>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require
@@ -82,3 +86,25 @@ Dự án đã sẵn sàng cho Vercel với:
   1. Lưu bản ghi `OrderLog` trạng thái `PENDING` ngay trong transaction tạo/cập nhật đơn hàng trước khi trả response.
   2. Giới hạn timeout gọi OpenAI ở mức `6.0s` (async non-blocking `httpx.AsyncClient`).
   3. Cung cấp nút **Retry** trên `/admin/order-logs` và endpoint `POST /api/v1/order-logs/{log_id}/retry` (có chống chạy trùng B6) để kích hoạt lại bất kỳ bản ghi `PENDING`/`FAILED` nào nếu Serverless function bị cắt sớm.
+
+### Các bước deploy
+1. Đẩy mã nguồn lên một repository GitHub (không commit file `.env`).
+2. Trên [Vercel](https://vercel.com/) chọn **Add New → Project**, import repository đó. Vercel tự đọc `vercel.json` nên không cần chỉnh Build Settings.
+3. Mở **Settings → Environment Variables**, thêm các biến ở bảng trên (tối thiểu `DATABASE_URL`, `SECRET_KEY`, `APP_API_KEY`; thêm `OPENAI_API_KEY` để demo email do OpenAI soạn).
+4. Bấm **Deploy**. Trong build log, kiểm tra bước cài `requirements.txt` thành công và kích thước function không vượt giới hạn của Vercel (scikit-learn, numpy và scipy chiếm phần lớn dung lượng).
+5. Nếu đổi biến môi trường sau khi deploy, vào **Deployments → Redeploy** để biến mới có hiệu lực.
+
+---
+
+## 5. Kiểm tra bản deploy (bằng chứng cho tiêu chí Y3)
+
+Sau khi có link `https://<ten-app>.vercel.app`, chạy smoke test từ máy local:
+```powershell
+python scripts/smoke_test_deploy.py --base-url https://<ten-app>.vercel.app --api-key <APP_API_KEY> --report docs/final_delivery/smoke_test_result.json
+```
+Script kiểm tra 7 bước: health check (phải báo `dialect=postgresql`), các trang web SSR, API catalog đọc từ Supabase, chặn sai/thiếu `X-API-Key` (401), dự đoán priority bằng model `.pkl`, luồng tạo đơn `High` → `BackgroundTasks` → `OrderLogs` `COMPLETED`, và tự xóa đơn test. File JSON kết quả có thể đính kèm vào bài nộp.
+
+- Nếu bước `OrderLogs` báo dừng ở `PENDING`/`PROCESSING`, nghĩa là Vercel đã dừng function trước khi BackgroundTask chạy xong. Khi đó dùng nút **Retry** ở `/admin/order-logs` và ghi nhận hiện tượng này trong báo cáo (đây là điểm so sánh sync/async/background task trên serverless mà đề bài yêu cầu đánh giá).
+- Chạy thử cùng script với server local (`--base-url http://127.0.0.1:8000`) để so sánh.
+
+Kết quả kiểm chứng trước khi deploy (PostgreSQL 16 chạy local thay cho Supabase): xem [POSTGRES_VERIFICATION_REPORT.md](POSTGRES_VERIFICATION_REPORT.md).

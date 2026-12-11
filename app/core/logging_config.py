@@ -7,6 +7,12 @@ import sys
 
 def setup_logging(level: str = "INFO") -> logging.Logger:
     logger = logging.getLogger("shoex")
+    # Windows console/file redirection defaults to cp1252, which drops Vietnamese log lines.
+    if hasattr(sys.stdout, "reconfigure") and (sys.stdout.encoding or "").lower() not in ("utf-8", "utf8"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
     if not logger.handlers:
         handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter(

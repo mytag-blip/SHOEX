@@ -44,7 +44,7 @@ SHOEX/
 │   ├── static/                 # Tài nguyên tĩnh (CSS, JS, ảnh SVG)
 │   └── templates/              # Giao diện HTML Jinja2 (store, admin, auth, layouts)
 ├── database/                   # Kịch bản SQL (tách riêng theo hệ quản trị)
-│   ├── postgres/               # Schema cho Supabase PostgreSQL
+│   ├── postgres/               # Schema + dữ liệu mẫu cho Supabase PostgreSQL
 │   └── sqlserver/              # Schema, dữ liệu mẫu & kiểm thử cho SQL Server
 ├── docs/                       # Tài liệu dự án & tài nguyên môn học
 │   ├── architecture/           # Tổng quan, kiến trúc & quyết định kỹ thuật
@@ -53,6 +53,7 @@ SHOEX/
 │   ├── planning/               # Lộ trình, trạng thái & danh sách task
 │   └── reports/                # Báo cáo kiểm thử & báo cáo UI/UX
 ├── ml_training/                # Dữ liệu, script huấn luyện & báo cáo đánh giá ML
+├── scripts/                    # Công cụ vận hành (smoke test bản deploy Vercel)
 ├── tests/                      # Kiểm thử đơn vị & kiểm thử tích hợp tự động
 ├── .env.example                # Mẫu biến môi trường
 ├── .gitignore
@@ -92,4 +93,10 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```powershell
 $env:PYTHONPATH="E:\CNTT\SHOEX"
 python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+### 3.5. Deploy lên Vercel + Supabase và kiểm tra
+Làm theo [docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md](docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md) (mục 3–5), sau đó chạy:
+```powershell
+python scripts/smoke_test_deploy.py --base-url https://<ten-app>.vercel.app --api-key <APP_API_KEY>
 ```
