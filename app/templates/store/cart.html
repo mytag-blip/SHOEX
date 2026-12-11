@@ -10,10 +10,10 @@
   <a class="btn btn-secondary btn-sm" href="/products">← Tiếp tục chọn giày</a>
 </div>
 
-{% if cart.items %}
-  <div style="display:grid;grid-template-columns:1.6fr 0.9fr;gap:24px;align-items:start;">
+{% if cart['items'] %}
+  <div class="cart-layout">
     <div class="card" style="padding:12px 24px;">
-      {% for item in cart.items %}
+      {% for item in cart['items'] %}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:16px;min-width:240px;flex:1;">
             <a href="/products/{{ item.product_id }}" style="width:88px;height:66px;border-radius:10px;overflow:hidden;background:var(--surface-subtle);flex-shrink:0;border:1px solid var(--border);">

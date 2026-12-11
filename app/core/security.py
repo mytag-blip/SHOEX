@@ -24,11 +24,10 @@ api_key_header = APIKeyHeader(
 )
 
 
-def hash_password(plain_password: str, salt: str | None = None) -> str:
+def hash_password(plain_password: str, salt: str | None = None, iterations: int = 260000) -> str:
     """Hash a password using PBKDF2-HMAC-SHA256 (compatible with seeded format)."""
     if not salt:
         salt = secrets.token_hex(8)
-    iterations = 260000
     dk = hashlib.pbkdf2_hmac(
         "sha256",
         plain_password.encode("utf-8"),
@@ -60,11 +59,25 @@ def verify_password(plain_password: str, stored_hash: str) -> bool:
 
     parts = stored_hash.split("$")
     if len(parts) == 3 and parts[0].startswith("pbkdf2:sha256:"):
+        try:
+            iterations = int(parts[0].split(":")[-1])
+        except ValueError:
+            iterations = 260000
         salt = parts[1]
-        recomputed = hash_password(plain_password, salt=salt)
+        recomputed = hash_password(plain_password, salt=salt, iterations=iterations)
         return secrets.compare_digest(recomputed, stored_hash)
 
     return False
+
+
+def sanitize_redirect_url(target: str | None, fallback: str = "/") -> str:
+    """Allow only safe relative internal paths (blocks open redirects like //evil.com or http://...)."""
+    if not target:
+        return fallback
+    cleaned = target.strip()
+    if cleaned.startswith("/") and not cleaned.startswith("//") and not cleaned.startswith("/\\"):
+        return cleaned
+    return fallback
 
 
 def verify_api_key(api_key: str | None = Security(api_key_header)) -> str:

@@ -5,20 +5,22 @@ Server-Side Rendered Web UI (Storefront & Admin Portal).
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.core.config import settings
+from app.core.config import APP_DIR, settings
 from app.core.logging_config import logger
-from app.routers import api_orders, api_products, web_admin, web_auth, web_store
+from app.routers.api import orders as api_orders, products as api_products
+from app.routers.web import admin as web_admin, auth as web_auth, store as web_store
 
-APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
+if not STATIC_DIR.exists():
+    try:
+        STATIC_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -38,8 +40,17 @@ app.add_middleware(
     session_cookie="shoex_session",
     max_age=86400 * 7,
     same_site="lax",
-    https_only=False,
+    https_only=settings.is_production,
 )
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -62,10 +73,21 @@ async def custom_http_exception_handler(request: Request, exc: HTTPException):
             status_code=exc.status_code,
             content={"success": False, "detail": exc.detail},
         )
-    return JSONResponse(
+    from app.routers.web.helpers import render_page
+
+    return render_page(
+        request,
+        "error.html",
+        {"status_code": exc.status_code, "detail": exc.detail},
         status_code=exc.status_code,
-        content={"success": False, "detail": exc.detail},
     )
 
+
+if settings.is_production and settings.insecure_default_secrets:
+    logger.warning(
+        "SECURITY WARNING: Production environment is using default/weak secrets (%s). "
+        "Please configure strong values in Vercel Environment Variables.",
+        ", ".join(settings.insecure_default_secrets),
+    )
 
 logger.info("Initialized FastAPI Application: %s v%s", settings.APP_NAME, settings.APP_VERSION)

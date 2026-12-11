@@ -126,16 +126,17 @@
 
       {% if pagination and pagination.total_pages > 1 %}
         <nav class="pagination-bar" aria-label="Phân trang sản phẩm">
+          {% set filter_qs = "&q=" ~ (filters.q|urlencode) ~ "&category_id=" ~ (filters.category_id or '') ~ "&brand=" ~ (filters.brand|urlencode) ~ "&shoe_size=" ~ (filters.shoe_size|urlencode) ~ "&color=" ~ (filters.color|urlencode) ~ "&min_price=" ~ (filters.min_price|urlencode) ~ "&max_price=" ~ (filters.max_price|urlencode) ~ "&sort=" ~ (filters.sort|urlencode) %}
           {% if pagination.has_prev %}
-            <a class="page-link" href="/products?page={{ pagination.page - 1 }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">← Trước</a>
+            <a class="page-link" href="/products?page={{ pagination.page - 1 }}{{ filter_qs }}">← Trước</a>
           {% endif %}
           {% for p_num in range(1, pagination.total_pages + 1) %}
-            <a class="page-link {% if p_num == pagination.page %}active{% endif %}" href="/products?page={{ p_num }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">
+            <a class="page-link {% if p_num == pagination.page %}active{% endif %}" href="/products?page={{ p_num }}{{ filter_qs }}">
               {{ p_num }}
             </a>
           {% endfor %}
           {% if pagination.has_next %}
-            <a class="page-link" href="/products?page={{ pagination.page + 1 }}&q={{ filters.q }}&category_id={{ filters.category_id or '' }}&brand={{ filters.brand }}&shoe_size={{ filters.shoe_size }}&color={{ filters.color }}&sort={{ filters.sort }}">Tiếp →</a>
+            <a class="page-link" href="/products?page={{ pagination.page + 1 }}{{ filter_qs }}">Tiếp →</a>
           {% endif %}
         </nav>
       {% endif %}

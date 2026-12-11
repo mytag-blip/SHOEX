@@ -23,6 +23,7 @@ def _build_engine():
             db_url,
             poolclass=NullPool,
             pool_pre_ping=True,
+            connect_args={"connect_timeout": 10},
             future=True,
         )
 

@@ -8,18 +8,54 @@ Supports both:
 from __future__ import annotations
 
 from decimal import Decimal
+import threading
 from fastapi import BackgroundTasks
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.ai.ml_classifier import predict_order_priority
 from app.ai.preprocessor import build_product_description_from_items
+from app.core.config import settings
 from app.core.logging_config import logger
 from app.models.order import Order, OrderDetail
 from app.models.order_log import OrderLog
-from app.models.product import ProductVariant
+from app.models.product import Product, ProductVariant
+from app.schemas.order_schema import EMAIL_REGEX, MAX_ORDER_AMOUNT
 from app.services.cart_service import compute_cart_summary, get_or_create_user_cart
-from app.tasks.order_background import process_high_priority_order_task
+from app.tasks.order_background import (
+    process_high_priority_order_task,
+    process_high_priority_order_task_async,
+)
+
+VALID_PRIORITIES = {"High", "Medium", "Low"}
+VALID_STATUSES = {"Pending", "Confirmed", "Shipping", "Completed", "Cancelled"}
+VALID_PAYMENT_METHODS = {"COD", "BANK_TRANSFER"}
+
+# Per-order in-process mutex complementing DB row-level locks (PostgreSQL FOR UPDATE / SQL Server UPDLOCK)
+# so concurrent threads in the same worker (including SQLite tests) serialize High-priority log decisions.
+_ORDER_LOCKS_GUARD = threading.Lock()
+_ORDER_LOCKS: dict[int, threading.Lock] = {}
+
+
+def _get_order_lock(order_id: int) -> threading.Lock:
+    with _ORDER_LOCKS_GUARD:
+        lock = _ORDER_LOCKS.get(order_id)
+        if lock is None:
+            lock = threading.Lock()
+            _ORDER_LOCKS[order_id] = lock
+        return lock
+
+
+def _lock_order_for_update(db: Session, order_id: int) -> Order | None:
+    """Acquire a dialect-appropriate row lock on orders(order_id) without schema changes."""
+    stmt = select(Order).where(Order.order_id == order_id)
+    bind = db.get_bind()
+    dialect_name = bind.dialect.name if bind is not None else ""
+    if dialect_name == "postgresql":
+        stmt = stmt.with_for_update()
+    elif dialect_name == "mssql":
+        stmt = stmt.with_hint(Order, "WITH (UPDLOCK, ROWLOCK)")
+    return db.scalars(stmt).first()
 
 
 def list_orders(
@@ -27,7 +63,14 @@ def list_orders(
     priority: str | None = None,
     status: str | None = None,
     user_id: int | None = None,
+    limit: int | None = None,
+    offset: int = 0,
 ) -> list[Order]:
+    if offset < 0:
+        raise ValueError("Giá trị offset không được là số âm.")
+    if limit is not None and limit < 1:
+        raise ValueError("Giá trị limit phải lớn hơn hoặc bằng 1.")
+
     stmt = (
         select(Order)
         .options(
@@ -43,7 +86,27 @@ def list_orders(
         stmt = stmt.where(Order.user_id == user_id)
 
     stmt = stmt.order_by(Order.order_id.desc())
+    if offset > 0:
+        stmt = stmt.offset(offset)
+    if limit is not None:
+        stmt = stmt.limit(limit)
     return list(db.scalars(stmt).unique().all())
+
+
+def count_orders(
+    db: Session,
+    priority: str | None = None,
+    status: str | None = None,
+    user_id: int | None = None,
+) -> int:
+    stmt = select(func.count(Order.order_id))
+    if priority and priority in {"High", "Medium", "Low"}:
+        stmt = stmt.where(Order.priority == priority)
+    if status and status in {"Pending", "Confirmed", "Shipping", "Completed", "Cancelled"}:
+        stmt = stmt.where(Order.status == status)
+    if user_id is not None:
+        stmt = stmt.where(Order.user_id == user_id)
+    return int(db.scalar(stmt) or 0)
 
 
 def get_order_by_id(db: Session, order_id: int) -> Order | None:
@@ -77,22 +140,48 @@ def create_asm_order(
     If `priority == 'High'`, inserts an initial OrderLog(log_status='PENDING') in the same transaction
     and schedules `process_high_priority_order_task` in FastAPI BackgroundTasks.
     """
-    clean_desc = product_description.strip()
-    if priority_override in {"High", "Medium", "Low"}:
+    clean_name = (customer_name or "").strip()
+    if not clean_name:
+        raise ValueError("Tên khách hàng không được để trống hoặc chỉ chứa khoảng trắng.")
+    if len(clean_name) > 150:
+        raise ValueError("Tên khách hàng không được vượt quá 150 ký tự.")
+
+    clean_desc = (product_description or "").strip()
+    if len(clean_desc) < 3:
+        raise ValueError("Mô tả sản phẩm và yêu cầu đơn hàng phải có ít nhất 3 ký tự hợp lệ.")
+
+    if status not in VALID_STATUSES:
+        raise ValueError("Trạng thái đơn hàng không hợp lệ. Chỉ chấp nhận: Pending, Confirmed, Shipping, Completed, Cancelled.")
+
+    if priority_override is not None:
+        if priority_override not in VALID_PRIORITIES:
+            raise ValueError("Mức độ ưu tiên không hợp lệ. Chỉ chấp nhận: High, Medium, Low.")
         predicted_priority = priority_override
     else:
         predicted_priority = predict_order_priority(clean_desc)
 
+    if payment_method not in VALID_PAYMENT_METHODS:
+        raise ValueError("Phương thức thanh toán không hợp lệ. Chỉ chấp nhận: COD, BANK_TRANSFER.")
+
+    if total_amount < Decimal("0.00") or total_amount > MAX_ORDER_AMOUNT:
+        raise ValueError("Tổng tiền đơn hàng phải nằm trong khoảng từ 0 đến 9.999.999.999,99 VNĐ.")
+
+    clean_email: str | None = None
+    if customer_email and customer_email.strip():
+        clean_email = customer_email.strip()
+        if len(clean_email) > 150 or ".." in clean_email or not EMAIL_REGEX.match(clean_email):
+            raise ValueError("Địa chỉ email khách hàng không đúng định dạng hợp lệ.")
+
     order = Order(
-        customer_name=customer_name.strip(),
+        customer_name=clean_name,
         product_description=clean_desc,
         priority=predicted_priority,
-        status=status if status in {"Pending", "Confirmed", "Shipping", "Completed", "Cancelled"} else "Pending",
+        status=status,
         user_id=user_id,
-        customer_email=customer_email.strip() if customer_email else None,
-        customer_phone=customer_phone.strip() if customer_phone else None,
-        shipping_address=shipping_address.strip() if shipping_address else None,
-        payment_method=payment_method if payment_method in {"COD", "BANK_TRANSFER"} else "COD",
+        customer_email=clean_email,
+        customer_phone=customer_phone.strip() if customer_phone and customer_phone.strip() else None,
+        shipping_address=shipping_address.strip() if shipping_address and shipping_address.strip() else None,
+        payment_method=payment_method,
         total_amount=total_amount,
     )
     db.add(order)
@@ -105,7 +194,7 @@ def create_asm_order(
             priority_level="High",
             log_status="PENDING",
             attempt_count=0,
-            ai_model_used="gpt-4o-mini",
+            ai_model_used=settings.OPENAI_MODEL or "gpt-4o-mini",
         )
         db.add(order_log)
         db.flush()
@@ -115,8 +204,8 @@ def create_asm_order(
 
     if predicted_priority == "High":
         if background_tasks is not None:
-            logger.info("Scheduling BackgroundTask for High-priority Order #%s (log_id=%s)", order.order_id, pending_log_id)
-            background_tasks.add_task(process_high_priority_order_task, order.order_id, pending_log_id)
+            logger.info("Scheduling Async BackgroundTask for High-priority Order #%s (log_id=%s)", order.order_id, pending_log_id)
+            background_tasks.add_task(process_high_priority_order_task_async, order.order_id, pending_log_id)
         else:
             # Synchronous fallback if called outside a request with BackgroundTasks
             process_high_priority_order_task(order.order_id, pending_log_id)
@@ -151,19 +240,33 @@ def checkout_cart_to_order(
     items_for_desc = summary["items"]
     total_amount: Decimal = summary["total_amount"]
 
-    # Verify stock and deduct
+    # Verify stock and deduct atomically via conditional UPDATE (prevents overselling race conditions)
     for cart_item in cart.items:
-        variant = db.get(ProductVariant, cart_item.variant_id)
-        if not variant or not variant.is_active:
-            raise ValueError("Một sản phẩm trong giỏ đã ngừng kinh doanh.")
-        if variant.stock < cart_item.quantity:
+        res = db.execute(
+            update(ProductVariant)
+            .where(
+                ProductVariant.variant_id == cart_item.variant_id,
+                ProductVariant.is_active == True,
+                ProductVariant.stock >= cart_item.quantity,
+            )
+            .values(stock=ProductVariant.stock - cart_item.quantity)
+        )
+        if res.rowcount != 1:
+            db.rollback()
+            variant = db.get(ProductVariant, cart_item.variant_id)
+            if not variant or not variant.is_active:
+                raise ValueError("Một sản phẩm trong giỏ đã ngừng kinh doanh.")
+            prod_name = variant.product.name if variant.product else "Giày SHOEX"
             raise ValueError(
-                f"Sản phẩm {variant.product.name} (Size {variant.shoe_size}, {variant.color}) "
+                f"Sản phẩm {prod_name} (Size {variant.shoe_size}, {variant.color}) "
                 f"chỉ còn {variant.stock} đôi trong kho."
             )
-        variant.stock -= cart_item.quantity
-        if variant.product:
-            variant.product.sold_count = (variant.product.sold_count or 0) + cart_item.quantity
+        if cart_item.variant and cart_item.variant.product_id:
+            db.execute(
+                update(Product)
+                .where(Product.product_id == cart_item.variant.product_id)
+                .values(sold_count=Product.sold_count + cart_item.quantity)
+            )
 
     synthesized_description = build_product_description_from_items(
         items=items_for_desc,
@@ -206,7 +309,7 @@ def checkout_cart_to_order(
             priority_level="High",
             log_status="PENDING",
             attempt_count=0,
-            ai_model_used="gpt-4o-mini",
+            ai_model_used=settings.OPENAI_MODEL or "gpt-4o-mini",
         )
         db.add(order_log)
         db.flush()
@@ -220,7 +323,7 @@ def checkout_cart_to_order(
 
     if predicted_priority == "High":
         if background_tasks is not None:
-            background_tasks.add_task(process_high_priority_order_task, order.order_id, pending_log_id)
+            background_tasks.add_task(process_high_priority_order_task_async, order.order_id, pending_log_id)
         else:
             process_high_priority_order_task(order.order_id, pending_log_id)
 
@@ -237,41 +340,84 @@ def update_order(
     reclassify_priority: bool = False,
     background_tasks: BackgroundTasks | None = None,
 ) -> Order:
-    order = get_order_by_id(db, order_id)
-    if not order:
-        raise ValueError("Không tìm thấy đơn hàng.")
+    # Validate pure input constraints before acquiring locks
+    clean_name: str | None = None
+    if customer_name is not None:
+        clean_name = customer_name.strip()
+        if not clean_name:
+            raise ValueError("Tên khách hàng không được để trống hoặc chỉ chứa khoảng trắng.")
+        if len(clean_name) > 150:
+            raise ValueError("Tên khách hàng không được vượt quá 150 ký tự.")
 
-    previous_priority = order.priority
+    clean_desc: str | None = None
+    if product_description is not None:
+        clean_desc = product_description.strip()
+        if len(clean_desc) < 3:
+            raise ValueError("Mô tả sản phẩm và yêu cầu đơn hàng phải có ít nhất 3 ký tự hợp lệ.")
 
-    if customer_name is not None and customer_name.strip():
-        order.customer_name = customer_name.strip()
-    if product_description is not None and product_description.strip():
-        order.product_description = product_description.strip()
-        if reclassify_priority:
-            order.priority = predict_order_priority(order.product_description)
-    if priority in {"High", "Medium", "Low"} and not reclassify_priority:
-        order.priority = priority
-    if status in {"Pending", "Confirmed", "Shipping", "Completed", "Cancelled"}:
-        order.status = status
+    if not reclassify_priority and priority is not None and priority not in VALID_PRIORITIES:
+        raise ValueError("Mức độ ưu tiên không hợp lệ. Chỉ chấp nhận: High, Medium, Low.")
+
+    if status is not None and status not in VALID_STATUSES:
+        raise ValueError("Trạng thái đơn hàng không hợp lệ. Chỉ chấp nhận: Pending, Confirmed, Shipping, Completed, Cancelled.")
 
     pending_log_id: int | None = None
-    if order.priority == "High" and (previous_priority != "High" or not order.logs):
-        new_log = OrderLog(
-            order_id=order.order_id,
-            priority_level="High",
-            log_status="PENDING",
-            attempt_count=0,
-            ai_model_used="gpt-4o-mini",
-        )
-        db.add(new_log)
-        db.flush()
-        pending_log_id = new_log.log_id
+    with _get_order_lock(order_id):
+        order = _lock_order_for_update(db, order_id)
+        if not order:
+            raise ValueError("Không tìm thấy đơn hàng.")
 
-    db.commit()
+        if clean_name is not None:
+            order.customer_name = clean_name
+
+        if clean_desc is not None:
+            order.product_description = clean_desc
+
+        if reclassify_priority:
+            order.priority = predict_order_priority(order.product_description)
+        elif priority is not None:
+            order.priority = priority
+
+        if status is not None:
+            order.status = status
+
+        if order.priority == "High":
+            # Always query latest OrderLogs fresh inside the locked transaction to prevent duplicate inserts
+            existing_logs = list(
+                db.scalars(
+                    select(OrderLog)
+                    .where(OrderLog.order_id == order.order_id)
+                    .order_by(OrderLog.log_id.desc())
+                ).all()
+            )
+            if not existing_logs:
+                new_log = OrderLog(
+                    order_id=order.order_id,
+                    priority_level="High",
+                    log_status="PENDING",
+                    attempt_count=0,
+                    ai_model_used=settings.OPENAI_MODEL or "gpt-4o-mini",
+                )
+                db.add(new_log)
+                db.flush()
+                pending_log_id = new_log.log_id
+            else:
+                has_active_or_completed = any(
+                    log.log_status in {"COMPLETED", "PROCESSING", "PENDING"} for log in existing_logs
+                )
+                if not has_active_or_completed and all(log.log_status == "FAILED" for log in existing_logs):
+                    latest_failed_log = existing_logs[0]
+                    latest_failed_log.priority_level = "High"
+                    latest_failed_log.log_status = "PENDING"
+                    latest_failed_log.error_message = None
+                    pending_log_id = latest_failed_log.log_id
+
+        db.commit()
+        db.expire(order, ["logs"])
 
     if pending_log_id is not None:
         if background_tasks is not None:
-            background_tasks.add_task(process_high_priority_order_task, order.order_id, pending_log_id)
+            background_tasks.add_task(process_high_priority_order_task_async, order.order_id, pending_log_id)
         else:
             process_high_priority_order_task(order.order_id, pending_log_id)
 
@@ -286,12 +432,33 @@ def delete_order(db: Session, order_id: int) -> None:
     db.commit()
 
 
-def list_order_logs(db: Session, log_status: str | None = None) -> list[OrderLog]:
+def list_order_logs(
+    db: Session,
+    log_status: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+) -> list[OrderLog]:
+    if offset < 0:
+        raise ValueError("Giá trị offset không được là số âm.")
+    if limit is not None and limit < 1:
+        raise ValueError("Giá trị limit phải lớn hơn hoặc bằng 1.")
+
     stmt = select(OrderLog).options(selectinload(OrderLog.order))
     if log_status and log_status in {"PENDING", "PROCESSING", "COMPLETED", "FAILED"}:
         stmt = stmt.where(OrderLog.log_status == log_status)
     stmt = stmt.order_by(OrderLog.log_id.desc())
+    if offset > 0:
+        stmt = stmt.offset(offset)
+    if limit is not None:
+        stmt = stmt.limit(limit)
     return list(db.scalars(stmt).all())
+
+
+def count_order_logs(db: Session, log_status: str | None = None) -> int:
+    stmt = select(func.count(OrderLog.log_id))
+    if log_status and log_status in {"PENDING", "PROCESSING", "COMPLETED", "FAILED"}:
+        stmt = stmt.where(OrderLog.log_status == log_status)
+    return int(db.scalar(stmt) or 0)
 
 
 def retry_order_log(
@@ -303,10 +470,28 @@ def retry_order_log(
     if not order_log:
         raise ValueError("Không tìm thấy bản ghi OrderLog.")
 
-    if background_tasks is not None:
-        background_tasks.add_task(process_high_priority_order_task, order_log.order_id, order_log.log_id)
-    else:
-        process_high_priority_order_task(order_log.order_id, order_log.log_id)
+    order_id = order_log.order_id
+    with _get_order_lock(order_id):
+        # Atomic conditional reset: never reset a log that is currently PROCESSING
+        reset_stmt = (
+            update(OrderLog)
+            .where(
+                OrderLog.log_id == log_id,
+                OrderLog.log_status != "PROCESSING",
+            )
+            .values(log_status="PENDING", error_message=None)
+        )
+        res = db.execute(reset_stmt)
+        if res.rowcount != 1:
+            db.rollback()
+            raise ValueError("Bản ghi OrderLog này đang được xử lý bởi tác vụ khác, vui lòng chờ hoàn tất.")
+        db.commit()
 
-    db.refresh(order_log)
-    return order_log
+    if background_tasks is not None:
+        background_tasks.add_task(process_high_priority_order_task_async, order_id, log_id)
+    else:
+        process_high_priority_order_task(order_id, log_id)
+
+    db.expire(order_log)
+    refreshed = db.get(OrderLog, log_id)
+    return refreshed if refreshed is not None else order_log

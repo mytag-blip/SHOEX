@@ -55,3 +55,24 @@ def register_customer(
 def list_all_users(db: Session) -> list[User]:
     stmt = select(User).order_by(User.role.asc(), User.user_id.asc())
     return list(db.scalars(stmt).all())
+
+
+def update_user_profile(
+    db: Session,
+    user_id: int,
+    full_name: str,
+    phone: str | None = None,
+    default_address: str | None = None,
+) -> User:
+    user = db.get(User, user_id)
+    if not user:
+        raise ValueError("Không tìm thấy tài khoản người dùng.")
+    cleaned_name = full_name.strip()
+    if not cleaned_name:
+        raise ValueError("Họ và tên không được để trống.")
+    user.full_name = cleaned_name
+    user.phone = phone.strip() if phone and phone.strip() else None
+    user.default_address = default_address.strip() if default_address and default_address.strip() else None
+    db.commit()
+    db.refresh(user)
+    return user

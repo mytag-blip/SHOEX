@@ -10,7 +10,7 @@
       <div class="section-eyebrow">ASM DIRECT TEST CONSOLE</div>
       <h3 style="font-size:19px;">⚡ Tạo Nhanh Đơn Hàng & Kích Hoạt AI Phân Loại (.pkl) + BackgroundTasks</h3>
     </div>
-    <span class="badge badge-accent">TfidfVectorizer + RandomForest (.pkl)</span>
+    <span class="badge badge-accent">{{ ml_model_label or 'TfidfVectorizer + ML Classifier (.pkl)' }}</span>
   </div>
   <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 16px;">
     Nhập <code>customer_name</code> và <code>product_description</code>. Hệ thống tự động dự đoán nhãn <code>priority</code> (<b>High / Medium / Low</b>). Khi đơn hàng được phân loại là <b>High</b>, FastAPI <code>BackgroundTasks</code> sẽ tự động gọi <b>OpenAI API</b> soạn email và lưu vào bảng <b>OrderLogs</b>.
@@ -21,11 +21,11 @@
     <div class="form-grid">
       <div class="field">
         <label>Tên khách hàng (customer_name) *</label>
-        <input type="text" name="customer_name" required placeholder="VD: Trần Minh Quân (Khách VIP)">
+        <input type="text" name="customer_name" required maxlength="150" placeholder="VD: Trần Minh Quân (Khách VIP)">
       </div>
       <div class="field">
         <label>Email khách hàng</label>
-        <input type="email" name="customer_email" placeholder="quan.vip@gmail.com">
+        <input type="email" name="customer_email" maxlength="150" placeholder="quan.vip@gmail.com">
       </div>
       <div class="field">
         <label>Trạng thái (status)</label>
@@ -38,13 +38,13 @@
       </div>
       <div class="field">
         <label>Tổng tiền (VNĐ)</label>
-        <input type="number" name="total_amount" value="5500000" min="0">
+        <input type="number" name="total_amount" value="5500000" min="0" max="9999999999.99" step="0.01">
       </div>
     </div>
 
     <div class="field" style="margin-top:14px;">
       <label>Mô tả sản phẩm & Yêu cầu đơn hàng (product_description) *</label>
-      <textarea name="product_description" rows="2" required placeholder="VD: Air Jordan 1 Retro High OG Chicago (Size 42) x2 đôi. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp làm quà tặng sự kiện!"></textarea>
+      <textarea name="product_description" rows="2" required minlength="3" placeholder="VD: Air Jordan 1 Retro High OG Chicago (Size 42) x2 đôi. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp làm quà tặng sự kiện!"></textarea>
     </div>
 
     <div style="margin-top:16px;display:flex;justify-content:flex-end;">
@@ -56,7 +56,14 @@
 <!-- ORDERS DATA TABLE -->
 <div class="card">
   <div class="card-header">
-    <h3 style="font-size:18px;">Danh Sách Đơn Hàng ({{ orders|length }})</h3>
+    <div>
+      <h3 style="font-size:18px;margin:0;">Danh Sách Đơn Hàng ({{ total_orders if total_orders is defined else orders|length }})</h3>
+      {% if pagination is defined %}
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">
+          Đang hiển thị <b>{{ orders|length }}</b> đơn · Trang <b>{{ pagination.page }}</b> / <b>{{ pagination.total_pages }}</b>
+        </div>
+      {% endif %}
+    </div>
     <form method="get" action="/admin/orders" style="display:flex;gap:8px;flex-wrap:wrap;">
       <select name="priority" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;">
         <option value="">Tất cả Priority</option>
@@ -127,6 +134,7 @@
                   {% endfor %}
                 </select>
                 <button class="btn btn-secondary btn-sm" type="submit">Lưu</button>
+                <button class="btn btn-secondary btn-sm" type="submit" name="reclassify" value="1" title="Phân loại lại Priority bằng mô hình ML (.pkl)">🤖 ML</button>
               </form>
               <form method="post" action="/admin/orders/{{ o.order_id }}/delete" onsubmit="return confirm('Bạn có chắc muốn xóa đơn hàng #{{ o.order_id }}?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -134,10 +142,34 @@
               </form>
             </td>
           </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;padding:32px;color:var(--text-secondary);">
+              Không có đơn hàng nào phù hợp với bộ lọc hiện tại.
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+
+  {% if pagination is defined and pagination.total_pages > 1 %}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text-secondary);">
+        Trang <b>{{ pagination.page }}</b> / <b>{{ pagination.total_pages }}</b> (Tổng <b>{{ total_orders }}</b> đơn hàng)
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        {% if pagination.has_prev %}
+          <a class="btn btn-secondary btn-sm" href="/admin/orders?page=1&page_size={{ pagination.page_size }}{% if filter_priority %}&priority={{ filter_priority }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}">« Đầu</a>
+          <a class="btn btn-secondary btn-sm" href="/admin/orders?page={{ pagination.page - 1 }}&page_size={{ pagination.page_size }}{% if filter_priority %}&priority={{ filter_priority }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}">← Trang trước</a>
+        {% endif %}
+        {% if pagination.has_next %}
+          <a class="btn btn-primary btn-sm" href="/admin/orders?page={{ pagination.page + 1 }}&page_size={{ pagination.page_size }}{% if filter_priority %}&priority={{ filter_priority }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}">Trang sau →</a>
+          <a class="btn btn-secondary btn-sm" href="/admin/orders?page={{ pagination.total_pages }}&page_size={{ pagination.page_size }}{% if filter_priority %}&priority={{ filter_priority }}{% endif %}{% if filter_status %}&status={{ filter_status }}{% endif %}">Cuối »</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
 </div>
 
 {% endblock %}

@@ -6,7 +6,7 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
 
 ## 1. Tính năng Chính
 
-### 1.1. Các Module Bắt buộc theo ASM (`ITA203-Assignment.pdf`)
+### 1.1. Các Module Bắt buộc theo ASM (`docs/assignment/ITA203-Assignment.pdf`)
 - **Module 1 – Quản lý Đơn hàng (`Orders`)**:
   - Xây dựng bằng **FastAPI & SQLAlchemy 2.0 ORM**.
   - Bảng `orders` giữ nguyên 5 trường bắt buộc: `order_id`, `customer_name`, `product_description`, `priority` (`High`/`Medium`/`Low`), `status`.
@@ -25,20 +25,59 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
 
 ---
 
-## 2. Hướng dẫn Cài đặt & Chạy Ứng dụng
+## 2. Cấu trúc Thư mục Dự án
 
-### 2.1. Cài đặt thư viện
+```text
+SHOEX/
+├── api/                        # Entrypoint Serverless cho Vercel (api/index.py)
+├── app/                        # Mã nguồn ứng dụng web FastAPI chính
+│   ├── main.py                 # Khởi tạo FastAPI, Middleware & đăng ký Router
+│   ├── core/                   # Cấu hình (.env), kết nối DB, bảo mật, logging
+│   ├── models/                 # SQLAlchemy 2.0 ORM Models (10 bảng)
+│   ├── schemas/                # Pydantic Schemas (validate dữ liệu API)
+│   ├── services/               # Tầng nghiệp vụ (Auth, Cart, Order, Product, Dashboard, Storage)
+│   ├── routers/                # Định tuyến HTTP tách riêng 2 lớp
+│   │   ├── api/                # RESTful API (/api/v1/...)
+│   │   └── web/                # Giao diện Web SSR (Storefront, Auth, Admin)
+│   ├── ai/                     # Phân loại ML (.pkl), tiền xử lý & OpenAI Mailer
+│   ├── tasks/                  # Tác vụ nền (BackgroundTasks -> OrderLogs)
+│   ├── static/                 # Tài nguyên tĩnh (CSS, JS, ảnh SVG)
+│   └── templates/              # Giao diện HTML Jinja2 (store, admin, auth, layouts)
+├── database/                   # Kịch bản SQL (tách riêng theo hệ quản trị)
+│   ├── postgres/               # Schema cho Supabase PostgreSQL
+│   └── sqlserver/              # Schema, dữ liệu mẫu & kiểm thử cho SQL Server
+├── docs/                       # Tài liệu dự án & tài nguyên môn học
+│   ├── architecture/           # Tổng quan, kiến trúc & quyết định kỹ thuật
+│   ├── assignment/             # Đề bài ITA203 & Slide thuyết trình
+│   ├── database/               # Thiết kế, kế hoạch & thẩm định CSDL
+│   ├── planning/               # Lộ trình, trạng thái & danh sách task
+│   └── reports/                # Báo cáo kiểm thử & báo cáo UI/UX
+├── ml_training/                # Dữ liệu, script huấn luyện & báo cáo đánh giá ML
+├── tests/                      # Kiểm thử đơn vị & kiểm thử tích hợp tự động
+├── .env.example                # Mẫu biến môi trường
+├── .gitignore
+├── CHANGELOG.md
+├── README.md
+├── requirements.txt
+└── vercel.json
+```
+
+---
+
+## 3. Hướng dẫn Cài đặt & Chạy Ứng dụng
+
+### 3.1. Cài đặt thư viện
 ```powershell
 cd E:\CNTT\SHOEX
 pip install -r requirements.txt
 ```
 
-### 2.2. Huấn luyện lại Mô hình ML (`.pkl`) (Đã huấn luyện sẵn trong `app/ai/artifacts/`)
+### 3.2. Huấn luyện lại Mô hình ML (`.pkl`) (Đã huấn luyện sẵn trong `app/ai/artifacts/`)
 ```powershell
 python ml_training/train_priority_model.py
 ```
 
-### 2.3. Khởi động FastAPI Server
+### 3.3. Khởi động FastAPI Server
 ```powershell
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -49,7 +88,7 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 - **Tài liệu Swagger UI (`/docs`)**: `http://127.0.0.1:8000/docs`
   - Nhấn nút **Authorize** trên `/docs` và nhập `X-API-Key`: `shoex-asm-secret-api-key-2026` (hoặc giá trị `APP_API_KEY` trong `.env`).
 
-### 2.4. Chạy Kiểm thử Tự động
+### 3.4. Chạy Kiểm thử Tự động
 ```powershell
 $env:PYTHONPATH="E:\CNTT\SHOEX"
 python -m unittest discover -s tests -p "test_*.py" -v

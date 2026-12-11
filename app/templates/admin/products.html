@@ -126,7 +126,23 @@
               </form>
             </td>
             <td>
-              <form method="post" action="/admin/products/{{ p.product_id }}/delete" onsubmit="return confirm('Xóa sản phẩm {{ p.name }}?');">
+              <details style="margin-bottom:8px;">
+                <summary class="btn btn-secondary btn-sm" style="cursor:pointer;list-style:none;">Sửa</summary>
+                <form method="post" action="/admin/products/{{ p.product_id }}/update" style="margin-top:8px;display:grid;gap:6px;min-width:210px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="text" name="name" value="{{ p.name }}" required placeholder="Tên giày" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+                  <input type="text" name="brand" value="{{ p.brand }}" required placeholder="Thương hiệu" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+                  <input type="number" name="base_price" value="{{ p.base_price|int }}" min="1000" required placeholder="Giá bán" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+                  <input type="number" name="original_price" value="{{ p.original_price|int if p.original_price else '' }}" min="1000" placeholder="Giá gốc" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+                  <textarea name="description" rows="2" required style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">{{ p.description }}</textarea>
+                  <select name="is_active" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">
+                    <option value="1" {% if p.is_active %}selected{% endif %}>Đang bán</option>
+                    <option value="0" {% if not p.is_active %}selected{% endif %}>Ngừng bán</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm" type="submit">Lưu thay đổi</button>
+                </form>
+              </details>
+              <form method="post" action="/admin/products/{{ p.product_id }}/delete" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm #{{ p.product_id }}?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
               </form>

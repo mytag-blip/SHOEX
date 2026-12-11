@@ -6,15 +6,23 @@ Web SSR Storefront Router for SHOEX Customers:
 from __future__ import annotations
 
 from decimal import Decimal
+from urllib.parse import urlparse
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request, status
 from fastapi.responses import RedirectResponse
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import get_current_session_user, require_customer_session, verify_csrf_token
+from app.core.logging_config import logger
+from app.core.security import (
+    get_current_session_user,
+    require_customer_session,
+    sanitize_redirect_url,
+    verify_csrf_token,
+)
 from app.models.user import User
-from app.routers.web_helpers import add_flash, render_page
-from app.services import cart_service, order_service, product_service
+from app.routers.web.helpers import add_flash, render_page
+from app.services import auth_service, cart_service, order_service, product_service
 
 router = APIRouter(tags=["Web Storefront"])
 
@@ -118,6 +126,9 @@ def product_list_page(
 
 @router.get("/products/{product_id}")
 def product_detail_page(request: Request, product_id: int, db: Session = Depends(get_db)):
+    if product_id <= 0:
+        add_flash(request, "Mã sản phẩm không hợp lệ.", "error")
+        return RedirectResponse(url="/products", status_code=status.HTTP_303_SEE_OTHER)
     product = product_service.get_product(db, product_id)
     if not product:
         add_flash(request, "Không tìm thấy sản phẩm giày.", "error")
@@ -171,9 +182,17 @@ def cart_add_submit(
             return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
         return RedirectResponse(url="/cart", status_code=status.HTTP_303_SEE_OTHER)
     except ValueError as exc:
+        db.rollback()
         add_flash(request, str(exc), "error")
-        referer = request.headers.get("referer") or "/products"
-        return RedirectResponse(url=referer, status_code=status.HTTP_303_SEE_OTHER)
+        referer = request.headers.get("referer") or ""
+        parsed_ref = urlparse(referer)
+        safe_path = sanitize_redirect_url(parsed_ref.path, fallback="/products") if (not parsed_ref.netloc or parsed_ref.netloc == request.url.netloc) else "/products"
+        return RedirectResponse(url=safe_path, status_code=status.HTTP_303_SEE_OTHER)
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in cart_add_submit for user #%s", session_user["user_id"])
+        add_flash(request, "Không thể thêm sản phẩm vào giỏ hàng do lỗi hệ thống. Vui lòng thử lại.", "error")
+        return RedirectResponse(url="/products", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.post("/cart/update", dependencies=[Depends(verify_csrf_token)])
@@ -193,7 +212,12 @@ def cart_update_submit(
         )
         add_flash(request, "Đã cập nhật số lượng trong giỏ hàng.", "success")
     except ValueError as exc:
+        db.rollback()
         add_flash(request, str(exc), "error")
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in cart_update_submit for user #%s", session_user["user_id"])
+        add_flash(request, "Không thể cập nhật giỏ hàng do lỗi hệ thống. Vui lòng thử lại.", "error")
     return RedirectResponse(url="/cart", status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -212,7 +236,12 @@ def cart_remove_submit(
         )
         add_flash(request, "Đã xóa sản phẩm khỏi giỏ hàng.", "success")
     except ValueError as exc:
+        db.rollback()
         add_flash(request, str(exc), "error")
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in cart_remove_submit for user #%s", session_user["user_id"])
+        add_flash(request, "Không thể xóa sản phẩm khỏi giỏ hàng do lỗi hệ thống.", "error")
     return RedirectResponse(url="/cart", status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -272,7 +301,17 @@ def checkout_submit(
         )
         return RedirectResponse(url=f"/my-orders/{order.order_id}", status_code=status.HTTP_303_SEE_OTHER)
     except ValueError as exc:
+        db.rollback()
         add_flash(request, str(exc), "error")
+        return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in checkout_submit for user #%s", session_user["user_id"])
+        add_flash(
+            request,
+            "Hệ thống cơ sở dữ liệu đang gặp sự cố khi xử lý đặt hàng. Giỏ hàng của bạn vẫn được giữ nguyên, vui lòng thử lại sau.",
+            "error",
+        )
         return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -292,6 +331,35 @@ def my_orders_page(
     )
 
 
+@router.post("/my-orders/profile", dependencies=[Depends(verify_csrf_token)])
+def update_my_profile(
+    request: Request,
+    full_name: str = Form(...),
+    phone: str = Form(default=""),
+    default_address: str = Form(default=""),
+    session_user: dict = Depends(require_customer_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        updated_user = auth_service.update_user_profile(
+            db=db,
+            user_id=session_user["user_id"],
+            full_name=full_name,
+            phone=phone,
+            default_address=default_address,
+        )
+        request.session["full_name"] = updated_user.full_name
+        add_flash(request, "Đã cập nhật thông tin hồ sơ thành công!", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in update_my_profile for user #%s", session_user["user_id"])
+        add_flash(request, "Không thể cập nhật hồ sơ do lỗi hệ thống. Vui lòng thử lại.", "error")
+    return RedirectResponse(url="/my-orders", status_code=status.HTTP_303_SEE_OTHER)
+
+
 @router.get("/my-orders/{order_id}")
 def my_order_detail_page(
     request: Request,
@@ -299,6 +367,9 @@ def my_order_detail_page(
     session_user: dict = Depends(require_customer_session),
     db: Session = Depends(get_db),
 ):
+    if order_id <= 0:
+        add_flash(request, "Mã đơn hàng không hợp lệ.", "error")
+        return RedirectResponse(url="/my-orders", status_code=status.HTTP_303_SEE_OTHER)
     order = order_service.get_order_by_id(db, order_id)
     if not order or (order.user_id != session_user["user_id"] and session_user.get("role") != "admin"):
         add_flash(request, "Không tìm thấy đơn hàng.", "error")

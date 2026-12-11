@@ -84,7 +84,12 @@
         {% if current_user and current_user.role == 'admin' %}
           <a class="nav-link nav-link-accent" href="/admin">⚡ Bảng điều khiển SHOEX Admin</a>
         {% endif %}
-        {% if not current_user %}
+        {% if current_user %}
+          <form method="post" action="/logout" style="margin:6px 0 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-secondary btn-sm" type="submit" style="width:100%;">Đăng xuất ({{ current_user.full_name }})</button>
+          </form>
+        {% else %}
           <div style="display:flex;gap:10px;margin-top:6px;">
             <a class="btn btn-primary btn-sm" href="/login" style="flex:1;">Đăng nhập</a>
             <a class="btn btn-secondary btn-sm" href="/register" style="flex:1;">Đăng ký</a>

@@ -123,15 +123,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 6. Client-side Quick Table Filter for Admin Tables
+  // 6. Client-side Quick Search Filter for Admin Tables & Cards
   const tableSearchInput = document.getElementById("admin-table-search");
   if (tableSearchInput) {
     tableSearchInput.addEventListener("input", () => {
       const query = tableSearchInput.value.trim().toLowerCase();
-      document.querySelectorAll("tbody tr[data-searchable]").forEach((row) => {
+      document.querySelectorAll("[data-searchable]").forEach((row) => {
         const text = (row.textContent || "").toLowerCase();
         row.style.display = !query || text.includes(query) ? "" : "none";
       });
     });
   }
+
+  // 7. Safe POST Form Loading Feedback (prevents accidental double-submit while preserving submitter name=value)
+  document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const submitter = event.submitter;
+      if (!submitter || submitter.disabled) return;
+      // Delay disable by one tick so browser serializes submitter name/value (e.g. buy_now=1, reclassify=1)
+      window.setTimeout(() => {
+        if (event.defaultPrevented) return;
+        submitter.disabled = true;
+        submitter.setAttribute("aria-busy", "true");
+        submitter.style.opacity = "0.75";
+        if (!submitter.dataset.origText) {
+          submitter.dataset.origText = submitter.textContent || "";
+        }
+        submitter.textContent = "Đang xử lý...";
+      }, 0);
+    });
+  });
 });

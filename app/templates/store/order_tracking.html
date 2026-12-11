@@ -18,6 +18,35 @@
   </div>
 </div>
 
+<!-- COLLAPSIBLE PROFILE EDITOR -->
+<div class="card" style="padding:16px 24px;">
+  <details>
+    <summary style="cursor:pointer;font-weight:800;font-size:14.5px;color:var(--primary);">
+      ✎ Chỉnh sửa Thông tin Cá nhân & Địa chỉ giao giày mặc định
+    </summary>
+    <form method="post" action="/my-orders/profile" style="margin-top:16px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-grid">
+        <div class="field">
+          <label>Họ và tên *</label>
+          <input type="text" name="full_name" value="{{ user_profile.full_name if user_profile else current_user.full_name }}" required maxlength="150">
+        </div>
+        <div class="field">
+          <label>Số điện thoại</label>
+          <input type="text" name="phone" value="{{ user_profile.phone if user_profile and user_profile.phone else '' }}" maxlength="20" placeholder="VD: 0912345678">
+        </div>
+        <div class="field">
+          <label>Địa chỉ giao giày mặc định</label>
+          <input type="text" name="default_address" value="{{ user_profile.default_address if user_profile and user_profile.default_address else '' }}" maxlength="500" placeholder="Số nhà, đường, quận/huyện, thành phố">
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary btn-sm" type="submit">Lưu Hồ Sơ</button>
+      </div>
+    </form>
+  </details>
+</div>
+
 {% if selected_order %}
   <div class="card" style="border:2px solid var(--primary);">
     <div class="card-header">

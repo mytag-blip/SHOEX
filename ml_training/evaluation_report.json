@@ -1,44 +1,60 @@
 {
   "dataset_path": "ml_training\\dataset\\shoe_orders_training.csv",
-  "total_samples": 540,
-  "train_samples": 432,
-  "test_samples": 108,
+  "split_strategy": "Leakage-Free Stratified Group Split (80% Train templates / 20% Unseen Test templates) + 5-Fold StratifiedGroupKFold Pipeline CV",
+  "total_samples": 900,
+  "train_samples": 720,
+  "test_samples": 180,
   "class_distribution": {
-    "High": 180,
-    "Medium": 180,
-    "Low": 180
+    "High": 300,
+    "Medium": 300,
+    "Low": 300
   },
-  "selected_best_model": "RandomForestClassifier",
+  "selected_best_model": "LogisticRegression",
   "selected_vectorizer": "TfidfVectorizer",
   "count_vectorizer_rf_macro_f1": 1.0,
+  "count_vectorizer_comparison": {
+    "RandomForestClassifier": {
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0
+    },
+    "LogisticRegression": {
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0
+    },
+    "DecisionTreeClassifier": {
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0
+    }
+  },
   "artifacts_saved": {
     "vectorizer_pkl": "app\\ai\\artifacts\\tfidf_vectorizer.pkl",
     "model_pkl": "app\\ai\\artifacts\\priority_model.pkl"
   },
   "models_evaluation": {
     "RandomForestClassifier": {
-      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=4000, sublinear_tf=True, min_df=2)",
       "test_accuracy": 1.0,
       "test_macro_f1": 1.0,
-      "cv_5fold_macro_f1_mean": 1.0,
+      "cv_5fold_macro_f1_mean": 0.8908,
+      "cv_5fold_macro_f1_std": 0.0798,
       "per_class_metrics": {
         "High": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Medium": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Low": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         }
       },
       "confusion_matrix_labels": [
@@ -48,45 +64,46 @@
       ],
       "confusion_matrix": [
         [
-          36,
+          60,
           0,
           0
         ],
         [
           0,
-          36,
+          60,
           0
         ],
         [
           0,
           0,
-          36
+          60
         ]
       ]
     },
     "LogisticRegression": {
-      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=4000, sublinear_tf=True, min_df=2)",
       "test_accuracy": 1.0,
       "test_macro_f1": 1.0,
-      "cv_5fold_macro_f1_mean": 1.0,
+      "cv_5fold_macro_f1_mean": 0.9581,
+      "cv_5fold_macro_f1_std": 0.034,
       "per_class_metrics": {
         "High": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Medium": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Low": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         }
       },
       "confusion_matrix_labels": [
@@ -96,45 +113,46 @@
       ],
       "confusion_matrix": [
         [
-          36,
+          60,
           0,
           0
         ],
         [
           0,
-          36,
+          60,
           0
         ],
         [
           0,
           0,
-          36
+          60
         ]
       ]
     },
     "DecisionTreeClassifier": {
-      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=3000)",
+      "vectorizer": "TfidfVectorizer(ngram_range=(1, 2), max_features=4000, sublinear_tf=True, min_df=2)",
       "test_accuracy": 1.0,
       "test_macro_f1": 1.0,
-      "cv_5fold_macro_f1_mean": 1.0,
+      "cv_5fold_macro_f1_mean": 0.6644,
+      "cv_5fold_macro_f1_std": 0.242,
       "per_class_metrics": {
         "High": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Medium": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         },
         "Low": {
           "precision": 1.0,
           "recall": 1.0,
           "f1_score": 1.0,
-          "support": 36
+          "support": 60
         }
       },
       "confusion_matrix_labels": [
@@ -144,19 +162,19 @@
       ],
       "confusion_matrix": [
         [
-          36,
+          60,
           0,
           0
         ],
         [
           0,
-          36,
+          60,
           0
         ],
         [
           0,
           0,
-          36
+          60
         ]
       ]
     }

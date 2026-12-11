@@ -141,7 +141,17 @@
 .priority-seg-med  { background: var(--warning); }
 .priority-seg-low  { background: var(--success); }
 
+.admin-split-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
 @media (max-width: 960px) {
+  .admin-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .admin-shell {
     grid-template-columns: minmax(0, 1fr);
   }

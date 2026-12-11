@@ -1,5 +1,5 @@
 """
-Unit & Integration Tests for SHOEX ML Priority Classifier (.pkl) (ASM Module 2).
+Unit & Generalization Tests for SHOEX ML Priority Classifier (.pkl) (ASM Module 2).
 """
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import json
 import unittest
 from pathlib import Path
 
-from app.ai.ml_classifier import ARTIFACTS_DIR, MODEL_PKL, VECTORIZER_PKL, get_priority_classifier
+from app.ai.ml_classifier import MODEL_PKL, VECTORIZER_PKL, get_priority_classifier
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,14 +24,19 @@ class TestMLPriorityClassifier(unittest.TestCase):
         report_path = ROOT_DIR / "ml_training" / "evaluation_report.json"
         self.assertTrue(report_path.is_file())
         data = json.loads(report_path.read_text(encoding="utf-8"))
-        self.assertEqual(data["total_samples"], 540)
-        self.assertEqual(data["train_samples"], 432)
-        self.assertEqual(data["test_samples"], 108)
+        self.assertEqual(data["total_samples"], 900)
+        self.assertEqual(data["train_samples"], 720)
+        self.assertEqual(data["test_samples"], 180)
+        self.assertIn("count_vectorizer_comparison", data)
         for model_name in ("RandomForestClassifier", "LogisticRegression", "DecisionTreeClassifier"):
             self.assertIn(model_name, data["models_evaluation"])
             m = data["models_evaluation"][model_name]
             self.assertGreaterEqual(m["test_macro_f1"], 0.85)
             self.assertEqual(len(m["confusion_matrix"]), 3)
+            for cls_lbl in ("High", "Medium", "Low"):
+                self.assertIn("precision", m["per_class_metrics"][cls_lbl])
+                self.assertIn("recall", m["per_class_metrics"][cls_lbl])
+                self.assertIn("f1_score", m["per_class_metrics"][cls_lbl])
 
     def test_predict_high_medium_low_priorities(self) -> None:
         clf = get_priority_classifier()
@@ -50,6 +55,27 @@ class TestMLPriorityClassifier(unittest.TestCase):
             "Bitis Hunter Street Vintage (Size 38, Kem Vintage) x1 đôi. Đơn hàng giao tiêu chuẩn tiết kiệm, không gấp, gửi ở quầy lễ tân chung cư."
         )
         self.assertEqual(low_res["priority"], "Low")
+
+    def test_product_agnostic_and_bilingual_generalization(self) -> None:
+        """Verify no product-name leakage and proper generalization on unseen Vietnamese & English inputs."""
+        clf = get_priority_classifier()
+
+        # Luxury shoe with standard shipping should be Low, NOT High
+        self.assertEqual(
+            clf.predict("Air Jordan 1 Retro High OG Chicago (Size 42, Đỏ Trắng Đen) x1 đôi - Tổng 5.500.000đ. Giao hàng tiêu chuẩn.")["priority"],
+            "Low",
+        )
+        # Budget shoe with VIP urgent note should be High, NOT Low
+        self.assertEqual(
+            clf.predict("Bitis Hunter Street Vintage (Size 39, Kem Vintage) x1 đôi. Ghi chú khách hàng: Khách VIP cần giao gấp hỏa tốc ngay trong hôm nay!")["priority"],
+            "High",
+        )
+        # English unseen prompts
+        self.assertEqual(clf.predict("Urgent express shipping today VIP customer")["priority"], "High")
+        self.assertEqual(clf.predict("Deliver during office hours 9am-5pm please call before arrival")["priority"], "Medium")
+        self.assertEqual(clf.predict("Standard cheap delivery no rush")["priority"], "Low")
+        # Empty text fallback
+        self.assertEqual(clf.predict("")["priority"], "Low")
 
 
 if __name__ == "__main__":

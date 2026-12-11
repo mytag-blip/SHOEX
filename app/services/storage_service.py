@@ -39,6 +39,15 @@ async def upload_product_image_to_storage(
     if len(raw_bytes) > MAX_IMAGE_BYTES:
         raise ValueError("Dung lượng ảnh không được vượt quá 5 MB.")
 
+    # Verify image magic bytes to block disguised/spoofed non-image uploads
+    is_valid_magic = (
+        (content_type == "image/jpeg" and raw_bytes.startswith(b"\xff\xd8\xff"))
+        or (content_type == "image/png" and raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (content_type == "image/webp" and len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP")
+    )
+    if not is_valid_magic:
+        raise ValueError("Nội dung file ảnh không khớp định dạng JPEG, PNG hoặc WEBP hợp lệ.")
+
     ext = Path(upload_file.filename or "image.jpg").suffix.lower() or ".jpg"
     if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
         ext = ".jpg"

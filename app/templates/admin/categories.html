@@ -50,7 +50,7 @@
             <td>{{ cat.description or '—' }}</td>
             <td><span class="badge badge-status">{{ cat.products|length }} sản phẩm</span></td>
             <td>
-              <form method="post" action="/admin/categories/{{ cat.category_id }}/delete" onsubmit="return confirm('Xóa danh mục {{ cat.name }}?');">
+              <form method="post" action="/admin/categories/{{ cat.category_id }}/delete" onsubmit="return confirm('Bạn có chắc muốn xóa danh mục #{{ cat.category_id }}?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button class="btn btn-danger btn-sm" type="submit">Xóa</button>
               </form>

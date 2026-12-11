@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.models.cart import CartItem
 from app.models.category import Category
 from app.models.product import Product, ProductImage, ProductVariant
 
@@ -253,9 +254,17 @@ def update_product(
 
 
 def delete_product(db: Session, product_id: int) -> None:
-    product = db.get(Product, product_id)
+    product = get_product(db, product_id)
     if not product:
         raise ValueError("Không tìm thấy sản phẩm giày.")
+    variant_ids = [v.variant_id for v in product.variants]
+    if variant_ids:
+        in_cart = db.scalars(select(CartItem).where(CartItem.variant_id.in_(variant_ids))).first()
+        if in_cart:
+            raise ValueError(
+                "Không thể xóa sản phẩm vì đang tồn tại trong giỏ hàng của khách hàng. "
+                "Vui lòng ngừng kinh doanh (is_active = False) thay vì xóa cứng."
+            )
     db.delete(product)
     db.commit()
 

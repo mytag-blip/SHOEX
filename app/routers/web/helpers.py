@@ -5,17 +5,17 @@ Never exposes APP_API_KEY or OPENAI_API_KEY to templates.
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from app.core.config import APP_DIR
 from app.core.security import get_csrf_token, get_current_session_user
 from app.services.cart_service import get_or_create_user_cart
 
-TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+TEMPLATES_DIR = APP_DIR / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 

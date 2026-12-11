@@ -6,11 +6,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Form, Request, status
 from fastapi.responses import RedirectResponse
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import verify_csrf_token
-from app.routers.web_helpers import add_flash, render_page
+from app.core.logging_config import logger
+from app.core.security import sanitize_redirect_url, verify_csrf_token
+from app.routers.web.helpers import add_flash, render_page
 from app.services import auth_service
 
 router = APIRouter(tags=["Web Authentication"])
@@ -46,9 +48,8 @@ def login_submit(
     request.session["role"] = user.role
 
     add_flash(request, f"Xin chào {user.full_name}! Đăng nhập thành công.", "success")
-    target = "/admin" if user.role == "admin" and next_url == "/" else (next_url or "/")
-    if not target.startswith("/"):
-        target = "/"
+    safe_next = sanitize_redirect_url(next_url, fallback="/")
+    target = "/admin" if user.role == "admin" and safe_next == "/" else safe_next
     return RedirectResponse(url=target, status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -83,6 +84,7 @@ def register_submit(
         add_flash(request, "Đăng ký tài khoản SHOEX thành công!", "success")
         return RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
     except ValueError as exc:
+        db.rollback()
         add_flash(request, str(exc), "error")
         return render_page(
             request,
@@ -90,6 +92,27 @@ def register_submit(
             {"full_name": full_name, "email": email, "phone": phone, "default_address": default_address},
             db=db,
             status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    except IntegrityError:
+        db.rollback()
+        add_flash(request, "Email này đã được đăng ký. Vui lòng sử dụng email khác hoặc đăng nhập.", "error")
+        return render_page(
+            request,
+            "auth/register.html",
+            {"full_name": full_name, "email": email, "phone": phone, "default_address": default_address},
+            db=db,
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Database error in register_submit")
+        add_flash(request, "Hệ thống đang gặp sự cố khi tạo tài khoản. Vui lòng thử lại sau.", "error")
+        return render_page(
+            request,
+            "auth/register.html",
+            {"full_name": full_name, "email": email, "phone": phone, "default_address": default_address},
+            db=db,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
 

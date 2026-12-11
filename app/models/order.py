@@ -56,7 +56,7 @@ class Order(Base):
         "OrderLog",
         back_populates="order",
         cascade="all, delete-orphan",
-        order_by="desc(OrderLog.created_at)",
+        order_by="desc(OrderLog.log_id)",
     )
 
 

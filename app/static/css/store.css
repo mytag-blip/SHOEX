@@ -1300,12 +1300,20 @@ td {
   color: #8A8A85;
 }
 
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
 /* ============================================================================
    8. RESPONSIVE BREAKPOINTS & REDUCED MOTION
    ============================================================================ */
 @media (max-width: 1024px) {
   .hero-showcase,
-  .pdp-grid {
+  .pdp-grid,
+  .cart-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .hero-showcase > *,

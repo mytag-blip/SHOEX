@@ -7,12 +7,18 @@ from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+APP_DIR = BASE_DIR / "app"
 load_dotenv(BASE_DIR / ".env")
+
+
+DEFAULT_INSECURE_API_KEY = "shoex-asm-secret-api-key-2026"
+DEFAULT_INSECURE_SECRET_KEY = "shoex-super-secret-session-csrf-key-2026-ita203"
 
 
 class Settings:
     APP_NAME: str = "SHOEX – AI E-Commerce Shoe Store"
     APP_VERSION: str = "1.0.0"
+    APP_ENV: str = os.getenv("APP_ENV", "production" if os.getenv("VERCEL") else "development").strip().lower()
 
     # Database settings (Supports both Supabase PostgreSQL Port 6543 and Local SQL Server SHOEX_DB)
     RAW_DATABASE_URL: str = os.getenv("DATABASE_URL", "").strip()
@@ -62,6 +68,23 @@ class Settings:
     @property
     def is_postgres(self) -> bool:
         return self.sqlalchemy_database_url.startswith("postgresql")
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV == "production" or bool(os.getenv("VERCEL"))
+
+    @property
+    def has_openai_key(self) -> bool:
+        return bool(self.OPENAI_API_KEY)
+
+    @property
+    def insecure_default_secrets(self) -> list[str]:
+        weak: list[str] = []
+        if self.SECRET_KEY == DEFAULT_INSECURE_SECRET_KEY or len(self.SECRET_KEY) < 24:
+            weak.append("SECRET_KEY")
+        if self.APP_API_KEY == DEFAULT_INSECURE_API_KEY or len(self.APP_API_KEY) < 16:
+            weak.append("APP_API_KEY")
+        return weak
 
 
 settings = Settings()
