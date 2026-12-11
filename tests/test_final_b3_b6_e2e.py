@@ -1,6 +1,6 @@
 """
-Comprehensive Final Verification Suite for SHOEX (Isolated In-Memory SQLite ONLY).
-ZERO writes/deletes on real SHOEX_DB.
+Comprehensive Final Verification Suite for SHOEX (Isolated SQLite ONLY: in-memory, plus a temp-file
+database for the B6.1 / B6.2 multi-connection concurrency tests). ZERO writes/deletes on real SHOEX_DB.
 
 Covers:
   - B3: Path parameter validation (order_id, log_id, product_id, category_id <= 0 -> 422 on API, graceful 303 on Web SSR).
@@ -19,6 +19,8 @@ import asyncio
 import concurrent.futures
 import io
 import re
+import shutil
+import tempfile
 import threading
 import time
 import unittest
@@ -266,48 +268,92 @@ class TestFinalDeliveryB3ToB6AndE2E(unittest.TestCase):
         api_ids = [l["log_id"] for l in r_api.json()["logs"]]
         self.assertEqual(api_ids, sorted(ids, reverse=True))
 
+    def _make_multi_connection_session_factory(self) -> sessionmaker:
+        """
+        Isolated temp-file SQLite where every session gets its OWN connection (like a real pool).
+
+        The class-level engine uses StaticPool, i.e. one shared DBAPI connection for all threads.
+        Concurrent threads on that single connection interleave cursors, which raises spurious
+        `IndexError` / "order not found" errors unrelated to the application's locking logic.
+        WAL mode lets readers run while one writer commits; the 15s busy timeout waits instead of failing.
+
+        The pool is pre-warmed: opening a new SQLite connection on Windows takes long enough that,
+        without warm connections, the first thread finishes before the others even start and the
+        "concurrent" test silently degrades into a sequential one.
+        """
+        pool_size = 12
+        tmp_dir = tempfile.mkdtemp(prefix="shoex_b6_")
+        engine = create_engine(
+            f"sqlite:///{tmp_dir}/b6.db",
+            connect_args={"check_same_thread": False, "timeout": 15},
+            pool_size=pool_size,
+        )
+        self.addCleanup(shutil.rmtree, tmp_dir, ignore_errors=True)
+        self.addCleanup(engine.dispose)
+
+        with engine.connect() as conn:
+            conn.exec_driver_sql("PRAGMA journal_mode=WAL")  # persisted in the database file
+        Base.metadata.create_all(bind=engine)
+
+        warm_connections = [engine.connect() for _ in range(pool_size)]
+        for conn in warm_connections:
+            conn.exec_driver_sql("SELECT 1")
+        for conn in warm_connections:
+            conn.close()
+        return sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
     # --- B6.1: Real Multi-Threaded Concurrent Reclassification -> Exactly 1 OrderLog & 1 Task ---
     def test_04_b6_concurrent_high_reclassification_creates_single_log(self) -> None:
-        with self.TestSession() as db:
-            ord_obj = Order(
-                customer_name="Khách B6 Race",
-                product_description="Air Jordan 1 Retro Size 42 x2. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp sự kiện!",
-                priority="Low",
-                status="Pending",
-                total_amount=Decimal("6000000.00"),
-            )
-            db.add(ord_obj)
-            db.commit()
-            oid = ord_obj.order_id
+        ThreadSession = self._make_multi_connection_session_factory()
+        num_threads = 8
+        # Several rounds so a race that only shows up under some thread interleavings is still caught.
+        num_rounds = 10
 
-        num_threads = 5
-        barrier = threading.Barrier(num_threads)
-
-        def _worker() -> int:
-            bg = BackgroundTasks()
-            with self.TestSession() as local_db:
-                barrier.wait(timeout=5.0)
-                order_service.update_order(
-                    local_db,
-                    order_id=oid,
-                    reclassify_priority=True,
-                    background_tasks=bg,
+        for round_no in range(1, num_rounds + 1):
+            with ThreadSession() as db:
+                ord_obj = Order(
+                    customer_name=f"Khách B6 Race {round_no}",
+                    product_description="Air Jordan 1 Retro Size 42 x2. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp sự kiện!",
+                    priority="Low",
+                    status="Pending",
+                    total_amount=Decimal("6000000.00"),
                 )
-            return len(bg.tasks)
+                db.add(ord_obj)
+                db.commit()
+                oid = ord_obj.order_id
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=num_threads) as pool:
-            futs = [pool.submit(_worker) for _ in range(num_threads)]
-            scheduled_counts = [f.result(timeout=10.0) for f in futs]
+            barrier = threading.Barrier(num_threads)
 
-        # Across all 5 simultaneous threads, EXACTLY ONE thread scheduled a BackgroundTask
-        self.assertEqual(sum(scheduled_counts), 1, f"Expected 1 scheduled task total, got {scheduled_counts}")
-        with self.TestSession() as db:
-            logs = list(db.scalars(select(OrderLog).where(OrderLog.order_id == oid)).all())
-            self.assertEqual(len(logs), 1, f"Expected exactly 1 OrderLog, found {len(logs)}")
+            def _worker() -> int:
+                bg = BackgroundTasks()
+                with ThreadSession() as local_db:
+                    barrier.wait(timeout=5.0)
+                    order_service.update_order(
+                        local_db,
+                        order_id=oid,
+                        reclassify_priority=True,
+                        background_tasks=bg,
+                    )
+                return len(bg.tasks)
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=num_threads) as pool:
+                futs = [pool.submit(_worker) for _ in range(num_threads)]
+                scheduled_counts = [f.result(timeout=20.0) for f in futs]
+
+            # Across all simultaneous threads, EXACTLY ONE thread scheduled a BackgroundTask
+            self.assertEqual(
+                sum(scheduled_counts), 1,
+                f"Round {round_no}: expected 1 scheduled task total, got {scheduled_counts}",
+            )
+            with ThreadSession() as db:
+                logs = list(db.scalars(select(OrderLog).where(OrderLog.order_id == oid)).all())
+                self.assertEqual(len(logs), 1, f"Round {round_no}: expected exactly 1 OrderLog, found {len(logs)}")
 
     # --- B6.2: Real Multi-Threaded Concurrent BackgroundTask Workers -> Atomic Claim Executes Once ---
     def test_05_b6_concurrent_background_workers_atomic_claim_executes_once(self) -> None:
-        with self.TestSession() as db:
+        # Workers open their own SessionLocal(); give each a real separate connection (see helper).
+        ThreadSession = self._make_multi_connection_session_factory()
+        with ThreadSession() as db:
             ord_obj = Order(
                 customer_name="Khách B6 Worker Race",
                 product_description="Nike Pegasus VIP giao hỏa tốc trong ngày",
@@ -348,7 +394,8 @@ class TestFinalDeliveryB3ToB6AndE2E(unittest.TestCase):
             barrier.wait(timeout=5.0)
             return process_high_priority_order_task(oid, lid)
 
-        with patch("app.tasks.order_background.generate_high_priority_email", side_effect=_slow_mailer):
+        with patch("app.tasks.order_background.generate_high_priority_email", side_effect=_slow_mailer), \
+                patch("app.tasks.order_background.SessionLocal", ThreadSession):
             with concurrent.futures.ThreadPoolExecutor(max_workers=num_workers) as pool:
                 results = [f.result(timeout=10.0) for f in [pool.submit(_run_bg) for _ in range(num_workers)]]
 
@@ -357,7 +404,7 @@ class TestFinalDeliveryB3ToB6AndE2E(unittest.TestCase):
         self.assertEqual(len(completed_results), 1, f"Expected 1 winner, got {results}")
         self.assertEqual(call_counter["count"], 1, "Email generator must be called exactly once!")
 
-        with self.TestSession() as db:
+        with ThreadSession() as db:
             refreshed = db.get(OrderLog, lid)
             self.assertEqual(refreshed.log_status, "COMPLETED")
             self.assertEqual(refreshed.attempt_count, 1)
