@@ -2,12 +2,20 @@
 {% block title %}Đăng ký Thành viên{% endblock %}
 {% block content %}
 
-<div style="max-width:520px;margin:40px auto;">
-  <div class="card" style="padding:32px;">
-    <div class="section-eyebrow">JOIN SHOEX CLUB</div>
-    <h1 style="font-size:26px;margin-bottom:8px;">Tạo Tài Khoản Thành Viên</h1>
+<div class="auth-wrap">
+  <aside class="auth-art">
+    <div>
+      <span class="badge badge-accent">⚡ SHOEX CLUB</span>
+      <h2 style="margin-top:18px;">Gia nhập<br><span>cuộc chơi.</span></h2>
+      <p>Tạo tài khoản để lưu giỏ hàng, lưu địa chỉ giao giày và theo dõi mọi đơn hàng của bạn.</p>
+    </div>
+    <img src="/static/images/shoes/SHX-BSK-005.svg" alt="" aria-hidden="true">
+  </aside>
+  <div class="auth-form">
+    <div class="section-eyebrow">Thành viên SHOEX</div>
+    <h1>Tạo Tài Khoản Thành Viên</h1>
     <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 22px;">
-      Tự động khởi tạo Giỏ hàng cá nhân 1-1 và hưởng đặc quyền ưu tiên xử lý đơn hàng bằng AI.
+      Chỉ mất 30 giây — mua sắm nhanh hơn, theo dõi đơn dễ dàng và nhận email xác nhận cho mỗi đơn hàng.
     </p>
 
     <form method="post" action="/register">
@@ -40,7 +48,7 @@
       </div>
 
       <button class="btn btn-accent btn-lg" type="submit" style="width:100%;">
-        Đăng Ký Thành Viên SHOEX →
+        Đăng Ký Thành Viên SHOEX <span class="arrow">→</span>
       </button>
     </form>
 

@@ -1,0 +1,31 @@
+{# Shared customer-facing product card #}
+{% macro product_card(p, idx=0, tag=None, cta='Xem chi tiết →') -%}
+  <a class="product-card reveal" style="--reveal-delay:{{ (idx % 4) * 70 }}ms;" href="/products/{{ p.product_id }}">
+    <div class="product-thumb-wrap">
+      <span class="brand-tag">{{ tag or p.brand }}</span>
+      {% if p.discount_percent > 0 %}
+        <span class="discount-tag">-{{ p.discount_percent }}%</span>
+      {% endif %}
+      <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" loading="lazy">
+    </div>
+    <div class="product-body">
+      <div class="product-cat-label">{{ p.category.name if p.category else p.brand }}</div>
+      <h3 class="product-title">{{ p.name }}</h3>
+      <div class="price-row">
+        <span class="price-current">{{ p.base_price|vnd }}</span>
+        {% if p.original_price and p.original_price > p.base_price %}
+          <span class="price-old">{{ p.original_price|vnd }}</span>
+        {% endif %}
+      </div>
+      <div class="meta-row">
+        <span>
+          {% if p.total_stock > 0 %}Size {{ p.available_sizes|join(' · ') }}{% else %}<b style="color:var(--danger);">Tạm hết hàng</b>{% endif %}
+        </span>
+        <span class="card-cta-text">{{ cta }}</span>
+      </div>
+      {% if p.sold_count %}
+        <div class="sold-line">🔥 Đã bán {{ p.sold_count }}</div>
+      {% endif %}
+    </div>
+  </a>
+{%- endmacro %}

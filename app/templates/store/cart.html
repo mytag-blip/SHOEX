@@ -2,13 +2,13 @@
 {% block title %}Giỏ hàng của bạn{% endblock %}
 {% block content %}
 
-<div style="margin:20px 0 18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+<section class="page-hero" data-watermark="BAG" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
   <div>
-    <div class="section-eyebrow">YOUR SHOPPING BAG</div>
-    <h1 style="font-size:28px;">Giỏ Hàng SHOEX ({{ cart.total_quantity }} đôi)</h1>
+    <div class="section-eyebrow">Giỏ hàng của bạn</div>
+    <h1>Giỏ Hàng SHOEX ({{ cart.total_quantity }} đôi)</h1>
   </div>
-  <a class="btn btn-secondary btn-sm" href="/products">← Tiếp tục chọn giày</a>
-</div>
+  <a class="btn btn-ghost-light btn-sm" href="/products">← Tiếp tục chọn giày</a>
+</section>
 
 {% if cart['items'] %}
   <div class="cart-layout">
@@ -65,8 +65,8 @@
           <b style="color:var(--success);">Miễn phí</b>
         </div>
         <div style="display:flex;justify-content:space-between;">
-          <span style="color:var(--text-secondary);">Phân loại ưu tiên AI</span>
-          <span class="badge badge-accent">Tự động</span>
+          <span style="color:var(--text-secondary);">Phí vận chuyển</span>
+          <b style="color:var(--success);">Miễn phí</b>
         </div>
       </div>
 
@@ -76,8 +76,13 @@
       </div>
 
       <a class="btn btn-accent btn-lg" href="/checkout" style="width:100%;">
-        Tiến Hành Thanh Toán →
+        Tiến Hành Thanh Toán <span class="arrow">→</span>
       </a>
+      <div style="display:grid;gap:8px;margin-top:16px;font-size:12.5px;color:var(--text-secondary);">
+        <div>✓ Thanh toán khi nhận hàng (COD) hoặc chuyển khoản</div>
+        <div>✓ Đổi size miễn phí trong 14 ngày</div>
+        <div>✓ Cam kết chính hãng 100%, đóng hộp 2 lớp</div>
+      </div>
     </div>
   </div>
 {% else %}

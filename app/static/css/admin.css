@@ -1,61 +1,78 @@
 /* ============================================================================
-   SHOEX ADMIN PORTAL — PROFESSIONAL SAAS DASHBOARD STYLESHEET
+   SHOEX ADMIN PORTAL v2 — "ELECTRIC STREET" CONTROL CENTER STYLESHEET
    Extends core variables from store.css for dedicated Admin & AI Control Center
    ============================================================================ */
 
 .admin-shell {
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
   min-height: 100vh;
   background: var(--bg);
 }
 
 .admin-sidebar {
-  background: var(--primary);
-  color: #D4D4D0;
-  padding: 24px 16px;
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(123, 92, 255, 0.32), transparent 60%),
+    radial-gradient(120% 30% at 100% 100%, rgba(255, 91, 31, 0.22), transparent 60%),
+    var(--primary);
+  color: #D4D4DA;
+  padding: 22px 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  border-right: 1px solid #222222;
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 4px 12px 24px;
+  padding: 4px 12px 22px;
   color: var(--secondary);
   font-family: var(--font-display);
   font-weight: 900;
+  font-style: italic;
   font-size: 20px;
+  letter-spacing: -0.03em;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .admin-section-label {
   font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #777777;
-  padding: 12px 12px 6px;
+  color: #6E6E78;
+  padding: 14px 12px 6px;
 }
 
 .admin-sidebar .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
+  gap: 11px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
-  color: #BDBDB8;
+  color: #B4B4BE;
   font-weight: 600;
   font-size: 13.5px;
   transition: all var(--transition);
+  position: relative;
+}
+
+.admin-sidebar .nav-item > span:first-child {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: background var(--transition), transform var(--transition);
 }
 
 .admin-sidebar .nav-item:hover {
@@ -63,10 +80,20 @@
   color: var(--secondary);
 }
 
+.admin-sidebar .nav-item:hover > span:first-child {
+  transform: rotate(-8deg);
+}
+
 .admin-sidebar .nav-item.active {
   background: var(--accent);
   color: var(--primary);
   font-weight: 800;
+  box-shadow: var(--glow-volt);
+}
+
+.admin-sidebar .nav-item.active > span:first-child {
+  background: var(--primary);
+  color: var(--accent);
 }
 
 .admin-content-wrap {
@@ -76,8 +103,10 @@
 }
 
 .admin-topbar {
-  height: 70px;
-  background: var(--surface);
+  height: 74px;
+  background: rgba(245, 243, 238, 0.82);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
   border-bottom: 1px solid var(--border);
   padding: 0 32px;
   display: flex;
@@ -87,6 +116,31 @@
   position: sticky;
   top: 0;
   z-index: 90;
+}
+
+.admin-topbar strong {
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  font-size: 17px !important;
+}
+
+.admin-topbar .badge {
+  white-space: nowrap;
+}
+
+.admin-topbar input[type="search"] {
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  height: 42px !important;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.admin-topbar input[type="search"]:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px rgba(123, 92, 255, 0.14);
 }
 
 .admin-main {
@@ -103,43 +157,92 @@
 }
 
 .kpi-card {
+  --kpi: var(--accent);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  padding: 22px 22px 20px;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  transition: transform 400ms var(--ease), box-shadow 400ms var(--ease);
+}
+
+.kpi-card:nth-child(4n+1) { --kpi: #D7FF3A; }
+.kpi-card:nth-child(4n+2) { --kpi: #FF5B1F; }
+.kpi-card:nth-child(4n+3) { --kpi: #7B5CFF; }
+.kpi-card:nth-child(4n+4) { --kpi: #2FC6FF; }
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 4px;
+  background: var(--kpi);
+}
+
+.kpi-card::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: var(--kpi);
+  opacity: 0.14;
+  z-index: -1;
+  transition: transform 600ms var(--ease);
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-card:hover::after {
+  transform: scale(1.4);
 }
 
 .kpi-card .label {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-secondary);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 
 .kpi-card .value {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
   color: var(--primary);
   margin-top: 8px;
 }
 
 /* Visual Priority Distribution Bar Chart */
 .priority-bar-track {
-  height: 12px;
+  height: 14px;
   border-radius: var(--radius-pill);
   background: var(--surface-subtle);
   overflow: hidden;
   display: flex;
+  gap: 3px;
   margin: 14px 0 10px;
 }
 
-.priority-seg-high { background: var(--danger); }
-.priority-seg-med  { background: var(--warning); }
-.priority-seg-low  { background: var(--success); }
+.priority-bar-track > div {
+  border-radius: var(--radius-pill);
+  transition: width 900ms var(--ease);
+}
+
+.priority-seg-high { background: linear-gradient(90deg, #E5242F, #FF5B1F); }
+.priority-seg-med  { background: linear-gradient(90deg, #F59E0B, #FFC83D); }
+.priority-seg-low  { background: linear-gradient(90deg, #12A150, #3DF5B0); }
 
 .admin-split-grid {
   display: grid;

@@ -296,7 +296,7 @@ def checkout_submit(
         )
         add_flash(
             request,
-            f"Đặt hàng thành công! Mã đơn #{order.order_id} đã được AI phân loại mức ưu tiên: {order.priority}.",
+            f"Đặt hàng thành công! Cảm ơn bạn — đơn hàng #{order.order_id} đang chờ SHOEX xác nhận.",
             "success",
         )
         return RedirectResponse(url=f"/my-orders/{order.order_id}", status_code=status.HTTP_303_SEE_OTHER)

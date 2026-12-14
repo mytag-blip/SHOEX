@@ -3,8 +3,9 @@
 {% block content %}
 
 <div style="max-width:560px;margin:56px auto;text-align:center;">
-  <div class="card" style="padding:40px 32px;">
-    <span class="badge badge-High" style="margin-bottom:14px;">HTTP {{ status_code }}</span>
+  <div class="card" style="padding:44px 32px;">
+    <div class="empty-state-icon" aria-hidden="true" style="width:auto;padding:0 22px;font-size:34px;font-weight:900;font-style:italic;display:inline-grid;">{{ status_code }}</div>
+    <div><span class="badge badge-High" style="margin-bottom:14px;">HTTP {{ status_code }}</span></div>
     <h1 style="font-size:28px;margin-bottom:12px;">
       {% if status_code == 403 %}Không Có Quyền Truy Cập{% elif status_code == 404 %}Không Tìm Thấy Trang{% else %}Đã Xảy Ra Lỗi{% endif %}
     </h1>

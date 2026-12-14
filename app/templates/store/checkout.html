@@ -2,10 +2,10 @@
 {% block title %}Thanh toán & Đặt hàng{% endblock %}
 {% block content %}
 
-<div style="margin:20px 0 18px;">
-  <div class="section-eyebrow">SECURE CHECKOUT · AI ORDER ROUTING</div>
-  <h1 style="font-size:28px;">Hoàn Tất Đặt Hàng</h1>
-</div>
+<section class="page-hero" data-watermark="CHECKOUT" style="margin-bottom:24px;">
+  <div class="section-eyebrow">Thanh toán an toàn · Giao miễn phí</div>
+  <h1>Hoàn Tất Đặt Hàng</h1>
+</section>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;align-items:start;">
   <div class="card">
@@ -25,7 +25,7 @@
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Email nhận thông báo & thư phản hồi ưu tiên từ AI</label>
+        <label>Email nhận xác nhận đơn hàng</label>
         <input type="email" name="customer_email" value="{{ user_profile.email if user_profile else current_user.email }}" maxlength="150">
       </div>
 
@@ -43,15 +43,15 @@
       </div>
 
       <div class="field" style="margin-bottom:20px;">
-        <label>Ghi chú đơn hàng (Mô hình AI .pkl sẽ phân tích để xếp mức ưu tiên High / Medium / Low)</label>
-        <textarea name="customer_note" rows="3" placeholder="Ví dụ: Khách VIP yêu cầu giao gấp hỏa tốc trong ngày trước 17h để kịp làm quà tặng sự kiện..."></textarea>
-        <div style="background:var(--accent-soft);border:1px solid #DCEFA8;padding:10px 14px;border-radius:10px;font-size:12.5px;color:var(--primary);margin-top:6px;">
-          <b>🤖 Gợi ý test AI Priority:</b> Nhập <code>"Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp sự kiện"</code> để AI tự động phân loại <b>High Priority</b> và chạy <b>BackgroundTasks + OpenAI</b> soạn email xác nhận vào bảng <b>OrderLogs</b>.
+        <label>Ghi chú cho đơn hàng (không bắt buộc)</label>
+        <textarea name="customer_note" rows="3" placeholder="Ví dụ: Cần giao gấp trong ngày trước 17h để kịp làm quà tặng; gọi trước khi giao..."></textarea>
+        <div style="background:var(--accent-soft);border:1px dashed #BEDB4A;padding:10px 14px;border-radius:10px;font-size:12.5px;color:var(--primary);margin-top:6px;">
+          <b>⚡ Cần giày gấp?</b> Ghi rõ <b>“cần giao gấp”</b> và thời gian mong muốn — SHOEX sẽ ưu tiên đóng gói, gửi email xác nhận và giao nhanh cho bạn.
         </div>
       </div>
 
       <button class="btn btn-accent btn-lg" type="submit" style="width:100%;">
-        Xác Nhận Đặt Giày ({{ cart.total_amount|vnd }}) →
+        Đặt Hàng · {{ cart.total_amount|vnd }} <span class="arrow">→</span>
       </button>
     </form>
   </div>
@@ -72,7 +72,10 @@
       </div>
     {% endfor %}
 
-    <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;font-size:20px;font-weight:900;">
+    <div style="display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;color:var(--text-secondary);">
+      <span>Phí vận chuyển</span><b style="color:var(--success);">Miễn phí</b>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;font-size:20px;font-weight:900;">
       <span>Tổng thanh toán</span>
       <span>{{ cart.total_amount|vnd }}</span>
     </div>

@@ -2,13 +2,13 @@
 {% block title %}{{ product.name }}{% endblock %}
 {% block content %}
 
-<nav aria-label="Breadcrumb" style="font-size:13px;color:var(--text-secondary);margin:14px 0 18px;">
-  <a href="/">Trang chủ</a> &nbsp;/&nbsp;
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Trang chủ</a> <span>/</span>
   <a href="/products">Giày Chính Hãng</a>
   {% if product.category %}
-    &nbsp;/&nbsp; <a href="/products?category_id={{ product.category_id }}">{{ product.category.name }}</a>
+    <span>/</span> <a href="/products?category_id={{ product.category_id }}">{{ product.category.name }}</a>
   {% endif %}
-  &nbsp;/&nbsp; <strong style="color:var(--primary);">{{ product.name }}</strong>
+  <span>/</span> <strong>{{ product.name }}</strong>
 </nav>
 
 <div class="pdp-grid">
@@ -36,7 +36,7 @@
         {% endif %}
       </div>
       <span style="font-size:12.5px;color:var(--text-secondary);">
-        SKU: <strong id="variant-sku-display">{{ product.sku }}</strong> · Đã bán <b>{{ product.sold_count }}</b>
+        Mã: <strong id="variant-sku-display">{{ product.sku }}</strong> · 🔥 Đã bán <b>{{ product.sold_count }}</b>
       </span>
     </div>
 
@@ -52,7 +52,7 @@
       {% endif %}
     </div>
 
-    <p style="color:#3F3F3C;font-size:14.5px;line-height:1.65;margin:0 0 24px;">
+    <p style="color:#45454D;font-size:14.5px;line-height:1.65;margin:0 0 24px;">
       {{ product.description }}
     </p>
 
@@ -64,7 +64,7 @@
         <div style="margin-bottom:18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <label for="variant-select" style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">
-              Chọn Phân Loại (Size & Phối Màu)
+              Chọn Size & Màu
             </label>
             <span id="variant-stock-display" style="font-size:12.5px;font-weight:700;color:var(--success);">
               Còn {{ product.total_stock }} đôi sẵn sàng giao ngay
@@ -88,7 +88,7 @@
           </div>
 
           <!-- Accessible Select synced with Variant Pills -->
-          <select id="variant-select" name="variant_id" required style="margin-top:10px;width:100%;padding:10px 14px;border:1px solid var(--border-strong);border-radius:10px;font-size:13.5px;background:var(--bg);">
+          <select id="variant-select" class="input" name="variant_id" required style="margin-top:12px;">
             {% for v in product.variants %}
               {% if v.is_active %}
                 <option
@@ -104,6 +104,11 @@
             {% endfor %}
           </select>
         </div>
+
+        <details class="size-guide-toggle">
+          <summary><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg> Không chắc size? Xem bảng quy đổi size</summary>
+          {% include "store/_size_guide.html" %}
+        </details>
 
         <!-- Quantity Stepper & CTA Buttons -->
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
@@ -130,10 +135,11 @@
     {% endif %}
 
     <!-- Shipping & Authenticity Guarantees -->
-    <div style="border-top:1px solid var(--border);padding-top:18px;display:grid;gap:10px;font-size:13px;color:var(--text-secondary);">
-      <div>✔ <b>Đóng gói Double-Box:</b> Bảo vệ hộp giày nguyên vẹn 100% khi vận chuyển.</div>
-      <div>✔ <b>AI Priority Routing:</b> Đơn hàng ghi chú giao gấp/VIP được phân loại ưu tiên tự động.</div>
-      <div>✔ <b>Đổi Size miễn phí 14 ngày:</b> Hỗ trợ đổi size tận nơi nếu mang chưa vừa chân.</div>
+    <div class="guarantee-list">
+      <div><span class="g-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span><span><b>Đóng gói Double-Box:</b> Bảo vệ hộp giày nguyên vẹn 100% khi vận chuyển.</span></div>
+      <div><span class="g-icon"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span><b>Miễn phí giao hàng:</b> Giao toàn quốc; nội thành cần gấp có giao nhanh 2 giờ.</span></div>
+      <div><span class="g-icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></span><span><b>Đổi Size miễn phí 14 ngày:</b> Hỗ trợ đổi size tận nơi nếu mang chưa vừa chân.</span></div>
+      <div><span class="g-icon"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg></span><span><b>Thanh toán khi nhận hàng:</b> Kiểm tra đúng size, đúng mẫu rồi mới trả tiền.</span></div>
     </div>
   </div>
 </div>
@@ -141,19 +147,19 @@
 {% if related_products %}
   <div class="section-head">
     <div>
-      <div class="section-eyebrow">YOU MAY ALSO LIKE</div>
+      <div class="section-eyebrow">Có thể bạn cũng thích</div>
       <h2 class="section-title">Sản Phẩm Cùng Phân Khúc</h2>
     </div>
   </div>
   <div class="product-grid">
     {% for rp in related_products %}
-      <a class="product-card" href="/products/{{ rp.product_id }}">
+      <a class="product-card reveal" style="--reveal-delay:{{ (loop.index0 % 4) * 70 }}ms;" href="/products/{{ rp.product_id }}">
         <div class="product-thumb-wrap">
           <span class="brand-tag">{{ rp.brand }}</span>
           <img src="{{ rp.primary_image_url }}" alt="{{ rp.name }}" loading="lazy">
         </div>
         <div class="product-body">
-          <div class="product-cat-label">{{ rp.sku }}</div>
+          <div class="product-cat-label">{{ rp.category.name if rp.category else rp.brand }}</div>
           <h3 class="product-title">{{ rp.name }}</h3>
           <div class="price-row">
             <span class="price-current">{{ rp.base_price|vnd }}</span>

@@ -1,13 +1,17 @@
 {% extends "layouts/base_store.html" %}
 {% block title %}Hồ sơ & Lịch sử Đơn hàng{% endblock %}
 {% block content %}
+{% set status_vi = {'Pending': 'Chờ xác nhận', 'Confirmed': 'Đã xác nhận', 'Shipping': 'Đang giao hàng', 'Completed': 'Đã giao thành công', 'Cancelled': 'Đã hủy'} %}
+{% set pay_vi = {'COD': 'Thanh toán khi nhận hàng (COD)', 'BANK_TRANSFER': 'Chuyển khoản ngân hàng'} %}
+{% set steps = [('Pending', 'Đặt hàng', '🧾'), ('Confirmed', 'Xác nhận', '✓'), ('Shipping', 'Đang giao', '🚚'), ('Completed', 'Đã nhận', '👟')] %}
+{% set step_index = {'Pending': 0, 'Confirmed': 1, 'Shipping': 2, 'Completed': 3} %}
 
 <!-- USER PROFILE SUMMARY BANNER -->
-<div class="card" style="background:var(--primary);color:var(--secondary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;margin-top:20px;">
+<div class="page-hero" data-watermark="MEMBER" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;margin:20px 0 24px;">
   <div>
-    <span class="badge badge-accent" style="margin-bottom:8px;">SHOEX MEMBER PROFILE</span>
+    <span class="badge badge-accent" style="margin-bottom:8px;">THÀNH VIÊN SHOEX</span>
     <h1 style="color:#fff;font-size:24px;">{{ user_profile.full_name if user_profile else current_user.full_name }}</h1>
-    <div style="font-size:13.5px;color:#BDBDB8;margin-top:4px;">
+    <div style="font-size:13.5px;color:#B9B9C4;margin-top:8px;">
       Email: <b>{{ user_profile.email if user_profile else current_user.email }}</b>
       {% if user_profile and user_profile.phone %} · SĐT: <b>{{ user_profile.phone }}</b>{% endif %}
       {% if user_profile and user_profile.default_address %} · Địa chỉ: <b>{{ user_profile.default_address }}</b>{% endif %}
@@ -48,113 +52,132 @@
 </div>
 
 {% if selected_order %}
+  {% set cur = step_index.get(selected_order.status, 0) %}
   <div class="card" style="border:2px solid var(--primary);">
     <div class="card-header">
       <div>
-        <div class="section-eyebrow">ORDER DETAIL & AI PRIORITY TRACKING</div>
-        <h2 style="font-size:22px;">Đơn hàng #{{ selected_order.order_id }} — {{ selected_order.customer_name }}</h2>
+        <div class="section-eyebrow">Chi tiết đơn hàng</div>
+        <h2 style="font-size:24px;">Đơn hàng #{{ selected_order.order_id }}</h2>
+        {% if selected_order.created_at %}
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Đặt lúc {{ selected_order.created_at.strftime('%H:%M · %d/%m/%Y') }}</div>
+        {% endif %}
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="badge badge-{{ selected_order.priority }}">AI Priority: {{ selected_order.priority }}</span>
-        <span class="badge badge-status">Trạng thái: {{ selected_order.status }}</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        {% if selected_order.priority == 'High' and selected_order.status not in ['Completed', 'Cancelled'] %}
+          <span class="fast-pill">⚡ Ưu tiên giao nhanh</span>
+        {% endif %}
+        <span class="status-pill status-{{ selected_order.status }}">{{ status_vi.get(selected_order.status, selected_order.status) }}</span>
       </div>
     </div>
 
-    <div style="background:var(--bg);padding:14px 16px;border-radius:10px;font-size:13.5px;margin-bottom:18px;border:1px solid var(--border);">
-      <b>Mô tả đơn hàng & Ghi chú (product_description):</b><br>
-      {{ selected_order.product_description }}
-    </div>
-
-    {% if selected_order.details %}
-      <h4 style="margin-bottom:10px;">Chi tiết Giày Đã Mua (Giá chốt tại thời điểm đặt)</h4>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tên Giày Snapshot</th>
-              <th>Size / Phối màu</th>
-              <th>Đơn giá lúc mua</th>
-              <th>Số lượng</th>
-              <th>Thành tiền</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for d in selected_order.details %}
-              <tr>
-                <td><b>{{ d.product_name_snapshot }}</b></td>
-                <td><span class="badge badge-status">Size {{ d.shoe_size_snapshot }}</span> {{ d.color_snapshot }}</td>
-                <td>{{ d.unit_price|vnd }}</td>
-                <td>x{{ d.quantity }}</td>
-                <td><b>{{ d.line_total|vnd }}</b></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% endif %}
-
-    {% if selected_order.logs %}
-      <div style="margin-top:22px;background:var(--accent-soft);border:1px solid #DCEFA8;border-radius:14px;padding:18px 22px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <strong style="font-size:15px;">🤖 Email Phản Hồi Ưu Tiên Tự Động (Bảng OrderLogs)</strong>
-          <span class="badge badge-{{ selected_order.logs[0].log_status }}">{{ selected_order.logs[0].log_status }} · {{ selected_order.logs[0].email_source or 'AI' }}</span>
-        </div>
-        {% for log in selected_order.logs %}
-          {% if log.email_subject %}
-            <div style="font-weight:800;margin-bottom:8px;">Tiêu đề: {{ log.email_subject }}</div>
-            <pre style="white-space:pre-wrap;font-family:var(--font-sans);font-size:13.5px;background:#fff;padding:14px;border-radius:10px;border:1px solid var(--border);margin:0;">{{ log.email_content }}</pre>
-          {% endif %}
+    {% if selected_order.status == 'Cancelled' %}
+      <div class="order-cancelled">Đơn hàng này đã bị hủy. Nếu bạn cần hỗ trợ, vui lòng gọi hotline 1900 6868.</div>
+    {% else %}
+      <div class="order-steps" role="list" aria-label="Tiến trình đơn hàng">
+        {% for code, label, ico in steps %}
+          <div class="order-step {% if loop.index0 < cur or selected_order.status == 'Completed' %}done{% elif loop.index0 == cur %}current{% endif %}" role="listitem">
+            <span class="dot">{% if loop.index0 < cur or selected_order.status == 'Completed' %}✓{% else %}{{ ico }}{% endif %}</span>
+            {{ label }}
+          </div>
         {% endfor %}
       </div>
     {% endif %}
+
+    <div class="order-info-grid">
+      <div>
+        <small><svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#i-pin"/></svg> Giao đến</small>
+        <b>{{ selected_order.customer_name }}</b><br>
+        {{ selected_order.shipping_address or 'Chưa có địa chỉ' }}
+      </div>
+      <div>
+        <small><svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#i-phone"/></svg> Liên hệ</small>
+        {{ selected_order.customer_phone or '—' }}<br>
+        <span style="color:var(--text-secondary);">{{ selected_order.customer_email or '' }}</span>
+      </div>
+      <div>
+        <small><svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#i-wallet"/></svg> Thanh toán</small>
+        {{ pay_vi.get(selected_order.payment_method, selected_order.payment_method) }}<br>
+        <b style="font-size:17px;">{{ selected_order.total_amount|vnd }}</b>
+      </div>
+    </div>
+
+    {% if selected_order.details %}
+      <h4 style="margin-bottom:4px;">Giày trong đơn</h4>
+      {% for d in selected_order.details %}
+        <div class="order-item-row">
+          {% if d.variant and d.variant.product %}
+            <a href="/products/{{ d.variant.product.product_id }}"><img src="{{ d.variant.product.primary_image_url }}" alt="{{ d.product_name_snapshot }}"></a>
+          {% endif %}
+          <div class="grow">
+            <b>{{ d.product_name_snapshot }}</b>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">Size {{ d.shoe_size_snapshot }} · {{ d.color_snapshot }} · {{ d.unit_price|vnd }} × {{ d.quantity }}</div>
+          </div>
+          <b>{{ d.line_total|vnd }}</b>
+        </div>
+      {% endfor %}
+      <div style="display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;color:var(--text-secondary);">
+        <span>Phí vận chuyển</span><b style="color:var(--success);">Miễn phí</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-top:6px;font-size:18px;font-weight:900;">
+        <span>Tổng cộng</span><span>{{ selected_order.total_amount|vnd }}</span>
+      </div>
+    {% else %}
+      <div style="background:var(--bg);padding:14px 16px;border-radius:12px;font-size:13.5px;">
+        {{ selected_order.product_description }}
+      </div>
+    {% endif %}
+
+    {% for log in selected_order.logs if log.log_status == 'COMPLETED' and log.email_subject %}
+      {% if loop.first %}
+        <div class="mail-box">
+          <div class="mail-box-head">
+            <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+            <span>Email xác nhận từ SHOEX: {{ log.email_subject }}</span>
+          </div>
+          <div class="mail-box-body">{{ log.email_content }}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <div style="margin-top:20px;font-size:13px;color:var(--text-secondary);">
+      Cần thay đổi đơn hoặc đổi size? Gọi <a href="tel:19006868" style="color:var(--primary);font-weight:800;">1900 6868</a> hoặc email <a href="mailto:concierge@shoex.vn" style="color:var(--primary);font-weight:800;">concierge@shoex.vn</a>.
+    </div>
   </div>
 {% endif %}
 
 <div class="card">
   <div class="card-header">
-    <h2 style="font-size:20px;">Lịch Sử Đơn Hàng Của Tôi ({{ orders|length }})</h2>
+    <h2 style="font-size:20px;">Đơn Hàng Của Tôi ({{ orders|length }})</h2>
   </div>
 
   {% if orders %}
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Mã đơn</th>
-            <th>Mô tả sản phẩm & Yêu cầu (product_description)</th>
-            <th>AI Priority</th>
-            <th>Trạng thái</th>
-            <th>Tổng tiền</th>
-            <th>Email AI (OrderLogs)</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for o in orders %}
-            <tr>
-              <td><b>#{{ o.order_id }}</b></td>
-              <td style="max-width:380px;">{{ o.product_description }}</td>
-              <td><span class="badge badge-{{ o.priority }}">{{ o.priority }}</span></td>
-              <td><span class="badge badge-status">{{ o.status }}</span></td>
-              <td><b>{{ o.total_amount|vnd }}</b></td>
-              <td>
-                {% if o.logs %}
-                  <span class="badge badge-{{ o.logs[0].log_status }}">{{ o.logs[0].log_status }}</span>
-                {% else %}
-                  <span style="font-size:12px;color:var(--text-muted);">—</span>
-                {% endif %}
-              </td>
-              <td>
-                <a class="btn btn-secondary btn-sm" href="/my-orders/{{ o.order_id }}">Xem chi tiết</a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="order-card-list">
+      {% for o in orders %}
+        {% set first = o.details[0] if o.details else None %}
+        <a class="order-card {% if selected_order and selected_order.order_id == o.order_id %}is-active{% endif %}" href="/my-orders/{{ o.order_id }}">
+          {% if first and first.variant and first.variant.product %}
+            <img class="order-card-thumb" src="{{ first.variant.product.primary_image_url }}" alt="">
+          {% else %}
+            <span class="order-card-thumb" style="display:grid;place-items:center;font-size:22px;">👟</span>
+          {% endif %}
+          <div style="min-width:0;">
+            <b>Đơn #{{ o.order_id }}</b>
+            <div style="font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              {% if first %}{{ first.product_name_snapshot }}{% if o.details|length > 1 %} và {{ o.details|length - 1 }} sản phẩm khác{% endif %}{% else %}{{ o.product_description }}{% endif %}
+              {% if o.created_at %} · {{ o.created_at.strftime('%d/%m/%Y') }}{% endif %}
+            </div>
+          </div>
+          <span class="status-pill status-{{ o.status }}">{{ status_vi.get(o.status, o.status) }}</span>
+          <b>{{ o.total_amount|vnd }}</b>
+        </a>
+      {% endfor %}
     </div>
   {% else %}
-    <div style="text-align:center;padding:36px 16px;color:var(--text-secondary);">
-      Bạn chưa có đơn hàng nào. Hãy chọn một đôi giày ưng ý để trải nghiệm hệ thống đặt hàng AI của SHOEX!
+    <div class="empty-state" style="padding:40px 16px;">
+      <div class="empty-state-icon" aria-hidden="true">🛍️</div>
+      <h3 style="font-size:19px;margin-bottom:8px;">Bạn chưa có đơn hàng nào</h3>
+      <p style="color:var(--text-secondary);margin:0 0 20px;">Chọn một đôi giày ưng ý — giao miễn phí, đổi size thoải mái trong 14 ngày.</p>
+      <a class="btn btn-accent" href="/products">Bắt đầu mua sắm <span class="arrow">→</span></a>
     </div>
   {% endif %}
 </div>

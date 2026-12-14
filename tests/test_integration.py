@@ -193,7 +193,7 @@ class TestShoexIntegration(unittest.TestCase):
         # Customer can view /my-orders and /cart
         my_orders = cust_client.get("/my-orders")
         self.assertEqual(my_orders.status_code, 200)
-        self.assertIn("SHOEX MEMBER PROFILE", my_orders.text)
+        self.assertIn("THÀNH VIÊN SHOEX", my_orders.text)
 
         cart_page = cust_client.get("/cart")
         self.assertEqual(cart_page.status_code, 200)
