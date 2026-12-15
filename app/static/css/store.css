@@ -2186,7 +2186,6 @@ button, input, select, textarea {
   .mobile-buy-bar span { font-size: 12px; color: rgba(255, 255, 255, 0.75); }
   .mobile-buy-bar .btn { min-height: 46px; padding: 0 20px; }
   body:has(.mobile-buy-bar) { padding-bottom: 76px; }
-  body:has(.mobile-buy-bar) .back-to-top { bottom: 92px; }
 }
 
 /* ---- Mobile catalogue filter toggle ---- */
@@ -2990,8 +2989,8 @@ code {
 
 .back-to-top {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  /* right/bottom are set next to .chat-fab (support chat section) so the two
+     fixed buttons stack instead of overlapping */
   width: 50px;
   height: 50px;
   border-radius: 50%;

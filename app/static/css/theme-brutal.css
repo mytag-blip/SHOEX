@@ -308,3 +308,6 @@ body :not(em):not(i):not(cite) { font-style: normal !important; }
 .brand-marquee i, .brand-marquee-track i, .ticker i { color: #000; }
 .ticker i { color: #FFD60A; }
 .verified-badge { color: #0B5F2E; }
+/* the hover "Xem chi tiết" bar covered the colour label drawn at the bottom of
+   each shoe image; the card already has its own "Xem chi tiết →" button */
+.product-thumb-wrap::after { display: none; }
