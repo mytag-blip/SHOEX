@@ -1,0 +1,53 @@
+# One command for the whole stack:  docker compose up --build
+#   web   -> http://localhost:8000   (admin: admin@shoex.vn / admin123 — development mode only)
+#   db    -> PostgreSQL 16, created from database/postgres/*.sql on first start (same files as CI / Supabase)
+#   redis -> shared cache + rate limits (REDIS_URL)
+# Reset the database:  docker compose down -v
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shoex
+      POSTGRES_PASSWORD: shoex-local-password
+      POSTGRES_DB: shoex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/postgres/SHOEX_DATABASE_SCHEMA.sql:/docker-entrypoint-initdb.d/01-SHOEX_DATABASE_SCHEMA.sql:ro
+      - ./database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql:/docker-entrypoint-initdb.d/02-SHOEX_SAMPLE_DATA_POSTGRES.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoex -d shoex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://shoex:shoex-local-password@db:5432/shoex
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-change-me-local-docker-secret-key-2026}
+      APP_API_KEY: ${APP_API_KEY:-change-me-local-docker-api-key}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

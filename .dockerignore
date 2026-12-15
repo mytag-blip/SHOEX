@@ -1,0 +1,17 @@
+.git
+.github
+.claude
+.env
+.env.*
+!.env.example
+**/__pycache__
+*.pyc
+.venv
+venv
+env
+app/static/uploads
+ml_training/dataset
+docs
+*.log
+.pytest_cache
+.ruff_cache
