@@ -20,6 +20,7 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core import cache
 from app.models import Order, Product, ProductReview, ProductVariant, User
 from app.services import dashboard_service
 
@@ -169,8 +170,8 @@ def summary_report(db: Session) -> dict[str, Any]:
     )
     return {
         "generated_at": datetime.now(),
-        "metrics": dashboard_service.get_dashboard_metrics(db),
-        "charts": dashboard_service.get_sales_charts(db, days=30),
+        "metrics": cache.cached(f"dash:{cache.db_scope(db)}:metrics", 60, lambda: dashboard_service.get_dashboard_metrics(db)),
+        "charts": cache.cached(f"dash:{cache.db_scope(db)}:charts30", 60, lambda: dashboard_service.get_sales_charts(db, days=30)),
         "status_counts": status_counts,
         "low_stock": [{"name": n, "size": s, "color": c, "stock": st} for n, s, c, st in low_stock],
         "rating_avg": round(float(rating_avg), 2) if rating_avg is not None else None,

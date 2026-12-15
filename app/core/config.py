@@ -39,6 +39,10 @@ class Settings:
     SMTP_FROM: str = os.getenv("SMTP_FROM", "").strip()
     SMTP_USE_SSL: bool = os.getenv("SMTP_USE_SSL", "0").strip().lower() in ("1", "true", "yes")
 
+    # Cache / rate limits. REDIS_URL (e.g. redis://localhost:6379/0) shares them across workers; empty = memory.
+    REDIS_URL: str = os.getenv("REDIS_URL", "").strip()
+    API_RATE_LIMIT_PER_MINUTE: int = int(os.getenv("API_RATE_LIMIT_PER_MINUTE", "120") or 120)
+
     # Security Settings (ASM Criterion Y4)
     APP_API_KEY: str = os.getenv("APP_API_KEY", "shoex-asm-secret-api-key-2026").strip()
     SECRET_KEY: str = os.getenv("SECRET_KEY", "shoex-super-secret-session-csrf-key-2026-ita203").strip()

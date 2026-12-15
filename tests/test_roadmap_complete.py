@@ -13,11 +13,11 @@ from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core import login_guard
+from app.core import cache, login_guard
 from app.core.database import Base, get_db
 from app.core.security import hash_password
 from app.main import app
@@ -477,6 +477,62 @@ class TestNaturalLanguageOrdering(RoadmapCase):
         token = re.search(r'name="csrf-token" content="([^"]+)"', c.get("/").text).group(1)
         r = c.post("/chat", json={"message": f"thêm {name} size {size} vào giỏ"}, headers={"X-CSRF-Token": token})
         self.assertEqual(r.json()["cart_count"], 1)
+
+
+class TestCacheAndRateLimit(RoadmapCase):
+    def setUp(self) -> None:
+        super().setUp()
+        cache.reset()
+
+    def test_memory_backend_window_and_json_values(self) -> None:
+        mem = cache.MemoryBackend()
+        self.assertEqual([mem.incr("k", 60)[0] for _ in range(3)], [1, 2, 3])
+        mem.set("x", "1", ttl=-1)
+        self.assertIsNone(mem.get("x"))  # expired
+        calls = []
+        producer = lambda: calls.append(1) or {"total": Decimal("12.50"), "n": 3}  # noqa: E731
+        first = cache.cached("t:demo", 60, producer)
+        second = cache.cached("t:demo", 60, producer)
+        self.assertEqual(first, second)
+        self.assertEqual(first["total"], "12.50")  # same JSON shape on miss and hit
+        self.assertEqual(len(calls), 1)
+        cache.invalidate("t:")
+        cache.cached("t:demo", 60, producer)
+        self.assertEqual(len(calls), 2)
+
+    def test_dashboard_cache_is_invalidated_by_new_orders(self) -> None:
+        admin = self.admin()
+        with self.S() as db:
+            before = db.scalar(select(func.count()).select_from(Order))
+        self.assertIn(f"{before} đơn hàng hợp lệ", admin.get("/admin").text)
+        with patch("app.services.order_service.predict_order_priority", return_value="Low"), \
+                patch("app.services.email_service.send_email", return_value={"sent": False}):
+            c = self.client("b@shoex.vn")
+            self.add_to_cart(c, self.variant().variant_id)
+            self.assertEqual(self.checkout(c).status_code, 303)
+        self.assertIn(f"{before + 1} đơn hàng hợp lệ", admin.get("/admin").text)
+
+    def test_api_rate_limit_returns_429_with_retry_after(self) -> None:
+        c = TestClient(app)
+        with patch.object(settings, "API_RATE_LIMIT_PER_MINUTE", 3):
+            codes = [c.get("/api/v1/products", headers={"X-API-Key": settings.APP_API_KEY}) for _ in range(4)]
+            other = c.get("/api/v1/products", headers={"X-API-Key": "another-key"})
+        self.assertEqual([r.status_code for r in codes[:3]], [200, 200, 200])
+        self.assertEqual(codes[2].headers["x-ratelimit-remaining"], "0")
+        self.assertEqual(codes[3].status_code, 429)
+        self.assertGreater(int(codes[3].headers["retry-after"]), 0)
+        self.assertNotEqual(other.status_code, 429)  # separate counter per key
+        self.assertNotIn("x-ratelimit-limit", c.get("/").headers)  # web pages are not limited here
+
+    def test_unreachable_redis_falls_back_to_memory(self) -> None:
+        old = cache._backend
+        try:
+            cache._backend = None
+            with patch.object(settings, "REDIS_URL", "redis://127.0.0.1:1/0"):
+                self.assertEqual(cache.backend().name, "memory")
+                self.assertTrue(cache.hit("fallback", 2, 60)[0])
+        finally:
+            cache._backend = old
 
 
 if __name__ == "__main__":

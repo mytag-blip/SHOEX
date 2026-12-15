@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.ai.ml_classifier import predict_order_priority
 from app.ai.preprocessor import build_product_description_from_items
-from app.core import validators
+from app.core import cache, validators
 from app.core.config import settings
 from app.core.logging_config import logger
 from app.models.order import Order, OrderDetail
@@ -244,6 +244,7 @@ def create_asm_order(
         pending_log_id = order_log.log_id
 
     db.commit()
+    cache.invalidate("dash:")  # dashboard / report aggregates changed
 
     if predicted_priority == "High":
         if background_tasks is not None:
@@ -396,6 +397,7 @@ def checkout_cart_to_order(
         db.delete(cart_item)
 
     db.commit()
+    cache.invalidate("dash:")  # dashboard / report aggregates changed
 
     if predicted_priority == "High":
         if background_tasks is not None:
@@ -492,6 +494,7 @@ def update_order(
                     pending_log_id = latest_failed_log.log_id
 
         db.commit()
+        cache.invalidate("dash:")  # dashboard / report aggregates changed
         db.expire(order, ["logs"])
 
     if pending_log_id is not None:
@@ -517,6 +520,7 @@ def delete_order(db: Session, order_id: int) -> None:
         release_stock(db, order)  # pairs reserved by an unfinished order go back on sale
     db.delete(order)
     db.commit()
+    cache.invalidate("dash:")  # dashboard / report aggregates changed
 
 
 def list_order_logs(

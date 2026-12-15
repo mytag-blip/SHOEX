@@ -81,6 +81,32 @@ app.add_middleware(
 
 
 @app.middleware("http")
+async def api_rate_limit_middleware(request: Request, call_next):
+    """Fixed-window limit per API key + client IP on /api/* (shared through Redis when REDIS_URL is set)."""
+    if not request.url.path.startswith("/api/"):
+        return await call_next(request)
+    import hashlib
+
+    from fastapi.responses import JSONResponse
+
+    from app.core import cache
+
+    raw_key = request.headers.get("x-api-key", "")
+    ident = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:16] if raw_key else "anon"
+    ip = request.client.host if request.client else "unknown"
+    limit = max(1, settings.API_RATE_LIMIT_PER_MINUTE)
+    allowed, remaining, reset = cache.hit(f"api:{ident}:{ip}", limit, 60)
+    headers = {"X-RateLimit-Limit": str(limit), "X-RateLimit-Remaining": str(remaining), "X-RateLimit-Reset": str(reset)}
+    if not allowed:
+        headers["Retry-After"] = str(reset)
+        return JSONResponse({"detail": f"Quá {limit} yêu cầu/phút. Vui lòng thử lại sau {reset} giây."},
+                            status_code=429, headers=headers)
+    response = await call_next(request)
+    response.headers.update(headers)
+    return response
+
+
+@app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")

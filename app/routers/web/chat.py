@@ -1,15 +1,12 @@
 """Web endpoint for the storefront chat widget ("Trợ lý SHOEX")."""
 from __future__ import annotations
 
-import threading
-import time
-from collections import defaultdict, deque
-
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.ai import chatbot
+from app.core import cache
 from app.core.database import get_db
 from app.core.logging_config import logger
 from app.core.security import get_current_session_user, verify_csrf_token
@@ -18,25 +15,16 @@ router = APIRouter(tags=["Web Chat"])
 
 RATE_LIMIT = 20  # messages
 RATE_WINDOW = 300  # seconds
-_lock = threading.Lock()
-_hits: dict[str, deque[float]] = defaultdict(deque)
 
 
 def _allowed(key: str) -> bool:
-    now = time.time()
-    with _lock:
-        q = _hits[key]
-        while q and now - q[0] > RATE_WINDOW:
-            q.popleft()
-        if len(q) >= RATE_LIMIT:
-            return False
-        q.append(now)
-        return True
+    # shared backend: with REDIS_URL the limit holds across workers / serverless instances
+    allowed, _remaining, _reset = cache.hit("chat:" + key, RATE_LIMIT, RATE_WINDOW)
+    return allowed
 
 
 def reset_rate_limit() -> None:
-    with _lock:
-        _hits.clear()
+    cache.reset()
 
 
 @router.post("/chat", dependencies=[Depends(verify_csrf_token)])

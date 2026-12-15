@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.ai import cod_risk, forecast, sentiment
 from app.ai.ml_classifier import get_priority_classifier
-from app.core import permissions
+from app.core import cache, permissions
 from app.core.config import BASE_DIR, settings
 from app.core.database import get_db
 from app.core.logging_config import logger
@@ -74,7 +74,8 @@ def admin_dashboard(
     _admin: dict = Depends(require_admin_session),
     db: Session = Depends(get_db),
 ):
-    metrics = dashboard_service.get_dashboard_metrics(db)
+    scope = cache.db_scope(db)
+    metrics = cache.cached(f"dash:{scope}:metrics", 60, lambda: dashboard_service.get_dashboard_metrics(db))
     recent_orders = order_service.list_orders(db, limit=6)
     recent_logs = order_service.list_order_logs(db, limit=5)
     ml_report = {}
@@ -92,7 +93,7 @@ def admin_dashboard(
             "recent_orders": recent_orders,
             "recent_logs": recent_logs,
             "ml_report": ml_report,
-            "charts": dashboard_service.get_sales_charts(db),
+            "charts": cache.cached(f"dash:{scope}:charts30", 60, lambda: dashboard_service.get_sales_charts(db)),
         },
         db=db,
     )
