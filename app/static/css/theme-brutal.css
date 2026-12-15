@@ -371,3 +371,5 @@ body :not(em):not(i):not(cite) { font-style: normal !important; }
   body:has(.mobile-buy-bar) .compare-bar { bottom: 150px; }
   .flash-countdown span { min-width: 40px; font-size: 22px; }
 }
+.live-status-note { margin: -4px 0 14px; padding: 10px 14px; background: #FFD60A; border: 2px solid #000; font-weight: 700; }
+.live-status-note[hidden] { display: none; }

@@ -53,7 +53,8 @@
 
 {% if selected_order %}
   {% set cur = step_index.get(selected_order.status, 0) %}
-  <div class="card" style="border:2px solid var(--primary);">
+  <div class="card" style="border:2px solid var(--primary);" data-live-order="{{ selected_order.order_id }}" data-live-status="{{ selected_order.status }}">
+    <div class="live-status-note" role="status" aria-live="polite" hidden></div>
     <div class="card-header">
       <div>
         <div class="section-eyebrow">Chi tiết đơn hàng</div>

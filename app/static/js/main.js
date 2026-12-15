@@ -638,4 +638,32 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     tick();
   });
+
+  // 10. Live order status: poll the order's JSON status while the tab is visible; refresh the stepper on change
+  const liveOrder = document.querySelector("[data-live-order]");
+  if (liveOrder && window.fetch) {
+    const orderId = liveOrder.getAttribute("data-live-order");
+    let known = liveOrder.getAttribute("data-live-status");
+    const note = liveOrder.querySelector(".live-status-note");
+    const formDirty = () => Array.from(document.querySelectorAll("form textarea, form input[type=file]"))
+      .some((el) => (el.value || "").length > 0) || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    const poll = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch(`/my-orders/${encodeURIComponent(orderId)}/status`, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status && data.status !== known) {
+          known = data.status;
+          if (note) {
+            note.hidden = false;
+            note.textContent = `🔔 Đơn #${data.order_id} vừa cập nhật: ${data.status_label}`;
+          }
+          if (!formDirty()) window.setTimeout(() => window.location.reload(), 1500);
+        }
+      } catch (_e) { /* offline: try again next round */ }
+    };
+    window.setInterval(poll, 10000);
+    document.addEventListener("visibilitychange", poll);
+  }
 });

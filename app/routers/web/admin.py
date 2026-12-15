@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.ai import cod_risk, forecast, sentiment
 from app.ai.ml_classifier import get_priority_classifier
 from app.core import permissions
-from app.core.config import BASE_DIR
+from app.core.config import BASE_DIR, settings
 from app.core.database import get_db
 from app.core.logging_config import logger
 from app.core.security import require_admin_session, verify_csrf_token
@@ -28,6 +28,7 @@ from app.services import (
     audit_service,
     auth_service,
     dashboard_service,
+    email_service,
     export_service,
     ml_monitor_service,
     order_service,
@@ -293,6 +294,29 @@ def admin_audit_log(
     )
 
 
+@router.post("/email/test", dependencies=[Depends(verify_csrf_token)])
+def admin_email_test(
+    request: Request,
+    admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    from app.models.user import User
+
+    me = db.get(User, admin["user_id"])
+    result = email_service.send_email(
+        me.email if me else None,
+        "SHOEX: thử gửi email",
+        "Email thử từ trang quản trị SHOEX. Nếu bạn nhận được thư này, cấu hình SMTP đã hoạt động.",
+    )
+    if result["sent"]:
+        add_flash(request, f"Đã gửi email thử tới {me.email}. Kiểm tra hộp thư (cả mục Spam).", "success")
+    elif result["reason"] == "smtp-not-configured":
+        add_flash(request, "Chưa cấu hình SMTP (SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD) nên chưa gửi được email thật.", "error")
+    else:
+        add_flash(request, f"Gửi email thất bại ({result['reason']}). Kiểm tra lại cấu hình SMTP.", "error")
+    return RedirectResponse(url="/admin/order-logs", status_code=status.HTTP_303_SEE_OTHER)
+
+
 @router.get("/orders")
 def admin_orders_page(
     request: Request,
@@ -401,6 +425,8 @@ def admin_update_order(
         return RedirectResponse(url="/admin/orders", status_code=status.HTTP_303_SEE_OTHER)
     try:
         is_reclassify = reclassify == "1"
+        before = order_service.get_order_by_id(db, order_id)
+        old_status = before.status if before else None
         updated = order_service.update_order(
             db=db,
             order_id=order_id,
@@ -422,6 +448,8 @@ def admin_update_order(
                 f"Đã cập nhật đơn hàng #{order_id} (Trạng thái: {updated.status}, Priority: {updated.priority}).",
                 "success",
             )
+        if old_status and updated.status != old_status and updated.customer_email:
+            background_tasks.add_task(email_service.send_status_update, email_service.order_snapshot(updated))
         if updated.status == "Cancelled" and updated.is_paid_online:
             add_flash(
                 request,
@@ -484,6 +512,7 @@ def admin_order_logs_page(
         request,
         "admin/order_logs.html",
         {
+            "smtp_enabled": settings.smtp_enabled,
             "logs": logs,
             "total_logs": total_logs,
             "pagination": {

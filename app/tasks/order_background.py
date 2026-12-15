@@ -84,6 +84,7 @@ def _claim_log_for_processing(order_id: int, log_id: int | None) -> dict[str, An
             "order_id": order.order_id,
             "customer_name": order.customer_name,
             "product_description": order.product_description,
+            "customer_email": order.customer_email,
         }
 
 
@@ -101,6 +102,14 @@ def _complete_order_log(resolved_log_id: int, mail_result: dict[str, Any]) -> in
         order_log.log_status = "COMPLETED"
         bg_db.commit()
         return order_log.log_id
+
+
+def _send_vip_email(claimed: dict[str, Any], mail_result: dict[str, Any]) -> None:
+    """Deliver the AI-written e-mail to the customer (no-op when SMTP is not configured)."""
+    from app.services import email_service
+
+    email_service.send_email(claimed.get("customer_email"), mail_result.get("email_subject") or "SHOEX",
+                             mail_result.get("email_content") or "")
 
 
 def _mark_order_log_failed(resolved_log_id: int | None, err_text: str) -> None:
@@ -135,6 +144,7 @@ def process_high_priority_order_task(order_id: int, log_id: int | None = None) -
         )
 
         completed_id = _complete_order_log(resolved_log_id, mail_result)
+        _send_vip_email(claimed, mail_result)
         logger.info(
             "BackgroundTask completed for Order #%s -> OrderLog #%s (status=COMPLETED, source=%s)",
             order_id,
@@ -169,6 +179,7 @@ async def process_high_priority_order_task_async(order_id: int, log_id: int | No
         )
 
         completed_id = await anyio.to_thread.run_sync(_complete_order_log, resolved_log_id, mail_result)
+        await anyio.to_thread.run_sync(_send_vip_email, claimed, mail_result)
         logger.info(
             "Async BackgroundTask completed for Order #%s -> OrderLog #%s (status=COMPLETED, source=%s)",
             order_id,

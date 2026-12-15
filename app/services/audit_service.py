@@ -78,6 +78,8 @@ def outcome_counts(db: Session) -> dict[str, int]:
 
 class AuditMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        # flashes left from earlier requests (not shown yet) must not decide this request's outcome
+        flashes_before = len((request.scope.get("session") or {}).get("_flashes") or [])
         response = await call_next(request)
         path = request.url.path
         if not path.startswith("/admin"):
@@ -91,16 +93,19 @@ class AuditMiddleware(BaseHTTPMiddleware):
             if session.get("user_id"):
                 user = {"user_id": int(session["user_id"]), "email": session.get("email", ""),
                         "role": session.get("role", "")}
-            flashes = session.get("_flashes") or []
-            last = flashes[-1] if flashes else None
+            flashes = (session.get("_flashes") or [])[flashes_before:]
+            ok = next((f for f in flashes if f.get("category") == "success"), None)
+            err = next((f for f in flashes if f.get("category") == "error"), None)
             if response.status_code == 403:
                 outcome, detail = "denied", "Bị từ chối (sai quyền hoặc thiếu CSRF token)"
             elif response.status_code >= 400:
                 outcome, detail = "error", f"HTTP {response.status_code}"
-            elif last and last.get("category") == "error":
-                outcome, detail = "error", last.get("message")
+            elif ok is not None:  # a success message wins over a follow-up reminder
+                outcome, detail = "success", ok.get("message")
+            elif err is not None:
+                outcome, detail = "error", err.get("message")
             else:
-                outcome, detail = "success", last.get("message") if last else None
+                outcome, detail = "success", None
             if user is None and outcome != "denied":
                 return response  # anonymous POSTs are redirected to /login and change nothing
             ip = request.client.host if request.client else None

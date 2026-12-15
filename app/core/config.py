@@ -30,6 +30,15 @@ class Settings:
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "").strip()
     OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
 
+    # Outgoing e-mail (SMTP). Empty SMTP_HOST = e-mails are composed and logged but not sent.
+    # Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_USERNAME=<gmail>, SMTP_PASSWORD=<App Password>.
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "").strip()
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587") or 587)
+    SMTP_USERNAME: str = os.getenv("SMTP_USERNAME", "").strip()
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
+    SMTP_FROM: str = os.getenv("SMTP_FROM", "").strip()
+    SMTP_USE_SSL: bool = os.getenv("SMTP_USE_SSL", "0").strip().lower() in ("1", "true", "yes")
+
     # Security Settings (ASM Criterion Y4)
     APP_API_KEY: str = os.getenv("APP_API_KEY", "shoex-asm-secret-api-key-2026").strip()
     SECRET_KEY: str = os.getenv("SECRET_KEY", "shoex-super-secret-session-csrf-key-2026-ita203").strip()
@@ -96,6 +105,10 @@ class Settings:
     @property
     def has_openai_key(self) -> bool:
         return bool(self.OPENAI_API_KEY)
+
+    @property
+    def smtp_enabled(self) -> bool:
+        return bool(self.SMTP_HOST and (self.SMTP_FROM or self.SMTP_USERNAME))
 
     @property
     def insecure_default_secrets(self) -> list[str]:

@@ -8,7 +8,7 @@ from __future__ import annotations
 from decimal import Decimal
 from urllib.parse import quote, urlparse
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Request, UploadFile, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from app.routers.web.helpers import add_flash, format_vnd, render_page
 from app.services import (
     auth_service,
     cart_service,
+    email_service,
     order_service,
     payment_service,
     product_service,
@@ -415,6 +416,8 @@ def checkout_submit(
             background_tasks=background_tasks,
             coupon_code=coupon_code,
         )
+        if order.priority != "High":  # High-priority orders get the AI-written VIP e-mail instead
+            background_tasks.add_task(email_service.send_order_confirmation, email_service.order_snapshot(order))
         if order.payment_method == "VNPAY":
             try:
                 url = payment_service.create_payment(db, order, request.client.host if request.client else "",
@@ -582,6 +585,29 @@ async def submit_product_review(
         logger.exception("Database error submitting review for order #%s", order_id)
         add_flash(request, "Không thể lưu đánh giá do lỗi hệ thống. Vui lòng thử lại.", "error")
     return RedirectResponse(url=f"/my-orders/{order_id}#reviews", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/my-orders/{order_id}/status")
+def my_order_status(
+    order_id: int,
+    session_user: dict = Depends(require_customer_session),
+    db: Session = Depends(get_db),
+):
+    """Live status for the order page (polled every few seconds; only the order's owner can read it)."""
+    order = order_service.get_order_by_id(db, order_id) if order_id > 0 else None
+    if not order or (order.user_id != session_user["user_id"] and session_user.get("role") != "admin"):
+        return JSONResponse({"detail": "Không tìm thấy đơn hàng."}, status_code=404,
+                            headers={"Cache-Control": "no-store"})
+    return JSONResponse(
+        {
+            "order_id": order.order_id,
+            "status": order.status,
+            "status_label": email_service.STATUS_VI.get(order.status, order.status),
+            "paid_online": order.is_paid_online,
+            "updated_at": order.updated_at.isoformat() if order.updated_at else None,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.get("/my-orders/{order_id}")

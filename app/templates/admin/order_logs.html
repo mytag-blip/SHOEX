@@ -3,6 +3,20 @@
 {% block heading %}Nhật Ký Soạn Thảo Email Tự Động Bằng OpenAI & BackgroundTasks (Bảng OrderLogs){% endblock %}
 {% block content %}
 
+{% if current_user.role == 'admin' %}
+<div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+  <div>
+    <b>📧 Gửi email thật qua SMTP:</b>
+    {% if smtp_enabled %}<span class="badge badge-Low">Đã cấu hình</span>{% else %}<span class="badge badge-Medium">Chưa cấu hình — email chỉ được soạn và ghi log</span>{% endif %}
+    <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Khách nhận email xác nhận đơn, email khi đơn đổi trạng thái, và email VIP do AI viết cho đơn ưu tiên cao.</div>
+  </div>
+  <form method="post" action="/admin/email/test" style="margin:0;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-secondary btn-sm" type="submit">Gửi email thử tới tôi</button>
+  </form>
+</div>
+{% endif %}
+
 <div class="card">
   <div class="card-header">
     <div>

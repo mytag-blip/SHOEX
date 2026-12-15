@@ -9,6 +9,7 @@ import io
 import random
 import re
 import unittest
+from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
@@ -24,7 +25,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from app.models import AdminAuditLog, CartItem, Category, Coupon, CouponRedemption, Order, Product, ProductVariant, User, Wishlist
-from app.services import order_service, promotion_service
+from app.core.config import settings
+from app.services import email_service, order_service, promotion_service
 from scripts.seed_demo_data import seed
 
 
@@ -343,6 +345,77 @@ class TestStaffRolesAndAudit(RoadmapCase):
         page = admin.get("/admin/audit-log?outcome=denied").text
         self.assertIn("kho2@shoex.vn", page)
         self.assertEqual(self.client("kho2@shoex.vn", "Kho2026abc").get("/admin/audit-log", follow_redirects=False).status_code, 403)
+
+
+class TestLiveStatusAndEmail(RoadmapCase):
+    SMTP = dict(SMTP_HOST="smtp.test", SMTP_PORT=587, SMTP_USERNAME="shop@test.vn", SMTP_PASSWORD="app-pass",
+                SMTP_FROM="shop@test.vn", SMTP_USE_SSL=False)
+
+    def smtp_settings(self):
+        return patch.multiple(settings, **self.SMTP)
+
+    def test_send_email_without_smtp_is_a_quiet_noop(self) -> None:
+        with patch.object(settings, "SMTP_HOST", ""), patch("app.services.email_service.smtplib.SMTP") as smtp:
+            self.assertEqual(email_service.send_email("a@b.vn", "x", "y")["reason"], "smtp-not-configured")
+            smtp.assert_not_called()
+        self.assertEqual(email_service.send_email("", "x", "y")["reason"], "no-recipient")
+
+    def test_send_email_builds_a_safe_utf8_message(self) -> None:
+        server = MagicMock()
+        with self.smtp_settings(), patch("app.services.email_service.smtplib.SMTP", return_value=server) as smtp:
+            r = email_service.send_email("khach@test.vn\r\nBcc: x@evil.com", "Đơn #1\r\nBcc: x@evil.com", "Xin chào Ánh")
+        self.assertTrue(r["sent"])
+        smtp.assert_called_once_with("smtp.test", 587, timeout=10)
+        server.starttls.assert_called_once()
+        server.login.assert_called_once_with("shop@test.vn", "app-pass")
+        msg = server.send_message.call_args.args[0]
+        self.assertNotIn("\n", msg["Subject"])
+        self.assertNotIn("\n", msg["To"])
+        self.assertIsNone(msg["Bcc"])
+        self.assertIn("Xin chào Ánh", msg.get_content())
+        with self.smtp_settings(), patch("app.services.email_service.smtplib.SMTP", side_effect=OSError("down")):
+            self.assertFalse(email_service.send_email("a@b.vn", "x", "y")["sent"])  # never raises
+
+    def test_checkout_and_status_change_send_emails(self) -> None:
+        sent = []
+        with patch("app.services.order_service.predict_order_priority", return_value="Low"), \
+                patch("app.services.email_service.send_email", side_effect=lambda to, sub, txt: sent.append((to, sub, txt)) or {"sent": True}):
+            c = self.client("b@shoex.vn")
+            v = self.variant()
+            self.add_to_cart(c, v.variant_id)
+            r = self.checkout(c)
+            order_id = int(r.headers["location"].rsplit("/", 1)[1])
+            self.assertEqual(sent[-1][0], "b@shoex.vn")
+            self.assertIn(f"#{order_id}", sent[-1][1])
+            self.assertIn("Tổng thanh toán", sent[-1][2])
+            admin = self.admin()
+            token = self.csrf(admin.get("/admin/orders").text)
+            admin.post(f"/admin/orders/{order_id}/update", data={"csrf_token": token, "status": "Confirmed",
+                                                                 "priority": "Low"}, follow_redirects=False)
+            self.assertIn("Đã xác nhận", sent[-1][1])
+            n = len(sent)
+            admin.post(f"/admin/orders/{order_id}/update", data={"csrf_token": token, "status": "Confirmed",
+                                                                 "priority": "Medium"}, follow_redirects=False)
+            self.assertEqual(len(sent), n)  # no e-mail when the status did not change
+        live = c.get(f"/my-orders/{order_id}/status")
+        self.assertEqual(live.json()["status"], "Confirmed")
+        self.assertEqual(live.headers["cache-control"], "no-store")
+        self.assertIn(f'data-live-order="{order_id}"', c.get(f"/my-orders/{order_id}").text)
+        other = self.client("evil@shoex.vn")
+        self.assertEqual(other.get(f"/my-orders/{order_id}/status").status_code, 404)
+        self.assertEqual(self.client().get(f"/my-orders/{order_id}/status", follow_redirects=False).status_code, 303)
+
+    def test_admin_test_email_button(self) -> None:
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/order-logs").text)
+        with patch.object(settings, "SMTP_HOST", ""):
+            admin.post("/admin/email/test", data={"csrf_token": token}, follow_redirects=False)
+            self.assertIn("Chưa cấu hình SMTP", admin.get("/admin/order-logs").text)
+        server = MagicMock()
+        with self.smtp_settings(), patch("app.services.email_service.smtplib.SMTP", return_value=server):
+            admin.post("/admin/email/test", data={"csrf_token": token}, follow_redirects=False)
+        msg = server.send_message.call_args.args[0]
+        self.assertEqual(msg["To"], "rm_admin@shoex.vn")
 
 
 if __name__ == "__main__":
