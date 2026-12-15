@@ -114,7 +114,9 @@ Trong SSMS, mở và bấm **Execute** lần lượt:
 Tùy chọn — thêm nhiều dữ liệu demo (16 mẫu giày, đủ size 38–44, khách hàng, đơn hàng, đánh giá):
 ```powershell
 python scripts/seed_demo_data.py
+python scripts/seed_more_products.py
 ```
+`seed_more_products.py` thêm 15 mẫu giày nữa (25 phối màu, đủ size 38–44, tổng đúng 500 đôi); cả hai script chạy lại nhiều lần an toàn. Ảnh của mọi phối màu đã có sẵn trong `app/static/images/shoes/`.
 > Thư mục `database\migrations\` **chỉ dành cho CSDL đã tạo từ phiên bản cũ** (chạy để bổ sung cột/bảng mới): ảnh theo màu, đánh giá, thanh toán VNPay, **khuyến mãi** (wishlist, mã giảm giá, flash sale) và **phân quyền nhân viên + nhật ký thao tác**. Các file đều chạy lại nhiều lần an toàn. CSDL tạo mới bằng 2 file trên đã có đủ.
 
 ### 3.4b. Chạy bằng Docker (không cần cài SQL Server / Python)

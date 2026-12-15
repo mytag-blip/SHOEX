@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <radialGradient id="glow_SHXSNK032trangbac3" cx="0.6" cy="0.45" r="0.62">
+      <stop offset="0%" stop-color="#64748B" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#64748B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#64748B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg_SHXSNK032trangbac3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="upper_SHXSNK032trangbac3" x1="0" y1="0" x2="1" y2="0.45">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow_SHXSNK032trangbac3" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="14" flood-color="#0B0B10" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg_SHXSNK032trangbac3)"/>
+  <rect width="640" height="480" fill="url(#glow_SHXSNK032trangbac3)"/>
+  <circle cx="390" cy="226" r="188" fill="none" stroke="#64748B" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 10"/>
+  <g opacity="0.22" fill="#64748B">
+    <rect x="-40" y="300" width="260" height="10" rx="5" transform="rotate(-18 90 305)"/>
+    <rect x="-20" y="330" width="200" height="6" rx="3" transform="rotate(-18 80 333)"/>
+    <rect x="430" y="70" width="230" height="8" rx="4" transform="rotate(-18 545 74)"/>
+  </g>
+  <text x="22" y="150" font-family="Arial Black, Arial, sans-serif" font-size="108" font-weight="900" font-style="italic" fill="#64748B" opacity="0.10" letter-spacing="-2">NEW BALANCE</text>
+
+  <ellipse cx="322" cy="430" rx="300" ry="14" fill="#0B0B10" opacity="0.14"/>
+  <g transform="translate(250 214) rotate(-4) scale(2.05) translate(-300 -165)" filter="url(#shadow_SHXSNK032trangbac3)">
+    <path d="M18,205 Q120,214 245,208 Q365,204 438,186 C452,182 458,195 452,212 C442,226 410,232 345,234 L32,234 C12,234 4,220 18,205 Z" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="2"/>
+    <path d="M24,226 L442,222 C438,233 415,238 355,238 L35,238 C18,238 14,232 24,226 Z" fill="#94A3B8"/>
+    <path d="M32,205 C28,162 42,108 74,78 C98,58 118,66 135,92 C158,118 192,115 232,102 C258,94 275,112 315,134 C358,156 418,158 438,186 C365,204 245,208 18,205 Z" fill="url(#upper_SHXSNK032trangbac3)"/>
+    <path d="M86,188 C118,142 168,128 248,136 C305,142 365,162 415,186 L185,198 Z" fill="#E2E8F0" opacity="0.38"/>
+    <path d="M125,152 Q215,186 335,146 Q245,202 115,174 Z" fill="#64748B"/>
+    <path d="M74,78 C92,65 120,76 138,102 C115,114 86,112 68,96 Z" fill="#94A3B8" opacity="0.92"/>
+    <line x1="198" y1="108" x2="222" y2="96" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="224" y1="118" x2="248" y2="106" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="250" y1="128" x2="274" y2="116" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60,120 C80,90 110,82 132,96" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+  </g>
+
+  <text x="616" y="42" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#0B0B10" opacity="0.5" text-anchor="end" letter-spacing="2">CLOSE-UP DETAIL · LIFESTYLE</text>
+
+  <rect x="24" y="420" width="144" height="36" rx="18" fill="#0B0B10"/>
+  <circle cx="44" cy="438" r="7" fill="#F8FAFC" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="58" y="443" font-family="Arial, sans-serif" font-size="14" font-weight="900" fill="#D7FF3A" letter-spacing="0.5">TRẮNG BẠC</text>
+</svg>
