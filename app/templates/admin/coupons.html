@@ -11,14 +11,14 @@
     {% if flash_sale %}<div style="font-size:12.5px;margin-top:6px;">Kết thúc {{ flash_sale.ends_at.strftime('%H:%M %d/%m') }}</div>{% endif %}</div>
 </div>
 
-<div style="display:grid;gap:20px;">
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:20px;">
   <section class="card">
     <h3 style="margin-top:0;">➕ Tạo mã mới</h3>
     <form method="post" action="/admin/coupons/create" class="form-grid" style="display:grid;gap:12px;max-width:760px;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div class="field"><label for="c-code">Mã (chữ in hoa, số, “-”)</label><input id="c-code" name="code" required maxlength="30" placeholder="VD: TET2027"></div>
       <div class="field"><label for="c-desc">Mô tả hiển thị cho khách</label><input id="c-desc" name="description" maxlength="200"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
         <div class="field"><label for="c-type">Loại giảm</label>
           <select id="c-type" name="discount_type"><option value="percent">Theo %</option><option value="fixed">Số tiền cố định</option></select></div>
         <div class="field"><label for="c-value">Mức giảm (% hoặc ₫)</label><input id="c-value" name="discount_value" required inputmode="numeric" placeholder="10"></div>

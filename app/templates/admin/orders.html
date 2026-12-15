@@ -91,9 +91,7 @@
           <th>order_id</th>
           <th>customer_name</th>
           <th>product_description</th>
-          <th>priority</th>
-          <th>status</th>
-          <th>OrderLogs</th>
+          <th>priority · status · OrderLogs</th>
           <th>Cập nhật / Xóa</th>
         </tr>
       </thead>
@@ -107,27 +105,25 @@
             <td>
               <b>{{ o.customer_name }}</b>
               {% if o.customer_email %}
-                <div style="font-size:12px;color:var(--text-secondary);">{{ o.customer_email }}</div>
+                <div class="cell-email" style="font-size:12px;color:var(--text-secondary);">{{ o.customer_email }}</div>
               {% endif %}
             </td>
-            <td style="max-width:360px;">{{ o.product_description }}</td>
+            <td class="desc-cell"><div class="clamp-3" title="{{ o.product_description }}">{{ o.product_description }}</div></td>
             <td>
-              <span class="badge badge-{{ o.priority }}">{{ o.priority }}</span>
-              {% set rk = risk.get(o.order_id) %}
-              {% if rk and rk.level != 'low' %}
-                <a class="risk-chip risk-{{ rk.level }}" href="/admin/cod-risk" title="{{ rk.reasons|join(' · ') }}">⚠ COD {{ rk.score }}</a>
-              {% endif %}
-            </td>
-            <td><span class="badge badge-status">{{ o.status }}</span></td>
-            <td>
-              {% if o.logs %}
-                <a href="/admin/order-logs" class="badge badge-{{ o.logs[0].log_status }}">{{ o.logs[0].log_status }}</a>
-              {% else %}
-                <span style="font-size:12px;color:var(--text-muted);">—</span>
-              {% endif %}
+              <div class="status-stack">
+                <span class="badge badge-{{ o.priority }}">{{ o.priority }}</span>
+                {% set rk = risk.get(o.order_id) %}
+                {% if rk and rk.level != 'low' %}
+                  <a class="risk-chip risk-{{ rk.level }}" href="/admin/cod-risk" title="{{ rk.reasons|join(' · ') }}">⚠ COD {{ rk.score }}</a>
+                {% endif %}
+                <span class="badge badge-status">{{ o.status }}</span>
+                {% if o.logs %}
+                  <a href="/admin/order-logs" class="badge badge-{{ o.logs[0].log_status }}" title="OrderLogs">✉ {{ o.logs[0].log_status }}</a>
+                {% endif %}
+              </div>
             </td>
             <td>
-              <form method="post" action="/admin/orders/{{ o.order_id }}/update" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+              <form class="order-actions" method="post" action="/admin/orders/{{ o.order_id }}/update">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <select name="priority" aria-label="Độ ưu tiên" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
                   <option value="High" {% if o.priority == 'High' %}selected{% endif %}>High</option>
@@ -150,7 +146,7 @@
           </tr>
         {% else %}
           <tr>
-            <td colspan="7" style="text-align:center;padding:32px;color:var(--text-secondary);">
+            <td colspan="5" style="text-align:center;padding:32px;color:var(--text-secondary);">
               Không có đơn hàng nào phù hợp với bộ lọc hiện tại.
             </td>
           </tr>

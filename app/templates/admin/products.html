@@ -102,9 +102,8 @@
             <td style="width:92px;">
               <img src="{{ p.primary_image_url }}" alt="{{ p.name }}" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
             </td>
-            <td>
-              <span class="badge badge-status">{{ p.brand }}</span>
-              <code style="font-size:12px;margin-left:6px;">{{ p.sku }}</code>
+            <td class="prod-name-cell">
+              <div class="sku-line"><span class="badge badge-status">{{ p.brand }}</span> <code>{{ p.sku }}</code></div>
               <div style="font-weight:800;font-size:15px;margin-top:4px;">{{ p.name }}</div>
               <div style="font-size:12px;color:var(--text-secondary);">Đã bán: {{ p.sold_count }} · Tổng kho: <b>{{ p.total_stock }} đôi</b></div>
             </td>
@@ -113,12 +112,23 @@
               {% if p.original_price %}<br><small style="text-decoration:line-through;color:var(--text-muted);">{{ p.original_price|vnd }}</small>{% endif %}
             </td>
             <td>
-              {% for v in p.variants %}
-                <div style="font-size:12.5px;margin-bottom:5px;">
-                  <span class="badge badge-status">Size {{ v.shoe_size }}</span>
-                  <b>{{ v.color }}</b>: <span style="font-weight:800;color:var(--success);">{{ v.stock }} đôi</span>
-                </div>
-              {% endfor %}
+              <div class="variant-matrix">
+                {% for color, items in p.variants|groupby('color') %}
+                  <div class="variant-row">
+                    <b class="variant-color">{{ color }}</b>
+                    <div class="variant-cells">
+                      {% for v in items|sort(attribute='shoe_size') %}
+                        <span class="variant-cell {{ 'is-out' if v.stock <= 0 else ('is-low' if v.stock <= 3 else '') }}"
+                              title="Size {{ v.shoe_size }} · {{ color }}: {{ v.stock }} đôi{{ ' (ngừng bán)' if not v.is_active else '' }}">
+                          <span>{{ v.shoe_size }}</span><b>{{ v.stock }}</b>
+                        </span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% else %}
+                  <span style="font-size:12.5px;">Chưa có size/màu</span>
+                {% endfor %}
+              </div>
             </td>
             <td>
               <form method="post" action="/admin/products/{{ p.product_id }}/variants" style="display:flex;gap:6px;flex-wrap:wrap;">

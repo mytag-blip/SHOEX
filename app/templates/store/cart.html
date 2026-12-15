@@ -14,15 +14,15 @@
   <div class="cart-layout">
     <div class="card" style="padding:12px 24px;">
       {% for item in cart['items'] %}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:16px;min-width:240px;flex:1;">
+        <div class="cart-row">
+          <div class="cart-row-info">
             <a href="/products/{{ item.product_id }}" style="width:88px;height:66px;border-radius:10px;overflow:hidden;background:var(--surface-subtle);flex-shrink:0;border:1px solid var(--border);">
               <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width:100%;height:100%;object-fit:cover;">
             </a>
             <div>
               <div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;">{{ item.brand }}</div>
               <a href="/products/{{ item.product_id }}" style="font-weight:800;font-size:16px;color:var(--primary);">{{ item.product_name }}</a>
-              <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
+              <div class="cart-row-meta">
                 <span class="badge badge-status">Size {{ item.shoe_size }}</span>
                 <span class="badge badge-status">{{ item.color }}</span>
                 <span style="font-size:12.5px;color:var(--text-secondary);">Đơn giá: <b>{{ item.unit_price|vnd }}</b></span>
@@ -30,7 +30,7 @@
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:14px;">
+          <div class="cart-row-actions">
             <form method="post" action="/cart/update" style="display:flex;align-items:center;gap:6px;margin:0;">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">

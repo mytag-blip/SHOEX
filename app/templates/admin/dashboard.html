@@ -224,7 +224,7 @@
           <tr data-searchable>
             <td><b>#{{ o.order_id }}</b></td>
             <td><b>{{ o.customer_name }}</b></td>
-            <td style="max-width:440px;">{{ o.product_description }}</td>
+            <td class="desc-cell"><div class="clamp-3" title="{{ o.product_description }}">{{ o.product_description }}</div></td>
             <td><span class="badge badge-{{ o.priority }}">{{ o.priority }}</span></td>
             <td><span class="badge badge-status">{{ o.status }}</span></td>
             <td><b>{{ o.total_amount|vnd }}</b></td>

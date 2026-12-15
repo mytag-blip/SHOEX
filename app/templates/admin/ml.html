@@ -118,7 +118,7 @@
       <div><span>Đánh giá thật đã phân tích</span><b>{{ sentiment_live.total }}</b></div>
       <div><span>Khớp với số sao khách chấm</span><b>{{ (sentiment_live.agreement_with_stars * 100)|round(1) }}%</b></div>
       <div><span>Tích cực / Trung tính / Tiêu cực</span><b>{{ sentiment_live.percent.positive }}% · {{ sentiment_live.percent.neutral }}% · {{ sentiment_live.percent.negative }}%</b></div>
-      <div><span>Sao lệch với lời nhận xét</span><b><a href="/admin/reviews?sentiment=mismatch">{{ sentiment_live.mismatches }}</a></b></div>
+      <div><span>Sao lệch với lời nhận xét</span><b><a class="metric-link" href="/admin/reviews?sentiment=mismatch" title="Xem các đánh giá có số sao lệch với lời nhận xét">{{ sentiment_live.mismatches }} →</a></b></div>
     </div>
   {% endif %}
   <form class="ml-try" method="get" action="/admin/ml#sentiment">
