@@ -1,0 +1,110 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Báo cáo & Xuất dữ liệu{% endblock %}
+{% block heading %}Báo Cáo Quản Trị & Xuất Excel / PDF{% endblock %}
+{% block content %}
+
+<div class="card no-print" style="margin-bottom:22px;">
+  <h3 style="margin:0 0 6px;">📥 Xuất dữ liệu Excel (.xlsx)</h3>
+  <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">
+    File mở được bằng Excel / Google Sheets: có dòng tiêu đề cố định, bộ lọc và định dạng tiền ₫.
+  </p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    {% for kind, label in kinds.items() %}
+      <a class="btn btn-secondary" href="/admin/export/{{ kind }}">⬇ {{ label }}</a>
+    {% endfor %}
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;">
+    <button class="btn btn-primary" type="button" data-print-report>🖨 Lưu báo cáo này thành PDF</button>
+    <span style="font-size:13px;color:var(--text-secondary);">Chọn “Lưu dưới dạng PDF” trong hộp thoại in của trình duyệt.</span>
+  </div>
+</div>
+
+<article class="report-sheet">
+  <header class="report-head">
+    <div>
+      <div class="section-eyebrow">SHOEX · Báo cáo quản trị</div>
+      <h2 style="margin:10px 0 4px;">Báo cáo tổng hợp kinh doanh</h2>
+      <div style="font-size:13px;color:var(--text-secondary);">Lập lúc {{ report.generated_at.strftime('%H:%M %d/%m/%Y') }} · Dữ liệu trực tiếp từ cơ sở dữ liệu</div>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="label">Doanh thu (trừ đơn hủy)</div><div class="value">{{ report.metrics.total_revenue|vnd }}</div></div>
+    <div class="kpi-card"><div class="label">Tổng đơn hàng</div><div class="value">{{ report.metrics.total_orders }}</div></div>
+    <div class="kpi-card"><div class="label">Khách hàng</div><div class="value">{{ report.metrics.total_customers }}</div></div>
+    <div class="kpi-card"><div class="label">Đánh giá trung bình</div><div class="value">{{ report.rating_avg if report.rating_avg is not none else '—' }} ★</div><div style="font-size:12.5px;margin-top:6px;">{{ report.review_count }} đánh giá</div></div>
+  </div>
+
+  <div class="report-grid">
+    <section class="card">
+      <h3 style="margin-top:0;">Doanh thu 30 ngày</h3>
+      <p style="margin:0 0 10px;font-size:14px;">Tổng <b>{{ report.charts.revenue_total|vnd }}</b> từ <b>{{ report.charts.orders_total }}</b> đơn.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ngày</th><th>Số đơn</th><th style="text-align:right;">Doanh thu</th></tr></thead>
+          <tbody>
+            {% for d in report.charts.revenue|reverse if d.orders %}
+              <tr><td>{{ d.label }}</td><td>{{ d.orders }}</td><td style="text-align:right;">{{ d.amount|vnd }}</td></tr>
+            {% else %}
+              <tr><td colspan="3">Chưa có đơn hàng trong 30 ngày.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:18px;">
+      <div class="card">
+        <h3 style="margin-top:0;">Trạng thái đơn hàng</h3>
+        <table><tbody>
+          {% for st, n in report.status_counts.items() %}<tr><td>{{ st }}</td><td style="text-align:right;"><b>{{ n }}</b></td></tr>{% endfor %}
+        </tbody></table>
+        <h3>Mức ưu tiên (AI phân loại)</h3>
+        <table><tbody>
+          {% for p, n in report.metrics.priority_counts.items() %}<tr><td>{{ p }}</td><td style="text-align:right;"><b>{{ n }}</b></td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Biến thể bán chạy (90 ngày)</h3>
+        <table><tbody>
+          {% for v in report.charts.top_variants %}<tr><td>{{ v.name }} · size {{ v.size }} · {{ v.color }}</td><td style="text-align:right;"><b>{{ v.qty }}</b> đôi</td></tr>
+          {% else %}<tr><td>Chưa có dữ liệu.</td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px;">
+    <h3 style="margin-top:0;">Cảnh báo tồn kho (≤ {{ low_stock_limit }} đôi)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sản phẩm</th><th>Size</th><th>Màu</th><th style="text-align:right;">Tồn</th></tr></thead>
+        <tbody>
+          {% for v in report.low_stock %}
+            <tr><td>{{ v.name }}</td><td>{{ v.size }}</td><td>{{ v.color }}</td><td style="text-align:right;"><b>{{ v.stock }}</b></td></tr>
+          {% else %}
+            <tr><td colspan="4">Không có biến thể nào sắp hết hàng.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</article>
+
+<style>
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 18px; }
+  .report-head { margin-bottom: 18px; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    .admin-sidebar, .admin-topbar, .no-print, .flash, .chat-fab, .back-to-top { display: none !important; }
+    .admin-shell { display: block !important; }
+    .admin-main { padding: 0 !important; }
+    .kpi-card, .card { box-shadow: none !important; break-inside: avoid; }
+    .report-grid { grid-template-columns: 1fr 1fr; }
+    body { background: #fff !important; }
+  }
+</style>
+<script>
+  document.querySelector('[data-print-report]')?.addEventListener('click', () => window.print());
+</script>
+{% endblock %}

@@ -11,7 +11,7 @@ import json
 from decimal import Decimal, InvalidOperation
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Request, UploadFile, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from app.schemas.order_schema import MAX_ORDER_AMOUNT
 from app.services import (
     auth_service,
     dashboard_service,
+    export_service,
     ml_monitor_service,
     order_service,
     payment_service,
@@ -89,6 +90,41 @@ def admin_dashboard(
             "charts": dashboard_service.get_sales_charts(db),
         },
         db=db,
+    )
+
+
+@router.get("/reports")
+def admin_reports(
+    request: Request,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    return render_page(
+        request,
+        "admin/report.html",
+        {
+            "report": export_service.summary_report(db),
+            "kinds": export_service.EXPORT_KINDS,
+            "low_stock_limit": export_service.LOW_STOCK,
+        },
+        db=db,
+    )
+
+
+@router.get("/export/{kind}")
+def admin_export(
+    kind: str,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    if kind not in export_service.EXPORT_KINDS:
+        return Response("Loại báo cáo không hợp lệ.", status_code=status.HTTP_404_NOT_FOUND, media_type="text/plain; charset=utf-8")
+    data = export_service.build_workbook(db, kind)
+    logger.info("Admin export generated: %s (%d bytes)", kind, len(data))
+    return Response(
+        data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{export_service.export_filename(kind)}"'},
     )
 
 

@@ -58,6 +58,9 @@
       </a>
 
       <div class="admin-section-label">Định hướng</div>
+      <a class="nav-item {% if '/admin/reports' in request.url.path %}active{% endif %}" href="/admin/reports">
+        <span>📑</span> <span>Báo cáo &amp; Xuất Excel/PDF</span>
+      </a>
       <a class="nav-item {% if '/admin/roadmap' in request.url.path %}active{% endif %}" href="/admin/roadmap">
         <span>🚀</span> <span>Đề xuất phát triển</span>
       </a>
