@@ -23,50 +23,85 @@
       <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ Menu</button>
 
       <div class="admin-section-label">Điều hành & AI</div>
+      {% if can_access(current_user.role, '/admin') %}
       <a class="nav-item {% if request.url.path == '/admin' %}active{% endif %}" href="/admin">
         <span>▣</span> <span>Tổng quan & AI Metrics</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/orders') %}
       <a class="nav-item {% if '/admin/orders' in request.url.path %}active{% endif %}" href="/admin/orders">
         <span>⚡</span> <span>Đơn hàng & AI Priority</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/cod-risk') %}
       <a class="nav-item {% if '/admin/cod-risk' in request.url.path %}active{% endif %}" href="/admin/cod-risk">
         <span>🛡️</span> <span>Rủi ro đơn COD</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/order-logs') %}
       <a class="nav-item {% if '/admin/order-logs' in request.url.path %}active{% endif %}" href="/admin/order-logs">
         <span>✉</span> <span>Nhật ký Email (OrderLogs)</span>
       </a>
+      {% endif %}
 
+      {% if can_access(current_user.role, '/admin/ml') %}
       <a class="nav-item {% if '/admin/ml' in request.url.path %}active{% endif %}" href="/admin/ml">
         <span>🧠</span> <span>Giám sát Model AI</span>
       </a>
+      {% endif %}
 
       <div class="admin-section-label">Thương mại & Kho</div>
+      {% if can_access(current_user.role, '/admin/products') %}
       <a class="nav-item {% if '/admin/products' in request.url.path %}active{% endif %}" href="/admin/products">
         <span>👟</span> <span>Sản phẩm & Tồn kho Size/Màu</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/inventory-forecast') %}
       <a class="nav-item {% if '/admin/inventory-forecast' in request.url.path %}active{% endif %}" href="/admin/inventory-forecast">
         <span>📦</span> <span>Dự báo & Nhập hàng</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/categories') %}
       <a class="nav-item {% if '/admin/categories' in request.url.path %}active{% endif %}" href="/admin/categories">
         <span>▤</span> <span>Danh mục Giày</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/reviews') %}
       <a class="nav-item {% if '/admin/reviews' in request.url.path %}active{% endif %}" href="/admin/reviews">
         <span>★</span> <span>Đánh giá Sản phẩm</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/coupons') %}
       <a class="nav-item {% if '/admin/coupons' in request.url.path %}active{% endif %}" href="/admin/coupons">
         <span>🏷️</span> <span>Mã giảm giá &amp; Flash sale</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/customers') %}
       <a class="nav-item {% if '/admin/customers' in request.url.path %}active{% endif %}" href="/admin/customers">
         <span>☺</span> <span>Khách hàng & Tài khoản</span>
       </a>
+      {% endif %}
 
+      {% if can_access(current_user.role, '/admin/staff') %}
+      <div class="admin-section-label">Nhân sự &amp; Bảo mật</div>
+      <a class="nav-item {% if '/admin/staff' in request.url.path %}active{% endif %}" href="/admin/staff">
+        <span>🪪</span> <span>Nhân viên &amp; Phân quyền</span>
+      </a>
+      <a class="nav-item {% if '/admin/audit-log' in request.url.path %}active{% endif %}" href="/admin/audit-log">
+        <span>🧾</span> <span>Nhật ký thao tác</span>
+      </a>
+      {% endif %}
       <div class="admin-section-label">Định hướng</div>
+      {% if can_access(current_user.role, '/admin/reports') %}
       <a class="nav-item {% if '/admin/reports' in request.url.path %}active{% endif %}" href="/admin/reports">
         <span>📑</span> <span>Báo cáo &amp; Xuất Excel/PDF</span>
       </a>
+      {% endif %}
+      {% if can_access(current_user.role, '/admin/roadmap') %}
       <a class="nav-item {% if '/admin/roadmap' in request.url.path %}active{% endif %}" href="/admin/roadmap">
         <span>🚀</span> <span>Đề xuất phát triển</span>
       </a>
+      {% endif %}
 
       <div class="admin-section-label" style="margin-top:auto;">Liên kết Hệ thống</div>
       <a class="nav-item" href="/">
@@ -98,7 +133,7 @@
             style="height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg);font-size:13px;width:230px;"
           >
           {% if current_user %}
-            <span class="badge badge-status">{{ current_user.full_name }}</span>
+            <span class="badge badge-status">{{ current_user.full_name }} · {{ role_labels.get(current_user.role, current_user.role) }}</span>
             <form method="post" action="/logout" style="margin:0;">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button class="btn btn-secondary btn-sm" type="submit">Đăng xuất</button>

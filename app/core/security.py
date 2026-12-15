@@ -15,7 +15,11 @@ from typing import Any
 from fastapi import Depends, HTTPException, Request, Security, status
 from fastapi.security import APIKeyHeader
 
+from sqlalchemy.orm import Session
+
+from app.core import permissions
 from app.core.config import settings
+from app.core.database import get_db
 
 api_key_header = APIKeyHeader(
     name="X-API-Key",
@@ -136,8 +140,14 @@ def require_customer_session(request: Request) -> dict[str, Any]:
     return user
 
 
-def require_admin_session(request: Request) -> dict[str, Any]:
-    """Require an authenticated Admin session for Web SSR /admin/* routes."""
+def require_admin_session(request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """
+    Require a staff session for Web SSR /admin/* routes and check the role may open this path.
+    Role and active flag are read from the database on every request, so a demoted or locked
+    account loses access immediately instead of at its next login.
+    """
+    from app.models.user import User
+
     user = get_current_session_user(request)
     if not user:
         raise HTTPException(
@@ -145,9 +155,23 @@ def require_admin_session(request: Request) -> dict[str, Any]:
             headers={"Location": "/login?next=" + str(request.url.path)},
             detail="Vui lòng đăng nhập tài khoản Quản trị viên.",
         )
-    if user.get("role") != "admin":
+    db_user = db.get(User, user["user_id"])
+    if db_user is None or not db_user.is_active:
+        request.session.clear()
+        raise HTTPException(
+            status_code=status.HTTP_303_SEE_OTHER,
+            headers={"Location": "/login"},
+            detail="Tài khoản đã bị khóa hoặc không còn tồn tại.",
+        )
+    if db_user.role != user.get("role"):
+        request.session["role"] = db_user.role
+        user["role"] = db_user.role
+    if not permissions.can_access(db_user.role, request.url.path):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Truy cập bị từ chối: Khu vực này chỉ dành cho Quản trị viên (Admin).",
+            detail=(
+                "Truy cập bị từ chối: tài khoản "
+                f"{permissions.ROLE_LABELS.get(db_user.role, db_user.role)} không có quyền mở mục này."
+            ),
         )
     return user

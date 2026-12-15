@@ -74,7 +74,7 @@
         <a class="nav-link {% if request.query_params.get('q') == 'Nike' %}active{% endif %}" href="/products?q=Nike">Nike</a>
         <a class="nav-link {% if request.query_params.get('q') == 'Adidas' %}active{% endif %}" href="/products?q=Adidas">Adidas</a>
         <a class="nav-link {% if request.query_params.get('q') == 'Jordan' %}active{% endif %}" href="/products?q=Jordan">Jordan</a>
-        {% if current_user and current_user.role == 'admin' %}
+        {% if current_user and is_staff(current_user.role) %}
           <a class="nav-link nav-link-accent" href="/admin">Quản trị</a>
         {% endif %}
       </nav>
@@ -132,7 +132,7 @@
         <a class="nav-link" href="/wishlist">Giày yêu thích ♥</a>
         <a class="nav-link" href="/#size-guide">Hướng dẫn chọn size</a>
         <a class="nav-link" href="/#faq">Câu hỏi thường gặp</a>
-        {% if current_user and current_user.role == 'admin' %}
+        {% if current_user and is_staff(current_user.role) %}
           <a class="nav-link nav-link-accent" href="/admin">Trang quản trị</a>
         {% endif %}
         {% if current_user %}

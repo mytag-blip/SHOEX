@@ -1,4 +1,5 @@
 """Export all SQLAlchemy 2.0 ORM models for SHOEX."""
+from app.models.audit import AdminAuditLog
 from app.models.cart import Cart, CartItem
 from app.models.category import Category
 from app.models.order import Order, OrderDetail
@@ -25,4 +26,5 @@ __all__ = [
     "Wishlist",
     "Coupon",
     "CouponRedemption",
+    "AdminAuditLog",
 ]

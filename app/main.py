@@ -64,6 +64,11 @@ CONTENT_SECURITY_POLICY = "; ".join(
     ]
 )
 
+# Admin audit trail: added before SessionMiddleware so it runs inside it and can read the session
+from app.services.audit_service import AuditMiddleware  # noqa: E402
+
+app.add_middleware(AuditMiddleware)
+
 # Signed HttpOnly Session Cookie middleware for Web SSR authentication & CSRF
 app.add_middleware(
     SessionMiddleware,

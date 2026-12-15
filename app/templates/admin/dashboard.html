@@ -112,7 +112,7 @@
         <div class="section-eyebrow">AI ORDER PRIORITY DISTRIBUTION</div>
         <h3 style="font-size:18px;">Tỷ Lệ Phân Bố Đơn Hàng Theo Mức Ưu Tiên AI</h3>
       </div>
-      <a class="btn btn-primary btn-sm" href="/admin/orders">+ Test Phân loại Đơn mới</a>
+      {% if can_access(current_user.role, '/admin/orders') %}<a class="btn btn-primary btn-sm" href="/admin/orders">+ Test Phân loại Đơn mới</a>{% endif %}
     </div>
 
     {% set total_ord = metrics.total_orders if metrics.total_orders > 0 else 1 %}
@@ -149,8 +149,8 @@
       Mô hình phân loại đang hoạt động trực tiếp từ file <code>app/ai/artifacts/priority_model.pkl</code> kết hợp <code>tfidf_vectorizer.pkl</code>.
     </p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <a class="btn btn-accent btn-sm" href="/admin/orders">Tạo Đơn AI (ASM Mode) →</a>
-      <a class="btn btn-secondary btn-sm" href="/admin/order-logs">Xem Bảng OrderLogs ({{ metrics.order_log_counts.total }})</a>
+      {% if can_access(current_user.role, '/admin/orders') %}<a class="btn btn-accent btn-sm" href="/admin/orders">Tạo Đơn AI (ASM Mode) →</a>{% endif %}
+      {% if can_access(current_user.role, '/admin/order-logs') %}<a class="btn btn-secondary btn-sm" href="/admin/order-logs">Xem Bảng OrderLogs ({{ metrics.order_log_counts.total }})</a>{% endif %}
     </div>
   </div>
 </div>
@@ -205,7 +205,7 @@
 <div class="card">
   <div class="card-header">
     <h3 style="font-size:18px;">Đơn Hàng Gần Đây</h3>
-    <a class="btn btn-secondary btn-sm" href="/admin/orders">Xem toàn bộ đơn hàng →</a>
+    {% if can_access(current_user.role, '/admin/orders') %}<a class="btn btn-secondary btn-sm" href="/admin/orders">Xem toàn bộ đơn hàng →</a>{% endif %}
   </div>
   <div class="table-wrap">
     <table>

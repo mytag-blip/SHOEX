@@ -9,7 +9,7 @@
     File mở được bằng Excel / Google Sheets: có dòng tiêu đề cố định, bộ lọc và định dạng tiền ₫.
   </p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;">
-    {% for kind, label in kinds.items() %}
+    {% for kind, label in kinds.items() if can_access(current_user.role, '/admin/export/' ~ kind) %}
       <a class="btn btn-secondary" href="/admin/export/{{ kind }}">⬇ {{ label }}</a>
     {% endfor %}
   </div>

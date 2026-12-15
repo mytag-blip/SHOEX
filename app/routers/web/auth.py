@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core import login_guard
 from app.core.database import get_db
 from app.core.logging_config import logger
+from app.core import permissions
 from app.core.config import settings
 from app.core.security import (
     get_current_session_user,
@@ -104,7 +105,7 @@ def login_submit(
 
     add_flash(request, f"Xin chào {user.full_name}! Đăng nhập thành công.", "success")
     safe_next = sanitize_redirect_url(next_url, fallback="/")
-    target = "/admin" if user.role == "admin" and safe_next == "/" else safe_next
+    target = "/admin" if permissions.is_staff(user.role) and safe_next == "/" else safe_next
     return RedirectResponse(url=target, status_code=status.HTTP_303_SEE_OTHER)
 
 

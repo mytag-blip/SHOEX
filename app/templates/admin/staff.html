@@ -1,0 +1,82 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Nhân viên & Phân quyền{% endblock %}
+{% block heading %}Nhân Viên & Phân Quyền{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  {% for r in staff_roles %}
+    <div class="kpi-card">
+      <div class="label">{{ role_labels[r] }}</div>
+      <div class="value">{{ staff|selectattr('role', 'equalto', r)|list|length }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div style="display:grid;gap:20px;">
+  <section class="card">
+    <h3 style="margin-top:0;">🛡️ Quyền của từng vai trò</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vai trò</th><th>Được mở</th></tr></thead>
+        <tbody>
+          <tr><td><b>{{ role_labels['admin'] }}</b></td><td>Toàn bộ trang quản trị, nhân viên, nhật ký thao tác, mã giảm giá, giám sát AI.</td></tr>
+          {% for r, paths in role_paths.items() %}
+            <tr><td><b>{{ role_labels[r] }}</b></td><td style="font-size:13px;">{% for p in paths %}<code>{{ p }}</code>{% if not loop.last %} {% endif %}{% endfor %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:0;">Quyền được kiểm tra ở máy chủ cho mọi yêu cầu, và đọc lại vai trò từ CSDL mỗi lần — đổi vai trò hay khóa tài khoản có hiệu lực ngay, không cần đăng xuất.</p>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0;">➕ Tạo tài khoản nhân viên</h3>
+    <form method="post" action="/admin/staff/create" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="s-name">Họ tên</label><input id="s-name" name="full_name" required maxlength="150"></div>
+      <div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" required maxlength="150"></div>
+      <div class="field"><label for="s-pass">Mật khẩu (≥ 8 ký tự, có chữ và số)</label><input id="s-pass" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></div>
+      <div class="field"><label for="s-role">Vai trò</label>
+        <select id="s-role" name="role">{% for r in staff_roles %}<option value="{{ r }}" {% if r == 'staff_support' %}selected{% endif %}>{{ role_labels[r] }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0;">👥 Đội ngũ hiện tại</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nhân viên</th><th>Vai trò</th><th>Trạng thái</th><th>Đổi vai trò</th><th></th></tr></thead>
+        <tbody>
+          {% for u in staff %}
+            <tr>
+              <td><b>{{ u.full_name }}</b><div style="font-size:12.5px;">{{ u.email }}</div></td>
+              <td>{{ role_labels.get(u.role, u.role) }}</td>
+              <td>{% if u.is_active %}<span class="badge badge-Low">Hoạt động</span>{% else %}<span class="badge badge-High">Đã khóa</span>{% endif %}</td>
+              <td>
+                {% if u.user_id != current_user.user_id %}
+                <form method="post" action="/admin/staff/{{ u.user_id }}/role" style="display:flex;gap:6px;margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <select name="role" aria-label="Vai trò mới của {{ u.email }}">{% for r in roles %}<option value="{{ r }}" {% if r == u.role %}selected{% endif %}>{{ role_labels[r] }}</option>{% endfor %}</select>
+                  <button class="btn btn-secondary btn-sm" type="submit">Lưu</button>
+                </form>
+                {% else %}<span style="font-size:12.5px;">(tài khoản của bạn)</span>{% endif %}
+              </td>
+              <td>
+                {% if u.user_id != current_user.user_id %}
+                <form method="post" action="/admin/staff/{{ u.user_id }}/active" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">
+                  <button class="btn btn-sm {{ 'btn-danger' if u.is_active else 'btn-primary' }}" type="submit">{{ 'Khóa' if u.is_active else 'Mở khóa' }}</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

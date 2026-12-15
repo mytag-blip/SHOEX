@@ -23,7 +23,7 @@ from app.main import app
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from app.models import CartItem, Category, Coupon, CouponRedemption, Order, Product, ProductVariant, User, Wishlist
+from app.models import AdminAuditLog, CartItem, Category, Coupon, CouponRedemption, Order, Product, ProductVariant, User, Wishlist
 from app.services import order_service, promotion_service
 from scripts.seed_demo_data import seed
 
@@ -254,6 +254,95 @@ class TestPromotions(RoadmapCase):
         admin.post(f"/admin/coupons/{cid}/active", data={"csrf_token": token, "active": "0"}, follow_redirects=False)
         self.assertNotIn("flash-sale-band", self.client().get("/").text)
         self.assertEqual(self.client("b@shoex.vn").get("/admin/coupons", follow_redirects=False).status_code, 403)
+
+
+class TestStaffRolesAndAudit(RoadmapCase):
+    def make_staff(self, email: str, role: str) -> None:
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/staff").text)
+        r = admin.post("/admin/staff/create", data={"csrf_token": token, "full_name": "NV " + role, "email": email,
+                                                    "password": "Kho2026abc", "role": role}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+
+    def test_create_staff_validation(self) -> None:
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/staff").text)
+        for bad in ({"password": "short1"}, {"password": "admin123"}, {"email": "b@shoex.vn"}, {"role": "superuser"}):
+            data = {"csrf_token": token, "full_name": "X", "email": "x1@shoex.vn", "password": "Kho2026abc",
+                    "role": "staff_support", **bad}
+            admin.post("/admin/staff/create", data=data, follow_redirects=False)
+        with self.S() as db:
+            self.assertIsNone(db.scalars(select(User).where(User.email == "x1@shoex.vn")).first())
+
+    def test_role_paths_are_enforced_on_the_server(self) -> None:
+        self.make_staff("kho@shoex.vn", "staff_warehouse")
+        self.make_staff("cskh@shoex.vn", "staff_support")
+        kho = self.client("kho@shoex.vn", "Kho2026abc")
+        for url in ("/admin", "/admin/products", "/admin/inventory-forecast", "/admin/categories", "/admin/export/inventory"):
+            self.assertEqual(kho.get(url, follow_redirects=False).status_code, 200, url)
+        for url in ("/admin/orders", "/admin/staff", "/admin/audit-log", "/admin/coupons", "/admin/export/orders", "/admin/ml"):
+            self.assertEqual(kho.get(url, follow_redirects=False).status_code, 403, url)
+        page = kho.get("/admin").text
+        sidebar = page[page.index("<aside"):page.index("</aside>")]
+        self.assertNotIn('href="/admin/orders"', page)  # dashboard buttons to forbidden pages are hidden too
+        self.assertIn('href="/admin/products"', sidebar)
+        self.assertNotIn('href="/admin/orders"', sidebar)
+        self.assertNotIn('href="/admin/staff"', sidebar)
+        cskh = self.client("cskh@shoex.vn", "Kho2026abc")
+        self.assertEqual(cskh.get("/admin/orders", follow_redirects=False).status_code, 200)
+        self.assertEqual(cskh.get("/admin/reviews", follow_redirects=False).status_code, 200)
+        token = self.csrf(cskh.get("/admin/orders").text)
+        r = cskh.post("/admin/products/create", data={"csrf_token": token, "name": "X"}, follow_redirects=False)
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(self.client("b@shoex.vn").get("/admin", follow_redirects=False).status_code, 403)
+
+    def test_role_change_and_lock_apply_without_relogin(self) -> None:
+        self.make_staff("tam@shoex.vn", "staff_support")
+        tam = self.client("tam@shoex.vn", "Kho2026abc")
+        self.assertEqual(tam.get("/admin/orders", follow_redirects=False).status_code, 200)
+        with self.S() as db:
+            uid = db.scalars(select(User).where(User.email == "tam@shoex.vn")).one().user_id
+            admin_id = db.scalars(select(User).where(User.email == "rm_admin@shoex.vn")).one().user_id
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/staff").text)
+        admin.post(f"/admin/staff/{uid}/role", data={"csrf_token": token, "role": "staff_warehouse"}, follow_redirects=False)
+        self.assertEqual(tam.get("/admin/orders", follow_redirects=False).status_code, 403)
+        self.assertEqual(tam.get("/admin/products", follow_redirects=False).status_code, 200)
+        admin.post(f"/admin/staff/{uid}/active", data={"csrf_token": token, "active": "0"}, follow_redirects=False)
+        r = tam.get("/admin/products", follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("/login", r.headers["location"])
+        # the admin cannot demote or lock themselves (last active admin)
+        admin.post(f"/admin/staff/{admin_id}/role", data={"csrf_token": token, "role": "customer"}, follow_redirects=False)
+        admin.post(f"/admin/staff/{admin_id}/active", data={"csrf_token": token, "active": "0"}, follow_redirects=False)
+        with self.S() as db:
+            me = db.get(User, admin_id)
+            self.assertEqual((me.role, me.is_active), ("admin", True))
+
+    def test_audit_log_records_success_error_and_denied(self) -> None:
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/coupons").text)
+        admin.post("/admin/coupons/create", data={"csrf_token": token, "code": "AUDIT1", "discount_value": "5"},
+                   follow_redirects=False)
+        admin.post("/admin/coupons/create", data={"csrf_token": token, "code": "x", "discount_value": "5"},
+                   follow_redirects=False)
+        admin.post("/admin/coupons/create", data={"code": "NOCSRF", "discount_value": "5"}, follow_redirects=False)
+        self.make_staff("kho2@shoex.vn", "staff_warehouse")
+        self.client("kho2@shoex.vn", "Kho2026abc").get("/admin/staff", follow_redirects=False)
+        with self.S() as db:
+            rows = db.scalars(select(AdminAuditLog).order_by(AdminAuditLog.audit_id)).all()
+        by = [(r.path, r.outcome, r.user_email) for r in rows]
+        self.assertIn(("/admin/coupons/create", "success", "rm_admin@shoex.vn"), by)
+        self.assertIn(("/admin/coupons/create", "error", "rm_admin@shoex.vn"), by)
+        self.assertIn(("/admin/coupons/create", "denied", "rm_admin@shoex.vn"), by)
+        self.assertIn(("/admin/staff", "denied", "kho2@shoex.vn"), by)
+        ok = next(r for r in rows if r.outcome == "success" and r.path == "/admin/coupons/create")
+        self.assertIn("AUDIT1", ok.detail)
+        self.assertEqual(ok.entity, "coupons")
+        self.assertFalse(any("Kho2026abc" in (r.detail or "") for r in rows))  # passwords never logged
+        page = admin.get("/admin/audit-log?outcome=denied").text
+        self.assertIn("kho2@shoex.vn", page)
+        self.assertEqual(self.client("kho2@shoex.vn", "Kho2026abc").get("/admin/audit-log", follow_redirects=False).status_code, 403)
 
 
 if __name__ == "__main__":

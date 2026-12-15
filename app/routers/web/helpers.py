@@ -44,6 +44,12 @@ def static_url(path: str) -> str:
 
 templates.env.globals["static_url"] = static_url
 
+from app.core import permissions as _permissions  # noqa: E402
+
+templates.env.globals["can_access"] = _permissions.can_access
+templates.env.globals["is_staff"] = _permissions.is_staff
+templates.env.globals["role_labels"] = _permissions.ROLE_LABELS
+
 from app.core.config import settings as _settings  # noqa: E402
 
 templates.env.globals["api_docs_enabled"] = _settings.api_docs_enabled

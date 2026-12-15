@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.ai import cod_risk, forecast, sentiment
 from app.ai.ml_classifier import get_priority_classifier
+from app.core import permissions
 from app.core.config import BASE_DIR
 from app.core.database import get_db
 from app.core.logging_config import logger
@@ -24,6 +25,7 @@ from app.core.security import require_admin_session, verify_csrf_token
 from app.routers.web.helpers import add_flash, render_page
 from app.schemas.order_schema import MAX_ORDER_AMOUNT
 from app.services import (
+    audit_service,
     auth_service,
     dashboard_service,
     export_service,
@@ -34,6 +36,7 @@ from app.services import (
     promotion_service,
     review_service,
     roadmap_service,
+    staff_service,
     storage_service,
 )
 
@@ -190,6 +193,104 @@ def admin_coupon_active(
     except ValueError as exc:
         add_flash(request, str(exc), "error")
     return RedirectResponse(url="/admin/coupons", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/staff")
+def admin_staff(
+    request: Request,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    return render_page(
+        request,
+        "admin/staff.html",
+        {
+            "staff": staff_service.list_staff(db),
+            "roles": permissions.ALL_ROLES,
+            "staff_roles": [r for r in permissions.ALL_ROLES if r in permissions.STAFF_ROLES],
+            "role_paths": permissions.ROLE_PATHS,
+        },
+        db=db,
+    )
+
+
+@router.post("/staff/create", dependencies=[Depends(verify_csrf_token)])
+def admin_staff_create(
+    request: Request,
+    full_name: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    role: str = Form(...),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        user = staff_service.create_staff(db, full_name=full_name, email=email, password=password, role=role)
+        add_flash(request, f"Đã tạo tài khoản {permissions.ROLE_LABELS[user.role]}: {user.email}.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    except IntegrityError:
+        db.rollback()
+        add_flash(request, "Email đã tồn tại.", "error")
+    return RedirectResponse(url="/admin/staff", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/staff/{user_id}/role", dependencies=[Depends(verify_csrf_token)])
+def admin_staff_role(
+    request: Request,
+    user_id: int,
+    role: str = Form(...),
+    admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        user = staff_service.set_role(db, actor_id=admin["user_id"], user_id=user_id, role=role)
+        add_flash(request, f"{user.email} giờ là {permissions.ROLE_LABELS[user.role]}.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    return RedirectResponse(url="/admin/staff", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/staff/{user_id}/active", dependencies=[Depends(verify_csrf_token)])
+def admin_staff_active(
+    request: Request,
+    user_id: int,
+    active: str = Form(...),
+    admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        user = staff_service.set_active(db, actor_id=admin["user_id"], user_id=user_id, active=active == "1")
+        add_flash(request, f"Tài khoản {user.email} đã {'mở khóa' if user.is_active else 'bị khóa'}.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    return RedirectResponse(url="/admin/staff", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/audit-log")
+def admin_audit_log(
+    request: Request,
+    outcome: str = Query(default="", max_length=10),
+    user: str = Query(default="", max_length=60),
+    page: int = Query(default=1, ge=1, le=10000),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    per_page = 50
+    entries, total = audit_service.list_entries(db, outcome=outcome or None, user_query=user or None,
+                                                limit=per_page, offset=(page - 1) * per_page)
+    return render_page(
+        request,
+        "admin/audit_log.html",
+        {
+            "entries": entries, "total": total, "page": page, "pages": max(1, -(-total // per_page)),
+            "outcome": outcome, "user_query": user, "counts": audit_service.outcome_counts(db),
+        },
+        db=db,
+    )
 
 
 @router.get("/orders")
