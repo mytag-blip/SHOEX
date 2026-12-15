@@ -1,0 +1,310 @@
+/* ============================================================================
+   SHOEX THEME — "NEO-BRUTALISM" (storefront theme, layered over store.css)
+   Thick black borders, hard offset shadows, flat bold colours, no blur/glow.
+   Loaded AFTER store.css; remove its <link> in layouts/base_store.html to go
+   back to "Electric Street". Only overrides — store.css stays untouched.
+   Admin pages (base_admin.html) do not load it.
+   Palette: Ink #000 | Paper #FFF | Yellow #FFD60A | Pink #FF5FA2 | Blue #3D5AFE
+            Mint #7CF29A | Periwinkle #9DB4FF
+   Type   : Space Grotesk (display) + Be Vietnam Pro (body) — both Vietnamese
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --primary: #000000;
+  --primary-hover: #222222;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-subtle: #FFF6CC;
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --text-muted: #555555;
+  --border: #000000;
+  --border-strong: #000000;
+
+  --accent: #FFD60A;
+  --accent-hover: #FFC400;
+  --accent-soft: #FFF3B0;
+  /* blaze/pink are used as TEXT and behind white text in store.css: a deeper
+     pink keeps both at >= 4.5:1. The light #FF5FA2 is only used as a fill
+     behind black text (tiles, cart, tags) below. */
+  --blaze: #C2185B;
+  --violet: #3D5AFE;
+  --pink: #C2185B;
+  --sky: #9DB4FF;
+  --mint: #7CF29A;
+
+  --grad-volt: #FFD60A;
+  --grad-blaze: #C2185B;
+  --grad-violet: #3D5AFE;
+  /* dark headers (catalogue, cart, profile) stay black; only the home hero is yellow */
+  --grad-hero: #000000;
+  --success: #0F7A3D;
+  --danger: #B3141D;
+
+  --font-display: 'Space Grotesk', 'Be Vietnam Pro', -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-pill: 0;
+
+  --bw: 3px;
+  --shadow-xs: 2px 2px 0 #000;
+  --shadow-sm: 4px 4px 0 #000;
+  --shadow-md: 6px 6px 0 #000;
+  --shadow-lg: 8px 8px 0 #000;
+  --glow-volt: 4px 4px 0 #000;
+  --glow-blaze: 4px 4px 0 #000;
+  --press: transform 90ms ease, box-shadow 90ms ease;
+}
+
+body { background: #FFFFFF; }
+
+/* ---- Type ---------------------------------------------------------------- */
+h1, h2, h3, h4,
+.section-title, .product-title, .hero-title, .page-hero h1, .rating-big, .story-num {
+  font-family: var(--font-display);
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+.text-gradient, .hero-title span {
+  background: #FFFFFF;
+  color: #000000;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  border: var(--bw) solid #000;
+  padding: 0 0.18em;
+  box-shadow: 4px 4px 0 #000;
+}
+.section-eyebrow {
+  display: inline-block;
+  background: #000;
+  color: #FFD60A;
+  padding: 5px 10px;
+  font-family: var(--font-display);
+}
+
+/* ---- Buttons: hard shadow + press-down ------------------------------------ */
+.btn {
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: var(--press);
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; filter: none; }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
+.btn:focus-visible { outline: 3px solid #3D5AFE; outline-offset: 3px; }
+.btn-primary { background: #000; color: #FFFFFF; }
+.btn-primary:hover { background: #000; color: #FFD60A; }
+.btn-accent { background: #FFD60A; color: #000; }
+.btn-accent:hover { background: #FFD60A; color: #000; }
+.btn-blaze { background: #FF5FA2; color: #000; }
+.btn-blaze:hover { background: #FF5FA2; color: #000; }
+.btn-secondary, .btn-outline, .btn-ghost-light { background: #FFFFFF; color: #000; border-color: #000; }
+.btn-secondary:hover, .btn-outline:hover, .btn-ghost-light:hover { background: #FFFFFF; color: #000; }
+.btn-danger { background: #FF5A5F; color: #000; }
+.btn[disabled], .btn.is-disabled { box-shadow: none; transform: none; opacity: 0.55; }
+
+/* ---- Cards & panels ------------------------------------------------------- */
+.product-card, .category-tile, .brand-tile, .story-card, .order-card, .review-card,
+.service-item, .filter-sidebar, .pdp-price-box, .review-panel, .size-advisor,
+.promo-banner, .reviews-section .rating-summary, .chat-panel, .auth-form,
+.table-wrap, .order-info-grid > *, .faq-list details, .hero-metric, .hero-visual-card,
+.pdp-info-panel, .flash {
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000;
+  backdrop-filter: none;
+}
+.product-card, .category-tile, .brand-tile, .story-card { transition: var(--press); }
+.product-card:hover, .category-tile:hover, .brand-tile:hover, .story-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 #000;
+}
+.product-thumb-wrap { border-bottom: var(--bw) solid #000; border-radius: 0; }
+.product-card img, .product-thumb-wrap img { border-radius: 0; }
+
+.category-tile:nth-child(5n+1) { background: #FF5FA2; }
+.category-tile:nth-child(5n+2) { background: #7CF29A; }
+.category-tile:nth-child(5n+3) { background: #FFD60A; }
+.category-tile:nth-child(5n+4) { background: #9DB4FF; }
+.category-tile:nth-child(5n+5) { background: #FFFFFF; }
+
+/* ---- Header / ticker / footer --------------------------------------------- */
+.store-header {
+  background: #FFFFFF;
+  border-bottom: var(--bw) solid #000;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.brand-logo, .brand-mark {
+  font-family: var(--font-display);
+  font-style: normal;
+}
+.brand-logo {
+  background: #FFD60A;
+  border: var(--bw) solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 2px 12px;
+  color: #000;
+}
+.nav-link { font-weight: 700; border-radius: 0; }
+.nav-link.active, .nav-link:hover { background: #000; color: #FFD60A; }
+.cart-pill, .action-pill {
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+  background: #FF5FA2;
+  color: #000;
+}
+.ticker, .announcement-links { background: #000; color: #FFD60A; }
+.site-footer { border-top: var(--bw) solid #000; }
+
+/* ---- Hero ----------------------------------------------------------------- */
+.hero-showcase {
+  background: #FFD60A;
+  color: #000;
+  border: var(--bw) solid #000;
+  box-shadow: 10px 10px 0 #000;
+  border-radius: 0;
+}
+.hero-showcase::before, .hero-blob { display: none; }
+.hero-showcase::after { -webkit-text-stroke: 2px rgba(0, 0, 0, 0.12); font-style: normal; font-family: var(--font-display); }
+.hero-title { color: #000; text-transform: none; font-weight: 700; line-height: 1.02; }
+.hero-desc { color: #1A1A1A; font-size: 17px; }
+.hero-eyebrow {
+  background: #000;
+  color: #FFFFFF;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+.hero-metric { background: #FFFFFF; }
+.hero-metric:hover { background: #FFFFFF; border-color: #000; transform: translate(-2px, -2px); }
+.hero-metric strong { color: #000; font-style: normal; }
+.hero-metric span { color: #333333; }
+.hero-visual-card { background: #FFFFFF; transform: rotate(1.5deg); }
+.hero-visual-card:hover { transform: rotate(0deg); }
+.hero-floating-tag, .hero-sticker {
+  background: #3D5AFE;
+  color: #FFFFFF;
+  border: var(--bw) solid #000;
+  box-shadow: 4px 4px 0 #000;
+  border-radius: 0;
+}
+.hero-price { color: #FFFFFF; font-family: var(--font-display); }
+.hero-ring { display: none; }
+
+/* ---- Pills, chips, swatches ---------------------------------------------- */
+.chip, .choice-pill, .size-pill, .variant-pill, .review-pill, .page-link, .status-pill, .size-chip-label {
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: none;
+}
+.chip.active, .page-link.active, .variant-pill.is-selected, .size-pill.is-selected,
+.choice-pill:has(input:checked) {
+  background: #000;
+  color: #FFD60A;
+  border-color: #000;
+  box-shadow: 3px 3px 0 #FF5FA2;
+}
+.size-pill.is-out { border-style: dashed; }
+.color-swatch { border-radius: 0; border: 2px solid #000; }
+.color-swatch.is-selected { box-shadow: 4px 4px 0 #000; outline: 0; }
+.badge-sale, .badge-new, [class^="badge-"] { border: 2px solid #000; border-radius: 0; }
+
+/* ---- Forms ---------------------------------------------------------------- */
+.input, .field input, .field select, .field textarea, .header-search input,
+.size-advisor-input, .review-form textarea, .chat-form input,
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+input[type="search"], input[type="number"], select, textarea {
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: none;
+}
+.input:focus, .field input:focus, .field select:focus, .field textarea:focus,
+.header-search input:focus, input:focus, select:focus, textarea:focus {
+  outline: 3px solid #3D5AFE;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---- Chat widget ---------------------------------------------------------- */
+.chat-fab {
+  background: #FFD60A;
+  color: #000;
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+}
+.chat-head { background: #000; color: #FFD60A; border-radius: 0; }
+.chat-msg { border: 2px solid #000; border-radius: 0; }
+.chat-msg.user { background: #FFD60A; color: #000; }
+.chat-card { border: 2px solid #000; border-radius: 0; }
+.back-to-top { border: var(--bw) solid #000; border-radius: 0; box-shadow: 4px 4px 0 #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .product-card, .category-tile, .brand-tile, .story-card { transition: none; }
+  .btn:hover, .product-card:hover, .category-tile:hover, .brand-tile:hover, .story-card:hover { transform: none; }
+}
+
+/* ---- Fixes found while reviewing the live pages --------------------------- */
+/* hero CTA: yellow button on the yellow hero was nearly invisible */
+.hero-showcase .btn-accent { background: #000; color: #FFFFFF; }
+.hero-showcase .btn-accent:hover { background: #000; color: #FFD60A; }
+/* highlighted words keep their box on every wrapped line */
+.hero-title span {
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  line-height: 1.25;
+}
+/* category tiles: no colour wipe on hover (white text on pastel failed contrast),
+   index numerals faint so they never fight the copy */
+.category-tile::before { display: none; }
+.category-tile:hover, .category-tile:hover h3, .category-tile:hover p { color: #000; }
+.category-tile::after, .category-tile:hover::after {
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.14);
+  font-style: normal;
+}
+.category-tile p { color: #1A1A1A; }
+/* header: account + logout white, cart stays pink */
+.action-pill { background: #FFFFFF; }
+.action-pill.cart-pill { background: #FF5FA2; }
+/* footer: flat black, no glow, upright type */
+.site-footer::before { display: none; }
+.footer-cta h3, .footer-wordmark { font-family: var(--font-display); font-style: normal; }
+.footer-cta h3 span {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #FFD60A;
+}
+/* Electric Street set italic on titles, prices and the logo in many places;
+   this theme is upright everywhere except real emphasis (em / i / cite). */
+body :not(em):not(i):not(cite) { font-style: normal !important; }
+.price-current, .hero-price, .rating-big { font-family: var(--font-display); }
+/* page headers (cart, checkout, catalogue, profile) sit on --grad-hero = black */
+.page-hero {
+  border: var(--bw) solid #000;
+  box-shadow: 8px 8px 0 #FFD60A;
+}
+.page-hero .chip { background: #FFFFFF; color: #000; }
+.page-hero .chip.active { background: #FFD60A; color: #000; }
+/* contrast fixes from the automated audit */
+.category-icon { background: #000; color: #FFD60A; border: 2px solid #000; border-radius: 0; }
+.hero-floating-tag, .hero-floating-tag .product-title { color: #FFFFFF; }
+/* home.html sets this link grey inline; only !important can lift it on the blue tag */
+.hero-floating-tag .tap-link { color: #FFFFFF !important; text-decoration: underline; }
+.hero-floating-tag .badge { color: #000; }
+.pdp-color-tag { color: var(--blaze); }
+.stars .on, .stars-lg .on { color: #000; }
+.brand-marquee i, .brand-marquee-track i, .ticker i { color: #000; }
+.ticker i { color: #FFD60A; }
+.verified-badge { color: #0B5F2E; }
