@@ -914,6 +914,7 @@ def admin_roadmap_page(
             "status_labels": roadmap_service.STATUS_LABELS,
             "effort_labels": roadmap_service.EFFORT_LABELS,
             "demo_script": roadmap_service.DEMO_SCRIPT,
+            "future_ideas": roadmap_service.FUTURE_IDEAS,
         },
         db=db,
     )

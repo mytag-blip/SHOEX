@@ -22,8 +22,8 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
   - Bảo mật REST API (`/api/v1/...`) bằng Header **`X-API-Key`** và bảo mật giao diện Web SSR bằng **HttpOnly Signed Session Cookie + CSRF Token**.
 
 ### 1.2. Chức năng Thương mại Điện tử Bán Giày SHOEX
-- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size/Màu/Giá, Chi tiết sản phẩm với **chọn Màu và Size riêng** (ảnh đổi theo màu, 4 góc chụp mỗi màu), **gợi ý size** theo chiều dài bàn chân, **giày tương tự** (hệ gợi ý ML), Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho, Thanh toán **COD / chuyển khoản / VNPay**, Theo dõi đơn hàng, **Đánh giá sản phẩm kèm ảnh** sau khi nhận hàng, **trợ lý chat “Hỏi SHOEX”**.
-- **Quản trị viên (Admin Portal)**: Dashboard doanh thu & biểu đồ bán hàng, Quản lý Đơn hàng + tạo nhanh đơn hàng AI (`ASM Direct Mode`), Nhật ký `OrderLogs` & nút Thử lại (`Retry`), CRUD Sản phẩm & Tồn kho theo Size/Màu (ảnh theo màu, upload **Supabase Storage**), CRUD Danh mục, Quản lý Khách hàng, Kiểm duyệt đánh giá, **Giám sát Model AI** (`/admin/ml`), **Dự báo & Nhập hàng**, **Rủi ro đơn COD**, Đề xuất phát triển.
+- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size/Màu/Giá, Chi tiết sản phẩm với **chọn Màu và Size riêng** (ảnh đổi theo màu, 4 góc chụp mỗi màu), **gợi ý size** theo chiều dài bàn chân, **giày tương tự** (hệ gợi ý ML), Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho, Thanh toán **COD / chuyển khoản / VNPay**, Theo dõi đơn hàng **cập nhật trực tiếp**, **email xác nhận / đổi trạng thái qua SMTP**, **Đánh giá sản phẩm kèm ảnh** sau khi nhận hàng, **trợ lý chat “Hỏi SHOEX”** (tư vấn và **đặt hàng bằng câu nói**: “mua 2 đôi Vomero size 42”), **Giày yêu thích ♥**, **So sánh tối đa 3 đôi**, **Mã giảm giá** và **Flash sale đếm ngược**.
+- **Quản trị viên (Admin Portal)**: Dashboard doanh thu & biểu đồ bán hàng, Quản lý Đơn hàng + tạo nhanh đơn hàng AI (`ASM Direct Mode`), Nhật ký `OrderLogs` & nút Thử lại (`Retry`), CRUD Sản phẩm & Tồn kho theo Size/Màu (ảnh theo màu, upload **Supabase Storage**), CRUD Danh mục, Quản lý Khách hàng, Kiểm duyệt đánh giá, **Giám sát Model AI** (`/admin/ml`), **Dự báo & Nhập hàng**, **Rủi ro đơn COD**, **Mã giảm giá & Flash sale**, **Báo cáo Excel / PDF**, **Nhân viên & phân quyền** (Kho, CSKH), **Nhật ký thao tác**, Đề xuất phát triển (hoàn thành 100%).
 
 ### 1.3. Các mô hình AI trong dự án
 | Mô hình | Dùng để | Ở đâu |
@@ -115,7 +115,20 @@ Tùy chọn — thêm nhiều dữ liệu demo (16 mẫu giày, đủ size 38–
 ```powershell
 python scripts/seed_demo_data.py
 ```
-> Thư mục `database\migrations\` **chỉ dành cho CSDL đã tạo từ phiên bản cũ** (chạy để bổ sung cột/bảng mới). CSDL tạo mới bằng 2 file trên đã có đủ.
+> Thư mục `database\migrations\` **chỉ dành cho CSDL đã tạo từ phiên bản cũ** (chạy để bổ sung cột/bảng mới): ảnh theo màu, đánh giá, thanh toán VNPay, **khuyến mãi** (wishlist, mã giảm giá, flash sale) và **phân quyền nhân viên + nhật ký thao tác**. Các file đều chạy lại nhiều lần an toàn. CSDL tạo mới bằng 2 file trên đã có đủ.
+
+### 3.4b. Chạy bằng Docker (không cần cài SQL Server / Python)
+Cần Docker Desktop. Một lệnh dựng PostgreSQL 16 (nạp sẵn schema + dữ liệu mẫu), Redis và web:
+```powershell
+docker compose up --build
+```
+Mở http://localhost:8000 (tài khoản demo như mục 3.5). Xóa sạch CSDL Docker: `docker compose down -v`.
+
+### 3.4c. Quản lý phiên bản CSDL bằng Alembic
+- CSDL **mới, trống**: `python -m alembic upgrade head` (dựng đủ 16 bảng từ model).
+- CSDL đã tạo bằng file SQL: chạy **một lần** `python -m alembic stamp head`, sau đó mỗi lần có thay đổi: `python -m alembic upgrade head`.
+- Sửa model → tạo revision: `python -m alembic revision --autogenerate -m "mô tả"`. Test `test_alembic_builds_the_schema_and_matches_the_models` báo lỗi nếu quên.
+- Mặc định Alembic dùng CSDL trong `.env`; chỉ định khác bằng `ALEMBIC_DATABASE_URL`.
 
 ### 3.5. Chạy website
 ```powershell
@@ -129,6 +142,10 @@ uvicorn app.main:app --reload
 - Database tạo từ dữ liệu mẫu **cũ** (trước 12/2026) mà không đăng nhập được: chạy `python scripts/upgrade_demo_password_hashes.py --apply`.
 - **Swagger UI**: http://127.0.0.1:8000/docs — bấm **Authorize**, nhập `X-API-Key` = giá trị `APP_API_KEY` trong `.env`.
 - **Thanh toán VNPay** trên máy cá nhân dùng **cổng mô phỏng** (không trừ tiền); muốn dùng sandbox VNPay thật thì điền `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` trong `.env`.
+- **Mã giảm giá mẫu**: `SHOEX10` (giảm 10%, tối đa 300.000₫, đơn từ 1 triệu), `GIAM200K` (đơn từ 3 triệu), `FLASH25` (flash sale, hiện đếm ngược trên trang chủ).
+- **Tài khoản nhân viên**: admin tạo ở **Nhân viên & Phân quyền** (`/admin/staff`) với vai trò *Nhân viên kho* hoặc *Nhân viên CSKH* — mỗi vai trò chỉ mở được đúng các trang của mình.
+- **Email thật** (tùy chọn): điền `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD` (Gmail **App Password**) trong `.env`, rồi bấm **Gửi email thử tới tôi** ở trang Nhật ký Email. Không điền thì email chỉ được ghi log.
+- **Redis** (tùy chọn): `REDIS_URL=redis://localhost:6379/0` để cache và giới hạn tần suất dùng chung giữa nhiều tiến trình; không có thì dùng bộ nhớ trong.
 
 ### 3.6. Chạy kiểm thử tự động
 ```powershell
@@ -166,6 +183,7 @@ Làm theo [docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md](docs/final_delivery/FI
   Script in mật khẩu ngẫu nhiên một lần — lưu lại ngay. Bỏ `--generate` để tự gõ mật khẩu (nhập ẩn, không lưu vào lịch sử lệnh).
 - Nếu CSDL Supabase được tạo từ phiên bản cũ: chạy các file `database/migrations/*_postgres.sql`.
 - Muốn bật VNPay: đặt `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `PUBLIC_BASE_URL` (ví dụ `https://<ten-app>.vercel.app`).
+- Email và giới hạn tần suất dùng chung (tùy chọn): `SMTP_*`, `REDIS_URL` (ví dụ Upstash Redis).
 
 Kiểm tra bản deploy:
 ```powershell

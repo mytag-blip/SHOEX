@@ -47,6 +47,8 @@
   {% endfor %}{% endfor %}
 </div>
 
+{% set pending = summary.get("proposed", 0) + summary.get("branch", 0) %}
+{% if pending %}
 <h3 class="rm-section-title">🎯 Nên làm tiếp theo</h3>
 <div class="rm-top-grid">
   {% for group in roadmap %}{% for item in group["items"] if item.top %}
@@ -59,6 +61,19 @@
     </article>
   {% endfor %}{% endfor %}
 </div>
+{% else %}
+<h3 class="rm-section-title">🎉 Đã hoàn thành 100% lộ trình</h3>
+<p class="rm-kpi-note" style="margin-bottom:14px;">Mọi đề xuất đã có trong ứng dụng, mỗi tính năng có test tự động chạy trên CI. Hướng mở rộng sau bảo vệ:</p>
+<div class="rm-top-grid">
+  {% for idea in future_ideas %}
+    <article class="rm-top-card">
+      <span class="rm-top-rank">#{{ loop.index }}</span>
+      <h4>{{ idea.title }}</h4>
+      <p class="rm-how">{{ idea.how }}</p>
+    </article>
+  {% endfor %}
+</div>
+{% endif %}
 
 {% for group in roadmap %}
   <section class="card rm-group">

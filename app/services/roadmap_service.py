@@ -73,9 +73,9 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Đặt hàng nhanh bằng câu nói tự nhiên",
-                "status": "branch", "effort": "M",
-                "why": "Khách gõ “1 đôi Pegasus size 42 màu cam” là có đơn.",
-                "how": "Đã làm trên nhánh claude/read-project-file-fafcb1 (OpenAI hoặc luật dự phòng) — cần gộp vào nhánh giao diện mới.",
+                "status": "done", "effort": "M", "link": "/",
+                "why": "Khách gõ “mua 2 đôi Vomero size 42 màu xanh” là giày vào giỏ.",
+                "how": "Công cụ add_to_cart của chatbot (OpenAI function calling hoặc luật tiếng Việt): thiếu size/màu thì hỏi lại, kiểm tra tồn kho, tối đa 5 đôi/lần; khách tự xác nhận ở trang thanh toán — trợ lý không tự đặt đơn.",
             },
             {
                 "title": "Phân loại ưu tiên đơn bằng ML + email AI",
@@ -98,9 +98,9 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Theo dõi đơn hàng thời gian thực + email thật",
-                "status": "proposed", "effort": "M", "top": True,
+                "status": "done", "effort": "M", "link": "/admin/order-logs",
                 "why": "Khách thấy trạng thái đổi ngay khi admin cập nhật.",
-                "how": "Server-Sent Events / WebSocket cho trang đơn hàng; gửi email qua SMTP (Gmail App Password hoặc SendGrid) thay vì chỉ lưu nội dung.",
+                "how": "Trang đơn hàng hỏi /my-orders/{id}/status mỗi 10 giây (chạy được trên serverless); email SMTP thật (Gmail App Password): xác nhận đơn, báo đổi trạng thái, email VIP do AI viết; chống chèn header.",
             },
             {
                 "title": "Đánh giá kèm ảnh khách chụp",
@@ -110,9 +110,9 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Wishlist, so sánh giày, mã giảm giá & flash sale",
-                "status": "proposed", "effort": "M", "top": True,
+                "status": "done", "effort": "M", "link": "/admin/coupons",
                 "why": "Tính năng thương mại điện tử quen thuộc, dễ demo.",
-                "how": "Bảng wishlist, coupon (phần trăm / số tiền, hạn dùng, giới hạn lượt), đếm ngược flash sale trên trang chủ.",
+                "how": "Wishlist ♥, so sánh tối đa 3 đôi, mã giảm % hoặc số tiền (đơn tối thiểu, hạn dùng, giới hạn lượt, kiểm tra lại trong giao dịch, trả lượt khi hủy đơn), flash sale đếm ngược trên trang chủ.",
             },
             {
                 "title": "Ảnh theo màu + chọn size/màu riêng + đủ size 38–44",
@@ -135,15 +135,15 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Xuất báo cáo Excel / PDF",
-                "status": "proposed", "effort": "S",
+                "status": "done", "effort": "S", "link": "/admin/reports",
                 "why": "Đúng nhu cầu nghiệp vụ của quản lý cửa hàng.",
-                "how": "openpyxl cho Excel, WeasyPrint cho PDF; báo cáo doanh thu, tồn kho, đánh giá theo khoảng thời gian.",
+                "how": "Excel (openpyxl) cho đơn hàng, tồn kho, khách hàng, đánh giá — chặn chèn công thức; báo cáo tổng hợp in/lưu PDF từ trình duyệt.",
             },
             {
                 "title": "Phân quyền nhân viên (kho, CSKH) + nhật ký thao tác",
-                "status": "proposed", "effort": "M", "top": True,
+                "status": "done", "effort": "M", "link": "/admin/staff",
                 "why": "Thể hiện tư duy bảo mật và vận hành nhiều người dùng.",
-                "how": "Thêm vai trò staff_warehouse / staff_support, kiểm tra quyền theo route, bảng audit_logs ghi ai sửa gì lúc nào.",
+                "how": "Vai trò nhân viên kho / CSKH kiểm tra ở máy chủ theo đường dẫn, đọc lại từ CSDL mỗi yêu cầu (hạ quyền / khóa có hiệu lực ngay); nhật ký ghi mọi thao tác và lần bị từ chối.",
             },
             {
                 "title": "Kiểm duyệt đánh giá sản phẩm",
@@ -166,21 +166,21 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Docker Compose (app + database)",
-                "status": "proposed", "effort": "S",
+                "status": "done", "effort": "S",
                 "why": "Hội đồng chạy được dự án bằng 1 lệnh.",
-                "how": "Dockerfile cho FastAPI, docker-compose với PostgreSQL, script seed dữ liệu demo tự chạy.",
+                "how": "docker compose up --build: PostgreSQL 16 dựng từ chính file SQL của dự án, Redis, ứng dụng chạy bằng user không phải root, có healthcheck.",
             },
             {
                 "title": "Alembic migration thay script SQL tay",
-                "status": "proposed", "effort": "M",
+                "status": "done", "effort": "M",
                 "why": "Quản lý phiên bản CSDL an toàn khi nhiều nhánh cùng sửa bảng.",
-                "how": "Sinh migration từ model SQLAlchemy, hỗ trợ cả SQL Server và PostgreSQL.",
+                "how": "Revision gốc sinh từ model (16 bảng); test tự động chạy upgrade → alembic check → downgrade, báo lỗi nếu sửa model mà quên tạo migration.",
             },
             {
                 "title": "Cache Redis + giới hạn tần suất API",
-                "status": "proposed", "effort": "M",
+                "status": "done", "effort": "M", "link": "/admin",
                 "why": "Nói được về hiệu năng và chống lạm dụng API.",
-                "how": "Cache danh sách sản phẩm/danh mục, rate-limit theo IP cho /api và đăng nhập.",
+                "how": "Cache số liệu dashboard (tự xóa khi đơn hàng đổi), giới hạn 120 yêu cầu/phút cho /api (429 + Retry-After) và cho chatbot; dùng Redis khi có REDIS_URL, không thì bộ nhớ trong.",
             },
         ],
     },
@@ -194,6 +194,13 @@ DEMO_SCRIPT: list[dict[str, str]] = [
     {"time": "3:30", "title": "Cảm xúc & gợi ý", "detail": "Admin → Đánh giá: lọc nhận xét tiêu cực do AI phát hiện; trang sản phẩm hiển thị “Giày tương tự” từ hệ gợi ý."},
     {"time": "3:50", "title": "Vận hành bằng dữ liệu", "detail": "Admin → Dự báo & Nhập hàng (size/màu cần nhập, phương pháp tự chọn bằng backtest) và Rủi ro đơn COD (điểm + lý do, AUC trung thực)."},
     {"time": "4:15", "title": "Giám sát model", "detail": "Admin → Giám sát Model AI: gõ thử 1 câu cho hội đồng xem model dự đoán trực tiếp, confusion matrix, so sánh thuật toán."},
+]
+
+
+FUTURE_IDEAS = [
+    {"title": "Ứng dụng di động (PWA)", "how": "Cài SHOEX lên màn hình điện thoại, thông báo đẩy khi đơn đổi trạng thái."},
+    {"title": "Thanh toán production VNPay / MoMo", "how": "Đăng ký merchant thật, đối soát giao dịch hằng ngày, hoàn tiền tự động khi hủy đơn."},
+    {"title": "A/B test thuật toán gợi ý", "how": "Chia khách thành 2 nhóm, đo tỉ lệ bấm và mua để chọn mô hình gợi ý tốt hơn trên dữ liệu thật."},
 ]
 
 

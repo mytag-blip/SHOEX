@@ -198,7 +198,7 @@ class TestProductReviews(unittest.TestCase):
             page = client.get("/admin/roadmap")
             self.assertEqual(page.status_code, 200)
             self.assertIn("Đề Xuất Phát Triển", page.text)
-            self.assertIn("Nên làm tiếp theo", page.text)
+            self.assertIn("Đã hoàn thành 100% lộ trình", page.text)  # every roadmap item is done
             self.assertIn("Kịch bản demo", page.text)
             self.assertIn("LogisticRegression", page.text)
 
