@@ -20,8 +20,18 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
   - Bảo mật REST API (`/api/v1/...`) bằng Header **`X-API-Key`** và bảo mật giao diện Web SSR bằng **HttpOnly Signed Session Cookie + CSRF Token**.
 
 ### 1.2. Chức năng Thương mại Điện tử Bán Giày SHOEX
-- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size giày, Chi tiết sản phẩm chọn Size & Màu, Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho và lưu giá tại thời điểm mua (`order_details.unit_price`), Theo dõi đơn hàng & Xem email phản hồi AI.
-- **Quản trị viên (Admin Portal)**: Dashboard thống kê doanh thu & báo cáo thực nghiệm ML, Quản lý Đơn hàng + Chế độ tạo nhanh đơn hàng AI (`ASM Direct Mode`), Xem Nhật ký `OrderLogs` & Nút Thử lại (`Retry`), CRUD Sản phẩm & Tồn kho theo Size/Màu (hỗ trợ upload ảnh lên **Supabase Storage**), CRUD Danh mục, Quản lý Khách hàng.
+- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size/Màu/Giá, Chi tiết sản phẩm với **chọn Màu và Size riêng** (ảnh đổi theo màu, 4 góc chụp mỗi màu), **gợi ý size** theo chiều dài bàn chân, **giày tương tự** (hệ gợi ý ML), Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho, Thanh toán **COD / chuyển khoản / VNPay**, Theo dõi đơn hàng, **Đánh giá sản phẩm** sau khi nhận hàng.
+- **Quản trị viên (Admin Portal)**: Dashboard doanh thu & biểu đồ bán hàng, Quản lý Đơn hàng + tạo nhanh đơn hàng AI (`ASM Direct Mode`), Nhật ký `OrderLogs` & nút Thử lại (`Retry`), CRUD Sản phẩm & Tồn kho theo Size/Màu (ảnh theo màu, upload **Supabase Storage**), CRUD Danh mục, Quản lý Khách hàng, Kiểm duyệt đánh giá, **Giám sát Model AI** (`/admin/ml`), **Dự báo & Nhập hàng**, **Rủi ro đơn COD**, Đề xuất phát triển.
+
+### 1.3. Các mô hình AI trong dự án
+| Mô hình | Dùng để | Ở đâu |
+|---|---|---|
+| TF-IDF + LogisticRegression (`.pkl`) | Phân loại ưu tiên đơn hàng High/Medium/Low (ASM) | `app/ai/ml_classifier.py` |
+| OpenAI `gpt-4o-mini` (có mẫu dự phòng) | Soạn email cho đơn ưu tiên cao (ASM) | `app/ai/openai_mailer.py` |
+| TF-IDF từ + ký tự → LogisticRegression (`.pkl`) | Phân tích cảm xúc đánh giá | `app/ai/sentiment.py` |
+| Gợi ý lai (nội dung + mua cùng + độ phổ biến) | “Giày tương tự”, “Gợi ý cho bạn” | `app/ai/recommender.py` |
+| Holt / trung bình trượt (tự chọn bằng backtest) | Dự báo nhu cầu & đề xuất nhập hàng | `app/ai/forecast.py` |
+| Điểm luật + LogisticRegression kiểm chứng | Rủi ro đơn COD (bom hàng) | `app/ai/cod_risk.py` |
 
 ---
 
@@ -33,7 +43,7 @@ SHOEX/
 ├── app/                        # Mã nguồn ứng dụng web FastAPI chính
 │   ├── main.py                 # Khởi tạo FastAPI, Middleware & đăng ký Router
 │   ├── core/                   # Cấu hình (.env), kết nối DB, bảo mật, logging
-│   ├── models/                 # SQLAlchemy 2.0 ORM Models (10 bảng)
+│   ├── models/                 # SQLAlchemy 2.0 ORM Models (12 bảng)
 │   ├── schemas/                # Pydantic Schemas (validate dữ liệu API)
 │   ├── services/               # Tầng nghiệp vụ (Auth, Cart, Order, Product, Dashboard, Storage)
 │   ├── routers/                # Định tuyến HTTP tách riêng 2 lớp
@@ -45,7 +55,8 @@ SHOEX/
 │   └── templates/              # Giao diện HTML Jinja2 (store, admin, auth, layouts)
 ├── database/                   # Kịch bản SQL (tách riêng theo hệ quản trị)
 │   ├── postgres/               # Schema + dữ liệu mẫu cho Supabase PostgreSQL
-│   └── sqlserver/              # Schema, dữ liệu mẫu & kiểm thử cho SQL Server
+│   ├── sqlserver/              # Schema, dữ liệu mẫu & kiểm thử cho SQL Server
+│   └── migrations/             # Nâng cấp CSDL đã có (ảnh theo màu, đánh giá, thanh toán)
 ├── docs/                       # Tài liệu dự án & tài nguyên môn học
 │   ├── architecture/           # Tổng quan, kiến trúc & quyết định kỹ thuật
 │   ├── assignment/             # Đề bài ITA203 & Slide thuyết trình
@@ -53,7 +64,7 @@ SHOEX/
 │   ├── planning/               # Lộ trình, trạng thái & danh sách task
 │   └── reports/                # Báo cáo kiểm thử & báo cáo UI/UX
 ├── ml_training/                # Dữ liệu, script huấn luyện & báo cáo đánh giá ML
-├── scripts/                    # Công cụ vận hành (smoke test bản deploy Vercel)
+├── scripts/                    # Dữ liệu demo, tạo ảnh giày theo màu, smoke test bản deploy
 ├── tests/                      # Kiểm thử đơn vị & kiểm thử tích hợp tự động
 ├── .env.example                # Mẫu biến môi trường
 ├── .gitignore
@@ -67,36 +78,85 @@ SHOEX/
 
 ## 3. Hướng dẫn Cài đặt & Chạy Ứng dụng
 
-### 3.1. Cài đặt thư viện
+> Làm theo đúng thứ tự dưới đây trên máy **Windows**. Mỗi thành viên làm một lần; các lần sau chỉ cần bước 3.5.
+
+### 3.1. Cài sẵn phần mềm
+- **Python 3.11+** (khi cài nhớ tích *Add python.exe to PATH*) và **Git**.
+- **SQL Server** (bản *Express* hoặc *Developer*, miễn phí) + **SQL Server Management Studio (SSMS)**.
+- **ODBC Driver 18 for SQL Server** (app dùng driver này để kết nối).
+
+### 3.2. Tải code và cài thư viện
 ```powershell
-cd E:\CNTT\SHOEX
+git clone https://github.com/mytag-blip/SHOEX.git
+cd SHOEX
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+> Nếu PowerShell báo lỗi *running scripts is disabled*, chạy `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` rồi kích hoạt lại `.venv`.
+> Các model `.pkl` được huấn luyện bằng **scikit-learn 1.8** — `requirements.txt` đã chốt đúng phiên bản này.
 
-### 3.2. Huấn luyện lại Mô hình ML (`.pkl`) (Đã huấn luyện sẵn trong `app/ai/artifacts/`)
+### 3.3. Tạo file cấu hình `.env`
+```powershell
+copy .env.example .env
+```
+Mở `.env` và sửa **`SQL_SERVER_HOST`** thành tên SQL Server trên máy bạn — chính là ô *Server name* khi đăng nhập SSMS (ví dụ `localhost` hoặc `.\SQLEXPRESS`). Để trống `DATABASE_URL`. App đăng nhập SQL Server bằng **tài khoản Windows** (không cần mật khẩu).
+> ⚠️ **Không commit file `.env`** (đã có trong `.gitignore`).
+
+### 3.4. Tạo cơ sở dữ liệu (một lần)
+Trong SSMS, mở và bấm **Execute** lần lượt:
+1. `database\sqlserver\SHOEX_DATABASE_SQLSERVER_DEV.sql` — tự tạo `SHOEX_DB` và toàn bộ bảng.
+2. `database\sqlserver\SHOEX_SAMPLE_DATA_SQLSERVER.sql` — dữ liệu mẫu (giày, size/màu, tài khoản, đơn hàng).
+
+Tùy chọn — thêm nhiều dữ liệu demo (16 mẫu giày, đủ size 38–44, khách hàng, đơn hàng, đánh giá):
+```powershell
+python scripts/seed_demo_data.py
+```
+> Thư mục `database\migrations\` **chỉ dành cho CSDL đã tạo từ phiên bản cũ** (chạy để bổ sung cột/bảng mới). CSDL tạo mới bằng 2 file trên đã có đủ.
+
+### 3.5. Chạy website
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload
+```
+- **Cửa hàng**: http://127.0.0.1:8000
+- **Quản trị**: http://127.0.0.1:8000/admin — `admin@shoex.vn` / `admin123`
+- **Khách hàng mẫu**: `minh.nguyen@gmail.com` / `customer123`
+- **Swagger UI**: http://127.0.0.1:8000/docs — bấm **Authorize**, nhập `X-API-Key` = giá trị `APP_API_KEY` trong `.env`.
+- **Thanh toán VNPay** trên máy cá nhân dùng **cổng mô phỏng** (không trừ tiền); muốn dùng sandbox VNPay thật thì điền `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` trong `.env`.
+
+### 3.6. Chạy kiểm thử tự động
+```powershell
+python -m unittest discover -s tests -v
+```
+Kết quả mong đợi: **82 tests OK**. (Một số test tích hợp dùng `SHOEX_DB` thật và tài khoản `admin@shoex.vn`.)
+
+### 3.7. Dùng chung một CSDL trên Supabase (không cần cài SQL Server)
+1. Một thành viên tạo project Supabase, vào **SQL Editor** chạy `database/postgres/SHOEX_DATABASE_SCHEMA.sql` rồi `database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql`.
+2. Gửi **riêng** chuỗi kết nối Transaction Pooler (cổng `6543`) cho cả nhóm, mỗi người điền vào `DATABASE_URL` trong `.env` của mình.
+
+### 3.8. Làm việc nhóm với Git
+```powershell
+git pull                         # luôn lấy code mới nhất trước khi làm
+git switch -c ten-ban/tinh-nang  # mỗi người làm trên nhánh riêng
+git add . ; git commit -m "Mô tả thay đổi"
+git push -u origin ten-ban/tinh-nang
+```
+Sau đó tạo **Pull Request** trên GitHub vào `main`; không sửa thẳng trên `main`.
+
+### 3.9. Huấn luyện lại các mô hình ML (đã có sẵn trong `app/ai/artifacts/`)
 ```powershell
 python ml_training/train_priority_model.py
+python ml_training/train_sentiment_model.py
 ```
 
-### 3.3. Khởi động FastAPI Server
-```powershell
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-- **Giao diện Cửa hàng SHOEX**: `http://127.0.0.1:8000`
-- **Giao diện Quản trị Admin**: `http://127.0.0.1:8000/admin`
-  - Tài khoản Admin mẫu: `admin@shoex.vn` / Mật khẩu: `admin123`
-  - Tài khoản Khách hàng mẫu: `minh.nguyen@gmail.com` / Mật khẩu: `customer123`
-- **Tài liệu Swagger UI (`/docs`)**: `http://127.0.0.1:8000/docs`
-  - Nhấn nút **Authorize** trên `/docs` và nhập `X-API-Key`: `shoex-asm-secret-api-key-2026` (hoặc giá trị `APP_API_KEY` trong `.env`).
+### 3.10. Deploy lên Vercel + Supabase
+Làm theo [docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md](docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md) (mục 3–5). Lưu ý cho bản hiện tại:
+- Bắt buộc đặt biến môi trường **`SECRET_KEY`** (≥ 24 ký tự) và **`APP_API_KEY`** (≥ 16 ký tự) — ở production app **từ chối khởi động** nếu dùng giá trị mặc định.
+- Nếu CSDL Supabase được tạo từ phiên bản cũ: chạy các file `database/migrations/*_postgres.sql`.
+- Muốn bật VNPay: đặt `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `PUBLIC_BASE_URL` (ví dụ `https://<ten-app>.vercel.app`).
 
-### 3.4. Chạy Kiểm thử Tự động
-```powershell
-$env:PYTHONPATH="E:\CNTT\SHOEX"
-python -m unittest discover -s tests -p "test_*.py" -v
-```
-
-### 3.5. Deploy lên Vercel + Supabase và kiểm tra
-Làm theo [docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md](docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md) (mục 3–5), sau đó chạy:
+Kiểm tra bản deploy:
 ```powershell
 python scripts/smoke_test_deploy.py --base-url https://<ten-app>.vercel.app --api-key <APP_API_KEY>
 ```
