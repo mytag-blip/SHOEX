@@ -266,13 +266,13 @@ class TestQARegressions(unittest.TestCase):
                      {"full_name": "   "}, {"phone": "abcxyz"}]:
             c = TestClient(app, raise_server_exceptions=False)
             body = {"csrf_token": self.csrf(c.get("/register").text), "full_name": "Người Mới",
-                    "email": f"new{random.randint(1, 10**9)}@x.vn", "password": "Matkhau123", "phone": ""}
+                    "email": f"new{random.randint(1, 10**9)}@x.vn", "password": "Giay2026Moi", "phone": ""}
             body.update(data)
             r = c.post("/register", data=body, follow_redirects=False)
             self.assertEqual(r.status_code, 400, data)
         c = TestClient(app, raise_server_exceptions=False)
         ok = c.post("/register", data={"csrf_token": self.csrf(c.get("/register").text), "full_name": "Người Mới",
-                                       "email": "valid.user@x.vn", "password": "Matkhau123", "phone": "0912 345 678"},
+                                       "email": "valid.user@x.vn", "password": "Giay2026Moi", "phone": "0912 345 678"},
                     follow_redirects=False)
         self.assertEqual(ok.status_code, 303)
         with self.S() as db:

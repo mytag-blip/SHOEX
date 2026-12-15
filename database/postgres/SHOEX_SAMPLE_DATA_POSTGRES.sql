@@ -38,12 +38,12 @@ ON CONFLICT (slug) DO NOTHING;
    ============================================================================ */
 INSERT INTO public.users (full_name, email, password_hash, phone, default_address, role, is_active)
 VALUES
-    ('Quản Trị Viên SHOEX', 'admin@shoex.vn', 'pbkdf2:sha256:260000$shoexadmin$8f9a2b3c4d5e6f7a8b9c0d1e2f3a4b5c', '0901000001', 'Tòa nhà FPT Polytechnic, Quận 12, TP. Hồ Chí Minh', 'admin', TRUE),
-    ('Nguyễn Nhật Minh', 'minh.nguyen@gmail.com', 'pbkdf2:sha256:260000$cust01$1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', '0912345001', '125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 'customer', TRUE),
-    ('Trần Thu Hương', 'huong.tran@gmail.com', 'pbkdf2:sha256:260000$cust02$2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e', '0912345002', '88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'customer', TRUE),
-    ('Lê Đăng Khoa', 'khoa.le@gmail.com', 'pbkdf2:sha256:260000$cust03$3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f', '0912345003', '42 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'customer', TRUE),
-    ('Phạm Ngọc Ánh', 'anh.pham@gmail.com', 'pbkdf2:sha256:260000$cust04$4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a', '0912345004', '19 Đại lộ Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'customer', TRUE),
-    ('Hoàng Quốc Tuấn', 'tuan.hoang@gmail.com', 'pbkdf2:sha256:260000$cust05$5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b', '0912345005', '305 Lê Lợi, Quận Ngô Quyền, Hải Phòng', 'customer', TRUE)
+    ('Quản Trị Viên SHOEX', 'admin@shoex.vn', 'pbkdf2:sha256:260000$shoexadmin$5cce6c1b9b3c7555ddcbbd7860bd6a6e138ef376c41e5dfc3ac7514aadb632ae', '0901000001', 'Tòa nhà FPT Polytechnic, Quận 12, TP. Hồ Chí Minh', 'admin', TRUE),
+    ('Nguyễn Nhật Minh', 'minh.nguyen@gmail.com', 'pbkdf2:sha256:260000$cust01$3f9c383e6df8f5b7eec9002038b53232c59204466a534df8ae38c1c4b39c9ff3', '0912345001', '125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 'customer', TRUE),
+    ('Trần Thu Hương', 'huong.tran@gmail.com', 'pbkdf2:sha256:260000$cust02$ae5595f0632ccf7c30c4721b2146c29989e4d215bb5245f73a628b2e3f1ee03e', '0912345002', '88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'customer', TRUE),
+    ('Lê Đăng Khoa', 'khoa.le@gmail.com', 'pbkdf2:sha256:260000$cust03$ba56bc25111c8d15cff26ccb467cc90856550b0c91f79b81ce9fda0ba38ef283', '0912345003', '42 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'customer', TRUE),
+    ('Phạm Ngọc Ánh', 'anh.pham@gmail.com', 'pbkdf2:sha256:260000$cust04$60eb001955b394e8313b65d7fc4b91b08ba6e8efc6ed85e1e9f092f2a19ea6b4', '0912345004', '19 Đại lộ Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'customer', TRUE),
+    ('Hoàng Quốc Tuấn', 'tuan.hoang@gmail.com', 'pbkdf2:sha256:260000$cust05$18a3ceed04ada6820eded01a885cdcb0d36017155471e9da6136dc1268398927', '0912345005', '305 Lê Lợi, Quận Ngô Quyền, Hải Phòng', 'customer', TRUE)
 ON CONFLICT (email) DO NOTHING;
 
 /* ============================================================================

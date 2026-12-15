@@ -12,7 +12,13 @@ from sqlalchemy.orm import Session
 from app.core import login_guard
 from app.core.database import get_db
 from app.core.logging_config import logger
-from app.core.security import get_current_session_user, sanitize_redirect_url, verify_csrf_token
+from app.core.config import settings
+from app.core.security import (
+    get_current_session_user,
+    is_public_demo_password,
+    sanitize_redirect_url,
+    verify_csrf_token,
+)
 from app.routers.web.helpers import add_flash, render_page
 from app.services import auth_service
 
@@ -70,6 +76,22 @@ def login_submit(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
+    if settings.is_production and is_public_demo_password(password):
+        # The demo passwords are public (README / sample SQL): never let them open a production account.
+        logger.warning("Blocked production login with a public demo password for user #%s", user.user_id)
+        add_flash(
+            request,
+            "Tài khoản này đang dùng mật khẩu mặc định công khai nên đã bị khóa đăng nhập. "
+            "Quản trị viên cần đặt mật khẩu mới bằng scripts/set_password.py.",
+            "error",
+        )
+        return render_page(
+            request,
+            "auth/login.html",
+            {"next_url": next_url, "email": email},
+            db=db,
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
     login_guard.record_success(ip, email)
     csrf_token = request.session.get("csrf_token")
     request.session.clear()  # drop anything left from a previous user; keep the CSRF token of open forms

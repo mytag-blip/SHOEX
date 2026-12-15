@@ -82,27 +82,27 @@ BEGIN TRY
        ======================================================================== */
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'admin@shoex.vn')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Quản Trị Viên SHOEX', N'admin@shoex.vn', N'pbkdf2:sha256:260000$shoexadmin$8f9a2b3c4d5e6f7a8b9c0d1e2f3a4b5c', N'0901000001', N'Tòa nhà FPT Polytechnic, Quận 12, TP. Hồ Chí Minh', N'admin', 1);
+        VALUES (N'Quản Trị Viên SHOEX', N'admin@shoex.vn', N'pbkdf2:sha256:260000$shoexadmin$5cce6c1b9b3c7555ddcbbd7860bd6a6e138ef376c41e5dfc3ac7514aadb632ae', N'0901000001', N'Tòa nhà FPT Polytechnic, Quận 12, TP. Hồ Chí Minh', N'admin', 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'minh.nguyen@gmail.com')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Nguyễn Nhật Minh', N'minh.nguyen@gmail.com', N'pbkdf2:sha256:260000$cust01$1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', N'0912345001', N'125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', N'customer', 1);
+        VALUES (N'Nguyễn Nhật Minh', N'minh.nguyen@gmail.com', N'pbkdf2:sha256:260000$cust01$3f9c383e6df8f5b7eec9002038b53232c59204466a534df8ae38c1c4b39c9ff3', N'0912345001', N'125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', N'customer', 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'huong.tran@gmail.com')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Trần Thu Hương', N'huong.tran@gmail.com', N'pbkdf2:sha256:260000$cust02$2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e', N'0912345002', N'88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', N'customer', 1);
+        VALUES (N'Trần Thu Hương', N'huong.tran@gmail.com', N'pbkdf2:sha256:260000$cust02$ae5595f0632ccf7c30c4721b2146c29989e4d215bb5245f73a628b2e3f1ee03e', N'0912345002', N'88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', N'customer', 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'khoa.le@gmail.com')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Lê Đăng Khoa', N'khoa.le@gmail.com', N'pbkdf2:sha256:260000$cust03$3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f', N'0912345003', N'42 Bạch Đằng, Quận Hải Châu, Đà Nẵng', N'customer', 1);
+        VALUES (N'Lê Đăng Khoa', N'khoa.le@gmail.com', N'pbkdf2:sha256:260000$cust03$ba56bc25111c8d15cff26ccb467cc90856550b0c91f79b81ce9fda0ba38ef283', N'0912345003', N'42 Bạch Đằng, Quận Hải Châu, Đà Nẵng', N'customer', 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'anh.pham@gmail.com')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Phạm Ngọc Ánh', N'anh.pham@gmail.com', N'pbkdf2:sha256:260000$cust04$4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a', N'0912345004', N'19 Đại lộ Hòa Bình, Quận Ninh Kiều, Cần Thơ', N'customer', 1);
+        VALUES (N'Phạm Ngọc Ánh', N'anh.pham@gmail.com', N'pbkdf2:sha256:260000$cust04$60eb001955b394e8313b65d7fc4b91b08ba6e8efc6ed85e1e9f092f2a19ea6b4', N'0912345004', N'19 Đại lộ Hòa Bình, Quận Ninh Kiều, Cần Thơ', N'customer', 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE email = N'tuan.hoang@gmail.com')
         INSERT INTO dbo.users (full_name, email, password_hash, phone, default_address, role, is_active)
-        VALUES (N'Hoàng Quốc Tuấn', N'tuan.hoang@gmail.com', N'pbkdf2:sha256:260000$cust05$5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b', N'0912345005', N'305 Lê Lợi, Quận Ngô Quyền, Hải Phòng', N'customer', 1);
+        VALUES (N'Hoàng Quốc Tuấn', N'tuan.hoang@gmail.com', N'pbkdf2:sha256:260000$cust05$18a3ceed04ada6820eded01a885cdcb0d36017155471e9da6136dc1268398927', N'0912345005', N'305 Lê Lợi, Quận Ngô Quyền, Hải Phòng', N'customer', 1);
 
     /* Lấy Category IDs động */
     DECLARE @cat_running   INT = (SELECT category_id FROM dbo.categories WHERE slug = N'giay-chay-bo');

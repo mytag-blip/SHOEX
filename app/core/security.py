@@ -37,25 +37,19 @@ def hash_password(plain_password: str, salt: str | None = None, iterations: int 
     return f"pbkdf2:sha256:{iterations}${salt}${dk.hex()}"
 
 
+# Passwords published in this repository's README / sample data. They work in development, but a
+# production login with one of them is refused (see auth router) until scripts/set_password.py is run.
+PUBLIC_DEMO_PASSWORDS = frozenset({"admin123", "customer123"})
+
+
+def is_public_demo_password(plain_password: str) -> bool:
+    return any(secrets.compare_digest(plain_password or "", pw) for pw in PUBLIC_DEMO_PASSWORDS)
+
+
 def verify_password(plain_password: str, stored_hash: str) -> bool:
-    """
-    Verify plain password against stored PBKDF2 hash.
-    Also supports demo login passwords for the 6 seeded SQL Server sample accounts.
-    """
+    """Verify a plain password against a stored PBKDF2-HMAC-SHA256 hash (constant-time compare)."""
     if not plain_password or not stored_hash:
         return False
-
-    # Support standard demo password for the 6 pre-seeded SQL sample accounts
-    demo_passwords = {
-        "pbkdf2:sha256:260000$shoexadmin$8f9a2b3c4d5e6f7a8b9c0d1e2f3a4b5c": "admin123",
-        "pbkdf2:sha256:260000$cust01$1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d": "customer123",
-        "pbkdf2:sha256:260000$cust02$2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e": "customer123",
-        "pbkdf2:sha256:260000$cust03$3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f": "customer123",
-        "pbkdf2:sha256:260000$cust04$4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a": "customer123",
-        "pbkdf2:sha256:260000$cust05$5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b": "customer123",
-    }
-    if stored_hash in demo_passwords and secrets.compare_digest(plain_password, demo_passwords[stored_hash]):
-        return True
 
     parts = stored_hash.split("$")
     if len(parts) == 3 and parts[0].startswith("pbkdf2:sha256:"):

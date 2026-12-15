@@ -125,6 +125,8 @@ uvicorn app.main:app --reload
 - **Cửa hàng**: http://127.0.0.1:8000
 - **Quản trị**: http://127.0.0.1:8000/admin — `admin@shoex.vn` / `admin123`
 - **Khách hàng mẫu**: `minh.nguyen@gmail.com` / `customer123`
+- Hai mật khẩu demo này **chỉ dùng được trên máy cá nhân**. Trên production chúng bị từ chối — xem mục 3.10.
+- Database tạo từ dữ liệu mẫu **cũ** (trước 12/2026) mà không đăng nhập được: chạy `python scripts/upgrade_demo_password_hashes.py --apply`.
 - **Swagger UI**: http://127.0.0.1:8000/docs — bấm **Authorize**, nhập `X-API-Key` = giá trị `APP_API_KEY` trong `.env`.
 - **Thanh toán VNPay** trên máy cá nhân dùng **cổng mô phỏng** (không trừ tiền); muốn dùng sandbox VNPay thật thì điền `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` trong `.env`.
 
@@ -156,6 +158,12 @@ python ml_training/train_sentiment_model.py
 ### 3.10. Deploy lên Vercel + Supabase
 Làm theo [docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md](docs/final_delivery/FINAL_DEPLOYMENT_GUIDE.md) (mục 3–5). Lưu ý cho bản hiện tại:
 - Bắt buộc đặt biến môi trường **`SECRET_KEY`** (≥ 24 ký tự) và **`APP_API_KEY`** (≥ 16 ký tự) — ở production app **từ chối khởi động** nếu dùng giá trị mặc định.
+- **Đặt mật khẩu thật cho tài khoản admin.** Mật khẩu demo `admin123` / `customer123` đã công khai trong repo nên production **từ chối đăng nhập** bằng chúng. Chạy trên máy với `DATABASE_URL` trỏ tới Supabase:
+  ```powershell
+  $env:DATABASE_URL = "postgresql://..."
+  python scripts/set_password.py admin@shoex.vn --generate
+  ```
+  Script in mật khẩu ngẫu nhiên một lần — lưu lại ngay. Bỏ `--generate` để tự gõ mật khẩu (nhập ẩn, không lưu vào lịch sử lệnh).
 - Nếu CSDL Supabase được tạo từ phiên bản cũ: chạy các file `database/migrations/*_postgres.sql`.
 - Muốn bật VNPay: đặt `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `PUBLIC_BASE_URL` (ví dụ `https://<ten-app>.vercel.app`).
 

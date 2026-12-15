@@ -47,8 +47,16 @@ def phone(value: str | None, required: bool = True) -> str | None:
     return text
 
 
+COMMON_PASSWORDS = frozenset({
+    "admin123", "customer123", "password1", "password123", "12345678a", "123456789a", "abc12345", "qwerty123",
+    "matkhau123", "shoex123", "iloveyou1", "admin1234", "a12345678",
+})
+
+
 def password(value: str | None) -> str:
     text = value or ""
+    if text.lower() in COMMON_PASSWORDS:
+        raise ValueError("Mật khẩu này quá phổ biến, dễ bị đoán. Vui lòng chọn mật khẩu khác.")
     if len(text) < 8:
         raise ValueError("Mật khẩu phải có ít nhất 8 ký tự.")
     if len(text) > 128:
