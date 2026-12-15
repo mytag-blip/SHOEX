@@ -1,0 +1,136 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Đánh giá Sản phẩm{% endblock %}
+{% block heading %}Đánh Giá Sản Phẩm Từ Khách Hàng{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Tổng số đánh giá</div>
+    <div class="value">{{ stats.total }}</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">Chỉ khách đã nhận hàng mới đánh giá được</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Điểm trung bình</div>
+    <div class="value">{{ stats.average }} <span style="color:#F5B301;">★</span></div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">Trên thang 5 sao</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Sẽ mua lại</div>
+    <div class="value">{{ stats.buy_again_percent }}%</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">Khách trả lời "Có" khi được hỏi có mua lại không</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Đang ẩn</div>
+    <div class="value">{{ stats.hidden }}</div>
+    <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">Không hiển thị trên trang sản phẩm</div>
+  </div>
+</div>
+
+{% if sentiment_summary %}
+<div class="card sent-card">
+  <div class="sent-head">
+    <div>
+      <h3>🧠 Phân tích cảm xúc nhận xét (Machine Learning)</h3>
+      <p>Model TF-IDF + Logistic Regression đọc lời nhận xét và gắn nhãn Tích cực / Trung tính / Tiêu cực — khớp <b>{{ (sentiment_summary.agreement_with_stars * 100)|round(1) }}%</b> với số sao khách chấm.
+        <a href="/admin/ml">Xem chỉ số model →</a></p>
+    </div>
+    <div class="sent-filters">
+      <a class="btn btn-sm {% if not sentiment_filter %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews">Tất cả</a>
+      <a class="btn btn-sm {% if sentiment_filter == 'negative' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews?sentiment=negative">😠 Tiêu cực ({{ sentiment_summary.counts.negative }})</a>
+      <a class="btn btn-sm {% if sentiment_filter == 'neutral' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews?sentiment=neutral">😐 Trung tính ({{ sentiment_summary.counts.neutral }})</a>
+      <a class="btn btn-sm {% if sentiment_filter == 'mismatch' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews?sentiment=mismatch">⚠ Sao lệch lời ({{ sentiment_summary.mismatches }})</a>
+    </div>
+  </div>
+  <div class="sent-bar" role="img" aria-label="Tỉ lệ cảm xúc">
+    <i class="pos" style="width:{{ sentiment_summary.percent.positive }}%">{% if sentiment_summary.percent.positive >= 8 %}{{ sentiment_summary.percent.positive }}% tích cực{% endif %}</i>
+    <i class="neu" style="width:{{ sentiment_summary.percent.neutral }}%">{% if sentiment_summary.percent.neutral >= 8 %}{{ sentiment_summary.percent.neutral }}%{% endif %}</i>
+    <i class="neg" style="width:{{ sentiment_summary.percent.negative }}%">{% if sentiment_summary.percent.negative >= 8 %}{{ sentiment_summary.percent.negative }}%{% endif %}</i>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+    <h3 style="font-size:18px;margin:0;">Danh sách đánh giá ({{ reviews|length }})</h3>
+    <div style="display:flex;gap:6px;">
+      <a class="btn btn-sm {% if not visible %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews">Tất cả</a>
+      <a class="btn btn-sm {% if visible == '1' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews?visible=1">Đang hiện</a>
+      <a class="btn btn-sm {% if visible == '0' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/reviews?visible=0">Đang ẩn</a>
+    </div>
+  </div>
+
+  {% if reviews %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sản phẩm</th>
+          <th>Khách hàng</th>
+          <th>Số sao</th>
+          <th>Nhận xét</th>
+          <th>Cảm xúc (AI)</th>
+          <th>Đơn hàng</th>
+          <th>Ngày</th>
+          <th>Hiển thị</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+          <tr {% if not r.is_visible %}style="opacity:0.55;"{% endif %}>
+            <td style="min-width:180px;">
+              <a href="/products/{{ r.product_id }}" target="_blank"><b>{{ r.product.name if r.product else '#' ~ r.product_id }}</b></a>
+              {% if r.purchased_variant %}<div style="font-size:12px;color:var(--text-secondary);">{{ r.purchased_variant }}</div>{% endif %}
+            </td>
+            <td>{{ r.user.full_name if r.user else '—' }}<div style="font-size:12px;color:var(--text-secondary);">{{ r.user.email if r.user else '' }}</div></td>
+            <td style="white-space:nowrap;color:#F5B301;font-size:15px;">{% for i in range(1, 6) %}{{ '★' if i <= r.rating else '☆' }}{% endfor %}</td>
+            <td style="min-width:220px;max-width:360px;font-size:13px;">{{ r.comment }}<div style="margin-top:4px;font-size:12px;font-weight:700;">{{ '👍 Sẽ mua lại' if r.would_buy_again else '👎 Không mua lại' }}</div></td>
+            <td>
+              {% set s = sentiments.get(r.review_id) %}
+              {% if s %}
+                <span class="sent-pill sent-{{ s.label }}">{{ s.label_vi }}</span>
+                <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">tin cậy {{ (s.confidence * 100)|round|int }}%</div>
+                {% if s.mismatch %}<div class="sent-warn">⚠ Lệch với {{ r.rating }}★</div>{% endif %}
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ '#' ~ r.order_id if r.order_id else '—' }}</td>
+            <td style="white-space:nowrap;font-size:12.5px;">{{ r.created_at.strftime('%d/%m/%Y') }}</td>
+            <td>
+              <form method="post" action="/admin/reviews/{{ r.review_id }}/visibility" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if r.is_visible %}
+                  <input type="hidden" name="visible" value="0">
+                  <button class="btn btn-secondary btn-sm" type="submit">Ẩn</button>
+                {% else %}
+                  <input type="hidden" name="visible" value="1">
+                  <button class="btn btn-primary btn-sm" type="submit">Hiện lại</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p style="color:var(--text-secondary);margin:0;">Chưa có đánh giá nào. Khách hàng có thể đánh giá sau khi đơn hàng chuyển sang trạng thái <b>Hoàn thành</b>.</p>
+  {% endif %}
+</div>
+
+<style>
+  .sent-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .sent-head h3 { margin: 0 0 4px; font-size: 17px; }
+  .sent-head p { margin: 0; font-size: 13px; color: var(--text-secondary); max-width: 620px; }
+  .sent-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sent-bar { display: flex; height: 26px; margin-top: 14px; border-radius: 99px; overflow: hidden; background: #EEE; }
+  .sent-bar i { display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; }
+  .sent-bar .pos { background: #1F9D55; }
+  .sent-bar .neu { background: #9CA3AF; }
+  .sent-bar .neg { background: #E5242F; }
+  .sent-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+  .sent-positive { background: #E3F6EA; color: #137A3E; }
+  .sent-neutral { background: #EEF0F3; color: #4B5563; }
+  .sent-negative { background: #FDE5E6; color: #B4141E; }
+  .sent-warn { margin-top: 3px; font-size: 11.5px; font-weight: 800; color: #B45309; }
+</style>
+
+{% endblock %}

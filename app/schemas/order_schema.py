@@ -60,7 +60,7 @@ class OrderCreateASM(BaseModel):
     customer_email: str | None = Field(default=None, max_length=150)
     customer_phone: str | None = Field(default=None, max_length=20)
     shipping_address: str | None = Field(default=None, max_length=500)
-    payment_method: Literal["COD", "BANK_TRANSFER"] = Field(default="COD")
+    payment_method: Literal["COD", "BANK_TRANSFER", "VNPAY"] = Field(default="COD")
     total_amount: Decimal = Field(
         default=Decimal("0.00"),
         ge=Decimal("0.00"),

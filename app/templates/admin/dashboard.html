@@ -41,6 +41,69 @@
   </div>
 </div>
 
+<!-- SALES CHARTS (server-rendered, no external chart library) -->
+<div class="dash-charts">
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="section-eyebrow">DOANH THU {{ charts.days }} NGÀY GẦN NHẤT</div>
+        <h3 style="font-size:18px;">{{ charts.revenue_total|vnd }} · {{ charts.orders_total }} đơn</h3>
+      </div>
+    </div>
+    <div class="rev-chart">
+      {% for d in charts.revenue %}
+        <div class="rev-col" title="{{ d.label }}: {{ d.amount|vnd }} · {{ d.orders }} đơn">
+          <i style="height:{{ d.height }}%"></i>
+          {% if loop.index0 % 5 == 0 or loop.last %}<span>{{ d.label }}</span>{% else %}<span>&nbsp;</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="section-eyebrow">BÁN CHẠY 90 NGÀY · THEO SIZE & MÀU</div>
+        <h3 style="font-size:18px;">Biến thể bán chạy nhất</h3>
+      </div>
+    </div>
+    {% for v in charts.top_variants %}
+      <div class="top-var">
+        <div><b>{{ v.name }}</b><small>Size {{ v.size }} · {{ v.color }}</small></div>
+        <div class="top-var-bar"><i style="width:{{ v.width }}%"></i><span>{{ v.qty }} đôi</span></div>
+      </div>
+    {% else %}
+      <p style="color:var(--text-secondary);font-size:13px;">Chưa có dữ liệu bán hàng.</p>
+    {% endfor %}
+    {% if charts.size_curve %}
+      <h4 style="margin:16px 0 8px;font-size:13px;">Đường cong size bán ra</h4>
+      <div class="size-curve">
+        {% for s in charts.size_curve %}
+          <div title="Size {{ s.size }}: {{ s.qty }} đôi"><i style="height:{{ s.height }}%"></i><span>{{ s.size }}</span></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .dash-charts { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .rev-chart { display: flex; align-items: flex-end; gap: 3px; height: 200px; padding-top: 8px; border-bottom: 1px solid var(--border); }
+  .rev-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .rev-col i { display: block; width: 100%; min-height: 2px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #D7FF3A, #7B5CFF); }
+  .rev-col:hover i { background: #FF5B1F; }
+  .rev-col span { margin-top: 4px; font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+  .top-var { display: grid; grid-template-columns: 1fr 1.1fr; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+  .top-var small { display: block; color: var(--text-secondary); font-size: 11.5px; }
+  .top-var-bar { position: relative; height: 22px; border-radius: 8px; background: #F1F1F4; overflow: hidden; }
+  .top-var-bar i { display: block; height: 100%; background: linear-gradient(90deg, #FF5B1F, #FF3D8B); border-radius: inherit; }
+  .top-var-bar span { position: absolute; right: 8px; top: 3px; font-size: 11.5px; font-weight: 900; }
+  .size-curve { display: flex; align-items: flex-end; gap: 6px; height: 90px; }
+  .size-curve div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .size-curve i { display: block; width: 100%; min-height: 2px; border-radius: 5px 5px 0 0; background: #2FC6FF; }
+  .size-curve span { font-size: 11px; font-weight: 800; margin-top: 3px; }
+  @media (max-width: 1100px) { .dash-charts { grid-template-columns: 1fr; } }
+</style>
+
 <!-- 2. VISUAL AI PRIORITY DISTRIBUTION & QUICK ACTIONS -->
 <div class="admin-split-grid">
   <div class="card" style="margin-bottom:0;">

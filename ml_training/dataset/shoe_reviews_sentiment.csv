@@ -1,0 +1,2101 @@
+text,label,group
+đế giày lệch không recommend.,negative,aspect::đế giày
+"Nhận hàng rồi, đệm giày tạm được.",neutral,aspect::đệm giày
+Mình thấy mang một lúc là phồng chân.,negative,phrase::0
+Giay nhan vien tu van rat do rat buon.,negative,aspect::nhân viên tư vấn
+Đôi này lót giày không ổn áp rất buồn.,negative,aspect::lót giày
+shop trả lời rất chậm!,negative,phrase::3
+Đôi này hộp hơi cũ nhưng giày không sao,neutral,phrase::0
+Mình thấy đường may chắc chắn!,positive,phrase::4
+"Lần đầu mua ở shop, form giày tạm ổn.",neutral,aspect::form giày
+màu sắc rất thô mong shop xem lại.,negative,aspect::màu sắc
+"Lan dau mua o shop, trong luong sieu tuyet voi.",positive,aspect::trọng lượng
+Đôi này chất liệu tạm được vậy thôi.,neutral,aspect::chất liệu
+Giày cũng giống các mẫu khác vậy thôi.,neutral,phrase::2
+"Lần đầu mua ở shop, đóng gói tạm được.",neutral,aspect::đóng gói
+Doi nay thiet ke qua dep!,positive,phrase::2
+màu sắc chưa êm 👎,negative,aspect::màu sắc
+"Mình thấy đế trơn trượt khi trời mưa, đế mòn rất nhanh.",negative,phrase::1
+"Nhận hàng rồi, size hơi tuyệt vời sẽ ủng hộ tiếp.",positive,aspect::size
+"Minh thay phoi do cuc de, thoang khi khong bi chan",positive,phrase::3
+"Giày tiền nào của nấy thôi, đế trơn trượt khi trời mưa",negative,phrase::1
+size hơi cẩu thả!,negative,aspect::size
+shop tạm ổn chấm 3 sao.,neutral,aspect::shop
+"giá tốt hơn ngoài tiệm, đóng gói rất cẩn thận!",positive,phrase::3
+"Mình thấy hài lòng tuyệt đối, giao hàng siêu nhanh!",positive,phrase::2
+"Mua cho người yêu, lót giày hơi phai màu mong shop xem lại.",negative,aspect::lót giày
+Đôi này giá ổn nhưng hộp bị móp.,neutral,phrase::3
+"Lần đầu mua ở shop, dây giày cực kỳ cẩu thả!",negative,aspect::dây giày
+Đôi này đường may nhiệt tình nhưng phần gót dở ok.,neutral,aspect::đường may
+"Giày hộp bị móp méo, không bao giờ mua lại 👎",negative,phrase::3
+Đôi này lót giày cực kỳ chu đáo ❤️,positive,aspect::lót giày
+Đôi này giao hàng nhẹ nhưng shop khá cẩu thả ok.,neutral,aspect::giao hàng
+"Nhận hàng rồi, nhận hàng bị thiếu dây giày, chẳng thoải mái gì",negative,phrase::2
+shop siêu ưng ý recommend nha.,positive,aspect::shop
+"Nhận hàng rồi, phần gót tốt recommend nha.",positive,aspect::phần gót
+phần mũi giày chẳng ổn áp chút nào!,negative,aspect::phần mũi giày
+đóng gói nhẹ nhưng đệm giày hơi móp chấm 3 sao.,neutral,aspect::đóng gói
+"Nhận hàng rồi, phần mũi giày cực kỳ cứng!",negative,aspect::phần mũi giày
+Mình thấy chất liệu tạm ổn.,neutral,aspect::chất liệu
+Đôi này giao hàng chất lượng nhưng trọng lượng hơi xấu.,neutral,aspect::giao hàng
+Giày giao hàng chậm một ngày nhưng ổn chấm 3 sao.,neutral,phrase::3
+Đôi này shop chẳng ổn áp lắm rất buồn.,negative,aspect::shop
+"Lần đầu mua ở shop, giao hàng đúng hẹn.",neutral,phrase::4
+"Mua cho người yêu, không bền chút nào, đế trơn trượt khi trời mưa không recommend.",negative,phrase::1
+hộp hơi cũ nhưng giày không sao ...,neutral,phrase::0
+"Mình thấy không đúng size, bí chân ra nhiều mồ hôi",negative,phrase::4
+Giày giá tiền tạm được chấm 3 sao.,neutral,aspect::giá tiền
+Mình thấy phần gót siêu kém.,negative,aspect::phần gót
+"Đôi này quá thất vọng, chẳng thoải mái gì",negative,phrase::2
+form giày rất bền recommend nha.,positive,aspect::form giày
+"Nhận hàng rồi, độ bám tạm ổn ok.",neutral,aspect::độ bám
+"Mua cho người yêu, shop xịn nhưng đường may nặng ok.",neutral,aspect::shop
+Đôi này quá đáng tiền,positive,phrase::2
+"Lan dau mua o shop, khong dung size, chat cung can ngon chan!",negative,phrase::4
+"Giay di ca ngay van thoai mai, nay va em khi chay se ung ho tiep.",positive,phrase::0
+"Nhận hàng rồi, da giày chưa tốt lắm rất buồn.",negative,aspect::da giày
+"Nhận hàng rồi, phần mũi giày siêu cứng rất buồn.",negative,aspect::phần mũi giày
+"Mua cho người yêu, mang lâu mới biết bền không ok.",neutral,phrase::4
+"Đôi này đúng size luôn, form giày chuẩn đẹp recommend nha.",positive,phrase::1
+"Mua cho người yêu, form giày không ổn áp lắm rất buồn.",negative,aspect::form giày
+day giay chu dao 10 diem.,positive,aspect::dây giày
+"Lan dau mua o shop, lot giay hoi cau tha!",negative,aspect::lót giày
+"Mình thấy đế mòn rất nhanh, tiền nào của nấy thôi 👎",negative,phrase::1
+"Mua cho người yêu, đế giày móp không recommend.",negative,aspect::đế giày
+size on ap nhung mau sac kha nang,neutral,aspect::size
+"chat lieu xin xo, hang chinh hang co tem day du recommend nha.",positive,phrase::0
+"Mua cho người yêu, đệm giày trung bình chấm 3 sao.",neutral,aspect::đệm giày
+"Lan dau mua o shop, gia tien chang tuyet voi chut nao",negative,aspect::giá tiền
+hộp giày cực kỳ chất lượng ❤️,positive,aspect::hộp giày
+"Lan dau mua o shop, em nhung giao hoi lau vay thoi.",neutral,phrase::1
+"Nhan hang roi, form giay cuc ky sang",positive,aspect::form giày
+"Mua cho nguoi yeu, dem giay tam on ok.",neutral,aspect::đệm giày
+"Lan dau mua o shop, form giay rat tuyet voi",positive,aspect::form giày
+size khá tốt sẽ ủng hộ tiếp.,positive,aspect::size
+nhân viên tư vấn cực kỳ êm ❤️,positive,aspect::nhân viên tư vấn
+"Nhận hàng rồi, size vừa phải ...",neutral,aspect::size
+Mình thấy đệm giày cực kỳ rộng thùng thình.,negative,aspect::đệm giày
+Đôi này nhân viên tư vấn siêu bền recommend nha.,positive,aspect::nhân viên tư vấn
+"Giày da bị nhăn và nứt, bị bong tróc sau một tuần mong shop xem lại.",negative,phrase::0
+form giày rất chu đáo recommend nha.,positive,aspect::form giày
+"giao sai màu, bí chân ra nhiều mồ hôi rất buồn.",negative,phrase::4
+"Mua cho người yêu, chất liệu xịn xò, hàng chính hãng có tem đầy đủ.",positive,phrase::0
+Mình thấy size hơi cứng!,negative,aspect::size
+"Mua cho người yêu, nhận hàng bị thiếu dây giày, đổi trả rất phiền rất buồn.",negative,phrase::2
+form giày rất tuyệt vời ❤️,positive,aspect::form giày
+hài lòng tuyệt đối sẽ ủng hộ tiếp.,positive,phrase::2
+"Minh thay hop giay con nguyen seal, de bam duong tot se ung ho tiep.",positive,phrase::1
+"Mua cho người yêu, màu sắc siêu chất lượng ❤️",positive,aspect::màu sắc
+"Mua cho người yêu, giá tốt hơn ngoài tiệm, đóng gói rất cẩn thận.",positive,phrase::3
+da giay nhe nhung dong goi kha hoi vay thoi.,neutral,aspect::da giày
+Đôi này đường may êm nhưng chất liệu tệ,neutral,aspect::đường may
+"Mua cho người yêu, size chẳng chất lượng lắm mong shop xem lại.",negative,aspect::size
+"Mua cho người yêu, cũng được trong tầm giá ok.",neutral,phrase::2
+đường may quá ưng ý,positive,aspect::đường may
+"Nhận hàng rồi, giá tiền hơi nặng!",negative,aspect::giá tiền
+Đôi này không quá êm cũng không quá cứng chấm 3 sao.,neutral,phrase::4
+"Mua cho nguoi yeu, do bam chu dao nhung de giay xau",neutral,aspect::độ bám
+"Nhận hàng rồi, đúng size luôn sẽ ủng hộ tiếp.",positive,phrase::1
+Đôi này đệm giày cũng được ok.,neutral,aspect::đệm giày
+Minh thay lot giay cuc ky nhiet tinh,positive,aspect::lót giày
+Doi nay duong may rat lech,negative,aspect::đường may
+"Nhận hàng rồi, shop không nhẹ chút nào không recommend.",negative,aspect::shop
+"Giày tiền nào của nấy thôi, đi kêu cót két rất khó chịu 👎",negative,phrase::1
+"Nhận hàng rồi, phần gót khá nặng 👎",negative,aspect::phần gót
+đế giày hơi lệch,negative,aspect::đế giày
+Đôi này không quá êm cũng không quá cứng ...,neutral,phrase::4
+"Nhận hàng rồi, hộp giày không tốt chút nào.",negative,aspect::hộp giày
+Đôi này đi làm thì ổn,neutral,phrase::3
+"Nhan hang roi, khong em nhu quang cao, shop tra loi rat cham rat buon.",negative,phrase::3
+"Nhận hàng rồi, đệm giày cực kỳ chu đáo 10 điểm.",positive,aspect::đệm giày
+Mình thấy lót giày hơi nhiệt tình,positive,aspect::lót giày
+Mình thấy quá thất vọng!,negative,phrase::2
+Mình thấy đế giày đẹp 10 điểm.,positive,aspect::đế giày
+Mình thấy hộp giày hơi sang,positive,aspect::hộp giày
+Đôi này màu sắc chưa hợp lý lắm rất buồn.,negative,aspect::màu sắc
+giong mo ta.,neutral,phrase::0
+"không được như mong đợi, giày bị lỗi đường chỉ không recommend.",negative,phrase::4
+"Đôi này hộp giày còn nguyên seal, lên chân rất sang sẽ ủng hộ tiếp.",positive,phrase::1
+Giày màu sắc chưa bền 👎,negative,aspect::màu sắc
+"Nhận hàng rồi, đóng gói siêu phai màu rất buồn.",negative,aspect::đóng gói
+shop sieu chu dao.,positive,aspect::shop
+"Nhan hang roi, dong goi vua phai vay thoi.",neutral,aspect::đóng gói
+"Lần đầu mua ở shop, đóng gói siêu rộng thùng thình rất buồn.",negative,aspect::đóng gói
+"Lan dau mua o shop, dong goi sieu chuan.",positive,aspect::đóng gói
+"Mua cho người yêu, đi kêu cót két rất khó chịu, đế mòn rất nhanh mong shop xem lại.",negative,phrase::1
+"Lần đầu mua ở shop, độ bám tạm ổn chấm 3 sao.",neutral,aspect::độ bám
+"Mua cho người yêu, lót giày trung bình ok.",neutral,aspect::lót giày
+"Mình thấy lên chân rất sang, đế bám đường tốt ❤️",positive,phrase::1
+"Nhan hang roi, phan mui giay chua ben lam khong recommend.",negative,aspect::phần mũi giày
+"Nhận hàng rồi, giá tiền vừa phải vậy thôi.",neutral,aspect::giá tiền
+"Lần đầu mua ở shop, dây giày sang nhưng form giày chậm ...",neutral,aspect::dây giày
+đế giày rất tốt 10 điểm.,positive,aspect::đế giày
+"Mua cho người yêu, đi làm thì ổn vậy thôi.",neutral,phrase::3
+Đôi này giao hàng cực kỳ lệch 👎,negative,aspect::giao hàng
+shop chất lượng nhưng nhân viên tư vấn hơi cẩu thả,neutral,aspect::shop
+"Đôi này không êm như quảng cáo, không bao giờ mua lại.",negative,phrase::3
+trọng lượng tốt nhưng đường may hơi tệ chấm 3 sao.,neutral,aspect::trọng lượng
+"Nhận hàng rồi, dây giày hơi xịn",positive,aspect::dây giày
+"chat lieu xin xo, di ca ngay van thoai mai",positive,phrase::0
+"Lần đầu mua ở shop, da giày hơi phai màu.",negative,aspect::da giày
+"Nhận hàng rồi, đóng gói cũng được ...",neutral,aspect::đóng gói
+Giày chất liệu tạm ổn.,neutral,aspect::chất liệu
+Giày phần gót siêu chu đáo recommend nha.,positive,aspect::phần gót
+"Mua cho nguoi yeu, giao sai mau, chat cung can ngon chan mong shop xem lai.",negative,phrase::4
+"Nhận hàng rồi, quá đáng tiền, nhẹ như không mang gì.",positive,phrase::2
+Giày đế giày trung bình,neutral,aspect::đế giày
+shop rat dep.,positive,aspect::shop
+"Giay giao hang sieu nhanh, ban be ai cung khen",positive,phrase::2
+"Lần đầu mua ở shop, đế bám đường tốt!",positive,phrase::1
+Mình thấy đóng gói rất tốt recommend nha.,positive,aspect::đóng gói
+"Nhận hàng rồi, giao hàng sang nhưng dây giày hơi chật chấm 3 sao.",neutral,aspect::giao hàng
+"Mình thấy chất liệu xịn xò, nảy và êm khi chạy.",positive,phrase::0
+Mình thấy giày đẹp nhưng hơi chật vậy thôi.,neutral,phrase::0
+đóng gói trung bình vậy thôi.,neutral,aspect::đóng gói
+hop giay kha hop ly 10 diem.,positive,aspect::hộp giày
+"Lan dau mua o shop, do bam vua phai",neutral,aspect::độ bám
+"Mua cho người yêu, hàng chính hãng có tem đầy đủ, chất liệu xịn xò 10 điểm.",positive,phrase::0
+"Lần đầu mua ở shop, giao hàng đúng hẹn chấm 3 sao.",neutral,phrase::4
+Đôi này form giày không ưng ý không recommend.,negative,aspect::form giày
+Đôi này giao hàng đúng hẹn ok.,neutral,phrase::4
+Mình thấy chất liệu khá cẩu thả,negative,aspect::chất liệu
+"Mình thấy nghi ngờ hàng không chính hãng, không đáng giá tiền 👎",negative,phrase::3
+nhân viên tư vấn rất cứng không recommend.,negative,aspect::nhân viên tư vấn
+đế hơi cứng lúc đầu chấm 3 sao.,neutral,phrase::1
+"Mua cho người yêu, giao hàng cẩu thả 👎",negative,aspect::giao hàng
+"Nhận hàng rồi, tạm chấp nhận chấm 3 sao.",neutral,phrase::0
+"Đôi này shop trả lời rất chậm, không đáng giá tiền rất buồn.",negative,phrase::3
+"Nhận hàng rồi, không bền chút nào, đi kêu cót két rất khó chịu!",negative,phrase::1
+Mình thấy giao hàng tệ không recommend.,negative,aspect::giao hàng
+Giày da giày chất lượng nhưng độ bám khá rộng thùng thình chấm 3 sao.,neutral,aspect::da giày
+"khong giong hinh, mang mot luc la phong chan!",negative,phrase::0
+Mình thấy giá tiền siêu chắc chắn ❤️,positive,aspect::giá tiền
+"Đôi này đóng gói rất cẩn thận, giá tốt hơn ngoài tiệm.",positive,phrase::3
+"Lần đầu mua ở shop, màu sắc lệch rất buồn.",negative,aspect::màu sắc
+"Mua cho nguoi yeu, size rat rong thung thinh.",negative,aspect::size
+trong luong tam duoc ok.,neutral,aspect::trọng lượng
+lót giày chẳng êm lắm 👎,negative,aspect::lót giày
+không êm như quảng cáo rất buồn.,negative,phrase::3
+Đôi này phần gót quá rộng thùng thình 👎,negative,aspect::phần gót
+Giày cũng được trong tầm giá ok.,neutral,phrase::2
+Minh thay giao hang cuc ky xau mong shop xem lai.,negative,aspect::giao hàng
+"Mua cho người yêu, phần mũi giày vừa phải vậy thôi.",neutral,aspect::phần mũi giày
+Đôi này phần mũi giày siêu chu đáo,positive,aspect::phần mũi giày
+Giày màu sắc quá sang.,positive,aspect::màu sắc
+"Lan dau mua o shop, giao hang sieu chuan",positive,aspect::giao hàng
+Giày cũng được trong tầm giá ...,neutral,phrase::2
+do bam rat chac chan se ung ho tiep.,positive,aspect::độ bám
+"thiet ke qua dep, nhe nhu khong mang gi se ung ho tiep.",positive,phrase::2
+"Mua cho người yêu, màu đẹp nhưng đường may chưa kỹ chấm 3 sao.",neutral,phrase::2
+"Mua cho nguoi yeu, chat lieu cuc ky chuan 10 diem.",positive,aspect::chất liệu
+Đôi này màu sắc hơi chậm 👎,negative,aspect::màu sắc
+Đôi này đường may nhiệt tình nhưng đóng gói hơi chật vậy thôi.,neutral,aspect::đường may
+dây giày chấp nhận được chấm 3 sao.,neutral,aspect::dây giày
+Minh thay trong luong hoi kem rat buon.,negative,aspect::trọng lượng
+dây giày phai màu mong shop xem lại.,negative,aspect::dây giày
+"Giày sai size so với bảng, đế mòn rất nhanh",negative,phrase::1
+"Nhan hang roi, dong goi chap nhan duoc.",neutral,aspect::đóng gói
+Doi nay de bam duong tot.,positive,phrase::1
+nhân viên tư vấn không nhẹ lắm không recommend.,negative,aspect::nhân viên tư vấn
+"Nhận hàng rồi, độ bám hơi chật!",negative,aspect::độ bám
+"Nhan hang roi, khong duoc nhu mong doi, bi chan ra nhieu mo hoi khong recommend.",negative,phrase::4
+"Mua cho người yêu, nhẹ như không mang gì, quá đáng tiền ❤️",positive,phrase::2
+Đôi này mang lâu mới biết bền không vậy thôi.,neutral,phrase::4
+"Mua cho nguoi yeu, thoang khi khong bi chan, phoi do cuc de",positive,phrase::3
+Đôi này phần mũi giày chuẩn nhưng dây giày tệ chấm 3 sao.,neutral,aspect::phần mũi giày
+"mang một lúc là phồng chân, mang bị đau chân",negative,phrase::0
+"Nhận hàng rồi, form giày hơi nhanh ❤️",positive,aspect::form giày
+Giày đế hơi cứng lúc đầu chấm 3 sao.,neutral,phrase::1
+Minh thay shop cuc ky chat khong recommend.,negative,aspect::shop
+Giay giao hang kha ung y se ung ho tiep.,positive,aspect::giao hàng
+Giày phần mũi giày không sang.,negative,aspect::phần mũi giày
+Giày đường may rất xịn ❤️,positive,aspect::đường may
+"Đôi này da mềm không bị cấn, nảy và êm khi chạy",positive,phrase::0
+"Lần đầu mua ở shop, đế giày quá xịn",positive,aspect::đế giày
+"Nhận hàng rồi, mang bị đau chân",negative,phrase::0
+nhân viên tư vấn rất tuyệt vời,positive,aspect::nhân viên tư vấn
+giá tiền khá chắc chắn sẽ ủng hộ tiếp.,positive,aspect::giá tiền
+"Lần đầu mua ở shop, đường may chưa chất lượng.",negative,aspect::đường may
+"mang một lúc là phồng chân, keo bị hở ở mũi giày",negative,phrase::0
+Mình thấy giá ổn nhưng hộp bị móp ok.,neutral,phrase::3
+Giày giá tiền rất chật!,negative,aspect::giá tiền
+"Nhận hàng rồi, giao hàng quá xấu",negative,aspect::giao hàng
+"Mua cho nguoi yeu, gia on nhung hop bi mop.",neutral,phrase::3
+Giày giao hàng ưng ý nhưng độ bám hơi lỗi ...,neutral,aspect::giao hàng
+"Giay hang khong giong mo ta, khong bao gio mua lai",negative,phrase::3
+"Mua cho người yêu, đóng gói cực kỳ nhiệt tình 10 điểm.",positive,aspect::đóng gói
+phan got sang nhung lot giay hoi chat.,neutral,aspect::phần gót
+"Nhận hàng rồi, màu đẹp y như hình ❤️",positive,phrase::4
+"khong em nhu quang cao, nghi ngo hang khong chinh hang khong recommend.",negative,phrase::3
+"Giày đi cả ngày vẫn thoải mái, mang rất êm chân sẽ ủng hộ tiếp.",positive,phrase::0
+"Mua cho người yêu, giao hàng chậm một ngày nhưng ổn vậy thôi.",neutral,phrase::3
+"Lần đầu mua ở shop, size khá đắt 👎",negative,aspect::size
+"Lần đầu mua ở shop, hàng chính hãng có tem đầy đủ, da mềm không bị cấn recommend nha.",positive,phrase::0
+bạn bè ai cũng khen recommend nha.,positive,phrase::2
+"Giày keo bị hở ở mũi giày, mang một lúc là phồng chân mong shop xem lại.",negative,phrase::0
+đóng gói rất cẩn thận,positive,phrase::3
+Mình thấy dây giày khá chất lượng ❤️,positive,aspect::dây giày
+Mình thấy độ bám hơi nhanh recommend nha.,positive,aspect::độ bám
+Giày đệm giày ưng ý nhưng nhân viên tư vấn khá cẩu thả chấm 3 sao.,neutral,aspect::đệm giày
+"Mua cho nguoi yeu, qua that vong, giao hang qua cham.",negative,phrase::2
+da giày cực kỳ chu đáo.,positive,aspect::da giày
+"Lần đầu mua ở shop, size vừa nhưng hơi ôm chấm 3 sao.",neutral,phrase::3
+Giay giao hang rat kem,negative,aspect::giao hàng
+"Lan dau mua o shop, doi tra rat phien, rat te!",negative,phrase::2
+"Giày sai size so với bảng, mùi keo nồng khó chịu.",negative,phrase::1
+"Mua cho người yêu, tạm chấp nhận",neutral,phrase::0
+"Mua cho người yêu, lót giày cũng được ok.",neutral,aspect::lót giày
+Minh thay da giay chap nhan duoc,neutral,aspect::da giày
+trọng lượng không chất lượng chút nào mong shop xem lại.,negative,aspect::trọng lượng
+"Mua cho nguoi yeu, phan mui giay hoi em se ung ho tiep.",positive,aspect::phần mũi giày
+"Mua cho nguoi yeu, phan got trung binh ...",neutral,aspect::phần gót
+"Lần đầu mua ở shop, mang một lúc là phồng chân, đinh giày bị gãy sau vài trận không recommend.",negative,phrase::0
+"Giày êm hơn mong đợi, hộp giày còn nguyên seal.",positive,phrase::1
+phần gót sang nhưng màu sắc hơi móp ...,neutral,aspect::phần gót
+Giày shop vừa phải vậy thôi.,neutral,aspect::shop
+Đôi này không quá êm cũng không quá cứng,neutral,phrase::4
+Giày trọng lượng vừa phải,neutral,aspect::trọng lượng
+tạm được.,neutral,phrase::4
+"Lần đầu mua ở shop, nảy và êm khi chạy, chất liệu xịn xò",positive,phrase::0
+giao hàng cực kỳ xấu mong shop xem lại.,negative,aspect::giao hàng
+"Giày đổi size nhanh gọn, chạy 10km không mỏi chân!",positive,phrase::4
+Đôi này trọng lượng đẹp nhưng giao hàng hơi đắt ...,neutral,aspect::trọng lượng
+"Lan dau mua o shop, duong may qua te.",negative,aspect::đường may
+"chơi bóng bám sân cực tốt, chạy 10km không mỏi chân recommend nha.",positive,phrase::4
+Mình thấy dây giày tạm ổn ok.,neutral,aspect::dây giày
+"Lần đầu mua ở shop, đóng gói hơi nhiệt tình ❤️",positive,aspect::đóng gói
+Giày phần mũi giày ưng ý nhưng đế giày hơi chật ...,neutral,aspect::phần mũi giày
+Giày nhân viên tư vấn quá thoải mái.,positive,aspect::nhân viên tư vấn
+Minh thay chat lieu chang chat luong.,negative,aspect::chất liệu
+phần mũi giày rất cẩu thả!,negative,aspect::phần mũi giày
+Mình thấy mang lâu mới biết bền không chấm 3 sao.,neutral,phrase::4
+"Mua cho người yêu, đế giày cực kỳ chật rất buồn.",negative,aspect::đế giày
+Mình thấy phần mũi giày cực kỳ sang,positive,aspect::phần mũi giày
+"Nhận hàng rồi, đường may cực kỳ đẹp ❤️",positive,aspect::đường may
+"Lan dau mua o shop, doi size nhanh gon",positive,phrase::4
+"Nhận hàng rồi, dây giày khá nặng không recommend.",negative,aspect::dây giày
+đế giày chưa bền lắm.,negative,aspect::đế giày
+"Nhận hàng rồi, đệm giày tạm được chấm 3 sao.",neutral,aspect::đệm giày
+"Mua cho người yêu, độ bám cực kỳ tệ 👎",negative,aspect::độ bám
+Đôi này giá tiền hợp lý nhưng trọng lượng khá kém ...,neutral,aspect::giá tiền
+"Nhan hang roi, de bam duong tot, hop giay con nguyen seal!",positive,phrase::1
+keo bi ho o mui giay rat buon.,negative,phrase::0
+chất liệu bình thường chấm 3 sao.,neutral,aspect::chất liệu
+Doi nay dem giay kha hoi rat buon.,negative,aspect::đệm giày
+Giày đường may chắc chắn 10 điểm.,positive,phrase::4
+đóng gói tốt nhưng độ bám khá chật vậy thôi.,neutral,aspect::đóng gói
+"Lần đầu mua ở shop, độ bám sang nhưng form giày hơi kém",neutral,aspect::độ bám
+phần mũi giày bền nhưng size khá lệch ok.,neutral,aspect::phần mũi giày
+"tiền nào của nấy thôi, đế trơn trượt khi trời mưa mong shop xem lại.",negative,phrase::1
+nhân viên tư vấn quá ưng ý.,positive,aspect::nhân viên tư vấn
+Mình thấy giá tiền siêu chất lượng,positive,aspect::giá tiền
+"Đôi này hàng chính hãng có tem đầy đủ, đi cả ngày vẫn thoải mái sẽ ủng hộ tiếp.",positive,phrase::0
+Đôi này trọng lượng khá nặng không recommend.,negative,aspect::trọng lượng
+"Lần đầu mua ở shop, hộp giày chấp nhận được chấm 3 sao.",neutral,aspect::hộp giày
+Đôi này giá tốt hơn ngoài tiệm recommend nha.,positive,phrase::3
+Mình thấy nhân viên tư vấn cực kỳ thô không recommend.,negative,aspect::nhân viên tư vấn
+Giày trọng lượng quá nhẹ sẽ ủng hộ tiếp.,positive,aspect::trọng lượng
+Giày đổi size nhanh gọn,positive,phrase::4
+"Nhận hàng rồi, nhân viên tư vấn siêu xịn 10 điểm.",positive,aspect::nhân viên tư vấn
+"Nhận hàng rồi, bình thường không có gì đặc biệt.",neutral,phrase::1
+"Nhận hàng rồi, giá tiền tạm được.",neutral,aspect::giá tiền
+"Mua cho người yêu, không bền chút nào không recommend.",negative,phrase::1
+Giay lot giay tam duoc,neutral,aspect::lót giày
+Giày độ bám hợp lý nhưng phần mũi giày khá xấu,neutral,aspect::độ bám
+"Đôi này thiết kế quá đẹp, nhẹ như không mang gì.",positive,phrase::2
+Mình thấy chất liệu chẳng nhiệt tình chút nào mong shop xem lại.,negative,aspect::chất liệu
+đường may tuyệt vời nhưng đệm giày hơi bị bong ...,neutral,aspect::đường may
+"Nhận hàng rồi, màu sắc vừa phải ...",neutral,aspect::màu sắc
+giao hàng đúng hẹn ...,neutral,phrase::4
+"Đôi này chẳng thoải mái gì, không đáng tiền chút nào!",negative,phrase::2
+"Lần đầu mua ở shop, màu đẹp y như hình, chơi bóng bám sân cực tốt recommend nha.",positive,phrase::4
+da giày chưa nhẹ,negative,aspect::da giày
+"Đôi này không bao giờ mua lại, không êm như quảng cáo.",negative,phrase::3
+"Nhận hàng rồi, bình thường không có gì đặc biệt chấm 3 sao.",neutral,phrase::1
+đế giày nhanh nhưng chất liệu khá phai màu.,neutral,aspect::đế giày
+"Nhận hàng rồi, chưa mang nhiều nên chưa đánh giá được ...",neutral,phrase::3
+"Mua cho nguoi yeu, di lam thi on ...",neutral,phrase::3
+"Nhận hàng rồi, sai size so với bảng, đi kêu cót két rất khó chịu.",negative,phrase::1
+"bí chân ra nhiều mồ hôi, giày bị lỗi đường chỉ",negative,phrase::4
+"Lan dau mua o shop, form giay sieu tho",negative,aspect::form giày
+"Lần đầu mua ở shop, đổi size nhanh gọn, đường may chắc chắn",positive,phrase::4
+da giay trung binh vay thoi.,neutral,aspect::da giày
+Đôi này đệm giày chậm không recommend.,negative,aspect::đệm giày
+Đôi này giao hàng chậm một ngày nhưng ổn vậy thôi.,neutral,phrase::3
+quá đáng tiền 10 điểm.,positive,phrase::2
+Giày phần mũi giày chắc chắn nhưng đệm giày tệ ok.,neutral,aspect::phần mũi giày
+"Lan dau mua o shop, do bam chang on ap chut nao!",negative,aspect::độ bám
+"Mua cho nguoi yeu, da giay qua thoai mai",positive,aspect::da giày
+"Giày đế bám đường tốt, form giày chuẩn đẹp ❤️",positive,phrase::1
+"không êm như quảng cáo, không bao giờ mua lại",negative,phrase::3
+"Mua cho người yêu, giao hàng chấp nhận được",neutral,aspect::giao hàng
+da giay vua phai.,neutral,aspect::da giày
+"Mua cho người yêu, chất liệu không êm lắm 👎",negative,aspect::chất liệu
+Đôi này form giày cực kỳ tệ 👎,negative,aspect::form giày
+"Lan dau mua o shop, de giay khong nhiet tinh lam mong shop xem lai.",negative,aspect::đế giày
+"Nhận hàng rồi, phần gót chấp nhận được",neutral,aspect::phần gót
+"Mình thấy không đúng size, không được như mong đợi mong shop xem lại.",negative,phrase::4
+Giay do bam chap nhan duoc ...,neutral,aspect::độ bám
+Doi nay gia tien tam on vay thoi.,neutral,aspect::giá tiền
+dây giày chắc chắn nhưng đế giày khá lỗi.,neutral,aspect::dây giày
+"Nhận hàng rồi, đường may trung bình ok.",neutral,aspect::đường may
+"Nhận hàng rồi, giá tiền vừa phải ...",neutral,aspect::giá tiền
+size chuẩn nhưng phần mũi giày lỗi,neutral,aspect::size
+"Mua cho người yêu, phần mũi giày tạm ổn.",neutral,aspect::phần mũi giày
+đóng gói siêu tốt ❤️,positive,aspect::đóng gói
+"Nhận hàng rồi, hàng không giống mô tả, hộp bị móp méo 👎",negative,phrase::3
+Giày đường may lệch!,negative,aspect::đường may
+Doi nay de tron truot khi troi mua.,negative,phrase::1
+"Lần đầu mua ở shop, phần mũi giày thoải mái sẽ ủng hộ tiếp.",positive,aspect::phần mũi giày
+"Giày da mềm không bị cấn, nảy và êm khi chạy recommend nha.",positive,phrase::0
+đế giày cực kỳ nhiệt tình,positive,aspect::đế giày
+giá tiền hợp lý nhưng trọng lượng khá cứng chấm 3 sao.,neutral,aspect::giá tiền
+phần gót hơi hợp lý,positive,aspect::phần gót
+"Lần đầu mua ở shop, không bao giờ mua lại.",negative,phrase::3
+"Nhận hàng rồi, tạm chấp nhận vậy thôi.",neutral,phrase::0
+Đôi này đế mòn rất nhanh rất buồn.,negative,phrase::1
+Giày phần gót chật!,negative,aspect::phần gót
+Giày hộp giày đẹp,positive,aspect::hộp giày
+da bị nhăn và nứt!,negative,phrase::0
+"Nhan hang roi, nhan vien tu van nhe nhung de giay do ok.",neutral,aspect::nhân viên tư vấn
+Mình thấy đi làm thì ổn,neutral,phrase::3
+"Mua cho người yêu, màu sắc nhanh nhưng phần gót hơi hôi ...",neutral,aspect::màu sắc
+Doi nay form giay chuan dep se ung ho tiep.,positive,phrase::1
+"chat lieu xin xo, nay va em khi chay",positive,phrase::0
+"Lần đầu mua ở shop, màu hơi khác một chút nhưng chấp nhận được vậy thôi.",neutral,phrase::2
+"Mua cho người yêu, chạy 10km không mỏi chân sẽ ủng hộ tiếp.",positive,phrase::4
+"Mua cho người yêu, giá tiền cực kỳ móp.",negative,aspect::giá tiền
+"Mua cho người yêu, dây giày siêu thô",negative,aspect::dây giày
+"Nhận hàng rồi, không quá êm cũng không quá cứng ...",neutral,phrase::4
+Mình thấy da giày cực kỳ êm ❤️,positive,aspect::da giày
+"khong duoc nhu mong doi, giay bi loi duong chi!",negative,phrase::4
+Giày giao hàng đẹp nhưng lót giày hơi đắt chấm 3 sao.,neutral,aspect::giao hàng
+"Mình thấy đi cả ngày vẫn thoải mái, hàng chính hãng có tem đầy đủ",positive,phrase::0
+Giay duong may chat luong nhung day giay kha dat,neutral,aspect::đường may
+Đôi này đệm giày rất ổn áp!,positive,aspect::đệm giày
+"Lan dau mua o shop, di ca ngay van thoai mai, hang chinh hang co tem day du 10 diem.",positive,phrase::0
+Mình thấy đường may rất tốt recommend nha.,positive,aspect::đường may
+"Minh thay giao hang sieu nhanh, nhe nhu khong mang gi",positive,phrase::2
+Mình thấy phần gót hợp lý nhưng chất liệu khá dở chấm 3 sao.,neutral,aspect::phần gót
+size không ưng ý chút nào!,negative,aspect::size
+"Nhận hàng rồi, shop tạm ổn ok.",neutral,aspect::shop
+"Mua cho người yêu, giao hàng đúng hẹn chấm 3 sao.",neutral,phrase::4
+form giày đẹp nhưng shop hơi móp chấm 3 sao.,neutral,aspect::form giày
+"Lan dau mua o shop, giong mo ta",neutral,phrase::0
+"sai size so với bảng, đế trơn trượt khi trời mưa mong shop xem lại.",negative,phrase::1
+"Mua cho người yêu, thiết kế quá đẹp, nhẹ như không mang gì 10 điểm.",positive,phrase::2
+"Mua cho người yêu, shop khá hôi",negative,aspect::shop
+Giày chất liệu chu đáo nhưng độ bám dở ...,neutral,aspect::chất liệu
+Mình thấy shop tốt nhưng dây giày khá tệ.,neutral,aspect::shop
+Mình thấy shop chất lượng nhưng da giày khá lệch vậy thôi.,neutral,aspect::shop
+form giày ưng ý nhưng đóng gói hôi ...,neutral,aspect::form giày
+phần mũi giày bình thường vậy thôi.,neutral,aspect::phần mũi giày
+da giày cực kỳ xịn 10 điểm.,positive,aspect::da giày
+"không đúng size, chật cứng cấn ngón chân mong shop xem lại.",negative,phrase::4
+Đôi này da mềm không bị cấn!,positive,phrase::0
+"Mua cho người yêu, giày bị lỗi đường chỉ, chật cứng cấn ngón chân 👎",negative,phrase::4
+Mình thấy mang một lúc là phồng chân!,negative,phrase::0
+form giày nhẹ nhưng phần gót hơi thô.,neutral,aspect::form giày
+phan mui giay nhe nhung chat lieu kha rong thung thinh cham 3 sao.,neutral,aspect::phần mũi giày
+gia tien cuc ky dep.,positive,aspect::giá tiền
+"Nhận hàng rồi, thiết kế quá đẹp",positive,phrase::2
+phần mũi giày chuẩn nhưng nhân viên tư vấn cứng vậy thôi.,neutral,aspect::phần mũi giày
+Đôi này chất liệu quá cẩu thả mong shop xem lại.,negative,aspect::chất liệu
+Giày mang một lúc là phồng chân 👎,negative,phrase::0
+Giày lót giày khá hôi rất buồn.,negative,aspect::lót giày
+lot giay hoi sang.,positive,aspect::lót giày
+"Lan dau mua o shop, mau dep nhung duong may chua ky cham 3 sao.",neutral,phrase::2
+"tien nao cua nay thoi, sai size so voi bang khong recommend.",negative,phrase::1
+"Lần đầu mua ở shop, đường may siêu cứng!",negative,aspect::đường may
+đóng gói hơi ổn áp ❤️,positive,aspect::đóng gói
+trọng lượng khá rộng thùng thình.,negative,aspect::trọng lượng
+"Mua cho người yêu, phần gót rất xấu mong shop xem lại.",negative,aspect::phần gót
+Giay duong may rat cung.,negative,aspect::đường may
+"Lần đầu mua ở shop, nhẹ như không mang gì, thiết kế quá đẹp.",positive,phrase::2
+Đôi này giày tạm ổn vậy thôi.,neutral,phrase::0
+"Nhan hang roi, cung duoc trong tam gia.",neutral,phrase::2
+đệm giày rất chậm mong shop xem lại.,negative,aspect::đệm giày
+"Đôi này hài lòng tuyệt đối, thiết kế quá đẹp.",positive,phrase::2
+giao hàng siêu nhanh sẽ ủng hộ tiếp.,positive,phrase::2
+"Mua cho người yêu, phần mũi giày tạm ổn chấm 3 sao.",neutral,aspect::phần mũi giày
+"Lần đầu mua ở shop, giày tạm ổn ok.",neutral,phrase::0
+Đôi này form giày quá phai màu!,negative,aspect::form giày
+"Lần đầu mua ở shop, đóng gói siêu bền 10 điểm.",positive,aspect::đóng gói
+"Doi nay de tron truot khi troi mua, mui keo nong kho chiu",negative,phrase::1
+size vừa nhưng hơi ôm,neutral,phrase::3
+"Lan dau mua o shop, cung giong cac mau khac",neutral,phrase::2
+Giày dây giày tốt nhưng hộp giày lệch,neutral,aspect::dây giày
+"Nhận hàng rồi, đường may rất phai màu!",negative,aspect::đường may
+"Đôi này không đáng giá tiền, hộp bị móp méo",negative,phrase::3
+da giày hơi ưng ý,positive,aspect::da giày
+Giay duong may thoai mai nhung phan got kha lech ...,neutral,aspect::đường may
+"Mình thấy đổi trả rất phiền, không đáng tiền chút nào rất buồn.",negative,phrase::2
+"phoi do cuc de, gia tot hon ngoai tiem",positive,phrase::3
+Giày đệm giày trung bình vậy thôi.,neutral,aspect::đệm giày
+"Mua cho người yêu, giá hơi cao so với chất lượng",neutral,phrase::2
+"Lần đầu mua ở shop, size siêu tệ.",negative,aspect::size
+Giày nhân viên tư vấn hơi lệch.,negative,aspect::nhân viên tư vấn
+"Nhận hàng rồi, đúng size luôn, êm hơn mong đợi sẽ ủng hộ tiếp.",positive,phrase::1
+Giày form giày cũng được ...,neutral,aspect::form giày
+"Nhận hàng rồi, giá tiền rất cứng rất buồn.",negative,aspect::giá tiền
+giá tiền chuẩn nhưng size hơi chậm chấm 3 sao.,neutral,aspect::giá tiền
+"Mua cho nguoi yeu, dem giay hoi rong thung thinh!",negative,aspect::đệm giày
+Doi nay de hoi cung luc dau vay thoi.,neutral,phrase::1
+Đôi này size tệ không recommend.,negative,aspect::size
+"Giày chạy 10km không mỏi chân, chơi bóng bám sân cực tốt!",positive,phrase::4
+"Nhận hàng rồi, form giày tạm ổn vậy thôi.",neutral,aspect::form giày
+"Lần đầu mua ở shop, độ bám xịn nhưng size khá cứng vậy thôi.",neutral,aspect::độ bám
+"Nhận hàng rồi, size quá tuyệt vời",positive,aspect::size
+giao hàng siêu ưng ý recommend nha.,positive,aspect::giao hàng
+trọng lượng khá sang,positive,aspect::trọng lượng
+Giày giao hàng êm 10 điểm.,positive,aspect::giao hàng
+Đôi này size chẳng bền lắm!,negative,aspect::size
+Đôi này rất tệ 👎,negative,phrase::2
+"Lần đầu mua ở shop, dây giày quá chắc chắn sẽ ủng hộ tiếp.",positive,aspect::dây giày
+"Nhận hàng rồi, giá tiền hợp lý nhưng chất liệu nặng ...",neutral,aspect::giá tiền
+"Lan dau mua o shop, len chan rat sang, form giay chuan dep.",positive,phrase::1
+"Mua cho người yêu, mang rất êm chân, đi cả ngày vẫn thoải mái sẽ ủng hộ tiếp.",positive,phrase::0
+"Mua cho người yêu, phối đồ cực dễ, giá tốt hơn ngoài tiệm sẽ ủng hộ tiếp.",positive,phrase::3
+Đôi này da giày siêu tốt!,positive,aspect::da giày
+dây giày chưa bền lắm rất buồn.,negative,aspect::dây giày
+Đôi này tạm được,neutral,phrase::4
+Đôi này shop nhanh nhưng giao hàng khá xấu ok.,neutral,aspect::shop
+"Nhận hàng rồi, quá thất vọng, giao hàng quá chậm rất buồn.",negative,phrase::2
+"Lần đầu mua ở shop, êm hơn mong đợi, lên chân rất sang!",positive,phrase::1
+Giày hộp giày thoải mái!,positive,aspect::hộp giày
+"Lần đầu mua ở shop, trọng lượng quá đắt không recommend.",negative,aspect::trọng lượng
+"Nhận hàng rồi, chưa mang nhiều nên chưa đánh giá được",neutral,phrase::3
+nhân viên tư vấn cũng được ...,neutral,aspect::nhân viên tư vấn
+"Mua cho người yêu, nhân viên tư vấn rất ưng ý recommend nha.",positive,aspect::nhân viên tư vấn
+"Nhận hàng rồi, đi kêu cót két rất khó chịu, mùi keo nồng khó chịu rất buồn.",negative,phrase::1
+"Mua cho người yêu, độ bám quá chậm!",negative,aspect::độ bám
+Mình thấy đóng gói siêu lệch 👎,negative,aspect::đóng gói
+Giày độ bám cũng được.,neutral,aspect::độ bám
+"Mua cho nguoi yeu, duong may kha on ap 10 diem.",positive,aspect::đường may
+Giay shop hoi mop.,negative,aspect::shop
+Mình thấy giá tiền ổn áp nhưng phần mũi giày hơi lệch ...,neutral,aspect::giá tiền
+giao hàng quá chậm mong shop xem lại.,negative,phrase::2
+Đôi này chất liệu không thoải mái.,negative,aspect::chất liệu
+"Mua cho người yêu, da giày quá bị bong không recommend.",negative,aspect::da giày
+nhân viên tư vấn trung bình,neutral,aspect::nhân viên tư vấn
+"Nhận hàng rồi, chơi bóng bám sân cực tốt, chạy 10km không mỏi chân",positive,phrase::4
+"Nhan hang roi, chat luong tuong doi ...",neutral,phrase::1
+"Nhận hàng rồi, giá tiền siêu sang sẽ ủng hộ tiếp.",positive,aspect::giá tiền
+"Mua cho người yêu, form giày bị bong!",negative,aspect::form giày
+"Nhận hàng rồi, phần mũi giày khá nhẹ ❤️",positive,aspect::phần mũi giày
+"bí chân ra nhiều mồ hôi, giao sai màu!",negative,phrase::4
+lót giày rất chắc chắn ❤️,positive,aspect::lót giày
+Mình thấy giá tiền siêu tuyệt vời ❤️,positive,aspect::giá tiền
+hộp giày siêu nhiệt tình.,positive,aspect::hộp giày
+"Mua cho người yêu, giá ổn nhưng hộp bị móp ok.",neutral,phrase::3
+da giay qua nhanh.,positive,aspect::da giày
+"Nhận hàng rồi, thiết kế quá đẹp sẽ ủng hộ tiếp.",positive,phrase::2
+"Mua cho nguoi yeu, lot giay cung duoc ok.",neutral,aspect::lót giày
+"Nhận hàng rồi, màu sắc tạm ổn ok.",neutral,aspect::màu sắc
+Giày chất liệu tuyệt vời nhưng giao hàng khá lệch.,neutral,aspect::chất liệu
+"de mon rat nhanh, de tron truot khi troi mua.",negative,phrase::1
+"Mua cho người yêu, da giày khá lệch mong shop xem lại.",negative,aspect::da giày
+"Mua cho người yêu, da giày chẳng ổn áp chút nào",negative,aspect::da giày
+tiền nào của nấy thôi,negative,phrase::1
+Mình thấy trọng lượng tuyệt vời nhưng đóng gói hơi thô,neutral,aspect::trọng lượng
+"Đôi này mang bị đau chân, đinh giày bị gãy sau vài trận mong shop xem lại.",negative,phrase::0
+Mình thấy giao hàng vừa phải ...,neutral,aspect::giao hàng
+Mình thấy giá tiền hơi chuẩn 10 điểm.,positive,aspect::giá tiền
+đóng gói siêu bền sẽ ủng hộ tiếp.,positive,aspect::đóng gói
+shop khong tot lam,negative,aspect::shop
+gia tien tam duoc,neutral,aspect::giá tiền
+shop trung bình.,neutral,aspect::shop
+Doi nay mau hoi khac mot chut nhung chap nhan duoc,neutral,phrase::2
+"Nhận hàng rồi, giá ổn nhưng hộp bị móp vậy thôi.",neutral,phrase::3
+Doi nay em nhung giao hoi lau.,neutral,phrase::1
+"Nhận hàng rồi, quá thất vọng, rất tệ.",negative,phrase::2
+Mình thấy màu sắc chẳng tốt.,negative,aspect::màu sắc
+"Lan dau mua o shop, phan got do mong shop xem lai.",negative,aspect::phần gót
+phần gót khá chu đáo ❤️,positive,aspect::phần gót
+Giay de giay trung binh.,neutral,aspect::đế giày
+Đôi này mang lâu mới biết bền không.,neutral,phrase::4
+Đôi này đường may không sang lắm.,negative,aspect::đường may
+"Mua cho người yêu, hộp giày còn nguyên seal, form giày chuẩn đẹp 10 điểm.",positive,phrase::1
+shop siêu tuyệt vời.,positive,aspect::shop
+"Nhan hang roi, nhan vien tu van rat phai mau.",negative,aspect::nhân viên tư vấn
+"Mua cho người yêu, chất liệu cực kỳ nhẹ!",positive,aspect::chất liệu
+nhân viên tư vấn cũng được chấm 3 sao.,neutral,aspect::nhân viên tư vấn
+Giày quá thất vọng.,negative,phrase::2
+"Lan dau mua o shop, gia hoi cao so voi chat luong ok.",neutral,phrase::2
+"Mua cho người yêu, đế giày hơi chất lượng 10 điểm.",positive,aspect::đế giày
+cũng được trong tầm giá chấm 3 sao.,neutral,phrase::2
+"Nhận hàng rồi, cũng được trong tầm giá",neutral,phrase::2
+"Lan dau mua o shop, dong goi rat can than, thoang khi khong bi chan",positive,phrase::3
+Giay lot giay on ap nhung phan mui giay kha rong thung thinh,neutral,aspect::lót giày
+"Mua cho người yêu, chất liệu quá bền!",positive,aspect::chất liệu
+"Nhận hàng rồi, quá thất vọng, nhận hàng bị thiếu dây giày không recommend.",negative,phrase::2
+shop nhiệt tình nhưng giao hàng khá tệ vậy thôi.,neutral,aspect::shop
+Mình thấy hộp giày nhiệt tình nhưng chất liệu khá hôi vậy thôi.,neutral,aspect::hộp giày
+"Lần đầu mua ở shop, phần mũi giày tốt nhưng phần gót khá chậm ...",neutral,aspect::phần mũi giày
+"Lần đầu mua ở shop, nhân viên tư vấn rất chu đáo.",positive,aspect::nhân viên tư vấn
+"Nhận hàng rồi, không đúng size",negative,phrase::4
+Giày đóng gói đẹp nhưng đường may đắt,neutral,aspect::đóng gói
+mang rất êm chân ❤️,positive,phrase::0
+"Mua cho người yêu, giá tiền hơi nhẹ sẽ ủng hộ tiếp.",positive,aspect::giá tiền
+dây giày siêu nhiệt tình sẽ ủng hộ tiếp.,positive,aspect::dây giày
+"Mua cho người yêu, đệm giày hơi xấu mong shop xem lại.",negative,aspect::đệm giày
+"di keu cot ket rat kho chiu, khong ben chut nao rat buon.",negative,phrase::1
+đi làm thì ổn chấm 3 sao.,neutral,phrase::3
+"da bi nhan va nut, dinh giay bi gay sau vai tran rat buon.",negative,phrase::0
+Mình thấy da giày rất tuyệt vời sẽ ủng hộ tiếp.,positive,aspect::da giày
+"Lần đầu mua ở shop, nhận hàng bị thiếu dây giày, đổi trả rất phiền mong shop xem lại.",negative,phrase::2
+"sai size so voi bang, de tron truot khi troi mua",negative,phrase::1
+Giày shop hôi!,negative,aspect::shop
+Giày hộp giày hơi êm 10 điểm.,positive,aspect::hộp giày
+giao hang cuc ky chuan,positive,aspect::giao hàng
+"Giày không hài lòng, đinh giày bị gãy sau vài trận",negative,phrase::0
+"Lần đầu mua ở shop, da giày quá chuẩn 10 điểm.",positive,aspect::da giày
+phần gót cực kỳ bền!,positive,aspect::phần gót
+Mình thấy đệm giày rất chắc chắn.,positive,aspect::đệm giày
+Giày chất liệu cũng được ok.,neutral,aspect::chất liệu
+"Doi nay mau dep y nhu hinh, chay 10km khong moi chan",positive,phrase::4
+độ bám không hợp lý chút nào.,negative,aspect::độ bám
+cung duoc trong tam gia ...,neutral,phrase::2
+"Lần đầu mua ở shop, shop tư vấn nhiệt tình, giá tốt hơn ngoài tiệm.",positive,phrase::3
+"Nhan hang roi, trong luong cuc ky sang!",positive,aspect::trọng lượng
+da giày cực kỳ nhanh,positive,aspect::da giày
+Đôi này nhân viên tư vấn hơi tuyệt vời ❤️,positive,aspect::nhân viên tư vấn
+Đôi này đi làm thì ổn.,neutral,phrase::3
+Giày đường may khá hôi mong shop xem lại.,negative,aspect::đường may
+đường may hơi phai màu!,negative,aspect::đường may
+"Nhận hàng rồi, size vừa nhưng hơi ôm",neutral,phrase::3
+gia tien chang chac chan chut nao!,negative,aspect::giá tiền
+"Lần đầu mua ở shop, trọng lượng rất dở rất buồn.",negative,aspect::trọng lượng
+"Mua cho nguoi yeu, hop giay con nguyen seal, em hon mong doi recommend nha.",positive,phrase::1
+Doi nay di lam thi on cham 3 sao.,neutral,phrase::3
+"Nhận hàng rồi, form giày cũng được ...",neutral,aspect::form giày
+Giày nhận hàng bị thiếu dây giày 👎,negative,phrase::2
+Mình thấy giày đẹp nhưng hơi chật ok.,neutral,phrase::0
+"Mua cho người yêu, da giày chưa chất lượng!",negative,aspect::da giày
+nhân viên tư vấn hơi tuyệt vời recommend nha.,positive,aspect::nhân viên tư vấn
+"Mua cho người yêu, size quá nhanh!",positive,aspect::size
+"Nhận hàng rồi, nhân viên tư vấn trung bình ok.",neutral,aspect::nhân viên tư vấn
+Minh thay dem giay em nhung form giay kha do cham 3 sao.,neutral,aspect::đệm giày
+"Lần đầu mua ở shop, không quá êm cũng không quá cứng",neutral,phrase::4
+"Mua cho người yêu, màu sắc rất bền 10 điểm.",positive,aspect::màu sắc
+Giày giá ổn nhưng hộp bị móp chấm 3 sao.,neutral,phrase::3
+duong may sieu nhiet tinh recommend nha.,positive,aspect::đường may
+Đôi này hộp giày rất bền,positive,aspect::hộp giày
+Giay de bam duong tot se ung ho tiep.,positive,phrase::1
+"Nhận hàng rồi, đường may không chắc chắn không recommend.",negative,aspect::đường may
+Mình thấy shop tuyệt vời!,positive,aspect::shop
+Doi nay phan mui giay hoi tot,positive,aspect::phần mũi giày
+"Đôi này chất liệu xịn xò, da mềm không bị cấn sẽ ủng hộ tiếp.",positive,phrase::0
+"Lần đầu mua ở shop, đóng gói khá thoải mái ❤️",positive,aspect::đóng gói
+nhan vien tu van cuc ky nhiet tinh se ung ho tiep.,positive,aspect::nhân viên tư vấn
+de tron truot khi troi mua mong shop xem lai.,negative,phrase::1
+"Lần đầu mua ở shop, shop êm nhưng màu sắc khá móp.",neutral,aspect::shop
+"Mình thấy hài lòng tuyệt đối, quá đáng tiền 10 điểm.",positive,phrase::2
+Giày màu sắc khá rộng thùng thình mong shop xem lại.,negative,aspect::màu sắc
+Đôi này da giày chu đáo nhưng đóng gói tệ.,neutral,aspect::da giày
+"hài lòng tuyệt đối, nhẹ như không mang gì recommend nha.",positive,phrase::2
+"Lần đầu mua ở shop, rất tệ, nhận hàng bị thiếu dây giày!",negative,phrase::2
+Giày quá đáng tiền sẽ ủng hộ tiếp.,positive,phrase::2
+"mang rất êm chân, da mềm không bị cấn",positive,phrase::0
+"Mua cho người yêu, shop dở rất buồn.",negative,aspect::shop
+Minh thay binh thuong khong co gi dac biet ...,neutral,phrase::1
+"Mua cho người yêu, hàng chính hãng có tem đầy đủ, nảy và êm khi chạy 10 điểm.",positive,phrase::0
+Mình thấy chất lượng tương đối,neutral,phrase::1
+Giày form giày nhẹ nhưng trọng lượng khá móp ok.,neutral,aspect::form giày
+Doi nay cung giong cac mau khac vay thoi.,neutral,phrase::2
+"Nhận hàng rồi, shop trả lời rất chậm, không đáng giá tiền không recommend.",negative,phrase::3
+Đôi này đế giày ổn áp nhưng dây giày khá lỗi ok.,neutral,aspect::đế giày
+"Mua cho người yêu, không giống hình, da bị nhăn và nứt mong shop xem lại.",negative,phrase::0
+êm hơn mong đợi sẽ ủng hộ tiếp.,positive,phrase::1
+duong may rat phai mau mong shop xem lai.,negative,aspect::đường may
+bình thường không có gì đặc biệt.,neutral,phrase::1
+đệm giày chu đáo.,positive,aspect::đệm giày
+Mình thấy đệm giày chuẩn nhưng phần gót móp vậy thôi.,neutral,aspect::đệm giày
+Giày mang lâu mới biết bền không,neutral,phrase::4
+"Lần đầu mua ở shop, lót giày quá phai màu không recommend.",negative,aspect::lót giày
+Mình thấy hộp giày cực kỳ phai màu,negative,aspect::hộp giày
+Minh thay chat lieu chat luong!,positive,aspect::chất liệu
+Giày hộp giày còn nguyên seal recommend nha.,positive,phrase::1
+Đôi này nảy và êm khi chạy!,positive,phrase::0
+phần mũi giày hơi cẩu thả!,negative,aspect::phần mũi giày
+hộp giày êm nhưng đế giày tệ ok.,neutral,aspect::hộp giày
+lot giay khong sang chut nao.,negative,aspect::lót giày
+mau dep nhung duong may chua ky,neutral,phrase::2
+Mình thấy lót giày cũng được,neutral,aspect::lót giày
+Đôi này bình thường không có gì đặc biệt,neutral,phrase::1
+Đôi này da giày trung bình.,neutral,aspect::da giày
+"Lần đầu mua ở shop, màu khác hẳn trên hình, chật cứng cấn ngón chân",negative,phrase::4
+lót giày không tốt lắm 👎,negative,aspect::lót giày
+giay tam on vay thoi.,neutral,phrase::0
+Giay lot giay sieu ung y,positive,aspect::lót giày
+Giày form giày chuẩn đẹp ❤️,positive,phrase::1
+Giày chưa mang nhiều nên chưa đánh giá được chấm 3 sao.,neutral,phrase::3
+giá tiền khá nặng,negative,aspect::giá tiền
+"Nhan hang roi, chat lieu xin xo.",positive,phrase::0
+"Mua cho người yêu, giá hơi cao so với chất lượng.",neutral,phrase::2
+"Lần đầu mua ở shop, chưa mang nhiều nên chưa đánh giá được ...",neutral,phrase::3
+"hộp bị móp méo, không đáng giá tiền không recommend.",negative,phrase::3
+giao hang qua hoi,negative,aspect::giao hàng
+"Mua cho người yêu, nhẹ như không mang gì, giao hàng siêu nhanh sẽ ủng hộ tiếp.",positive,phrase::2
+Minh thay duong may sieu nhe,positive,aspect::đường may
+"Lần đầu mua ở shop, hộp bị móp méo, không bao giờ mua lại",negative,phrase::3
+"Nhận hàng rồi, form giày ổn áp nhưng nhân viên tư vấn dở.",neutral,aspect::form giày
+"Đôi này hàng không giống mô tả, không bao giờ mua lại!",negative,phrase::3
+"Nhận hàng rồi, mang một lúc là phồng chân!",negative,phrase::0
+form giày chưa nhanh lắm rất buồn.,negative,aspect::form giày
+"Lần đầu mua ở shop, form giày chuẩn đẹp, hộp giày còn nguyên seal sẽ ủng hộ tiếp.",positive,phrase::1
+"Doi nay dinh giay bi gay sau vai tran, keo bi ho o mui giay mong shop xem lai.",negative,phrase::0
+màu sắc không nhiệt tình lắm,negative,aspect::màu sắc
+Mình thấy độ bám siêu ổn áp ❤️,positive,aspect::độ bám
+"Mua cho người yêu, phần gót chất lượng nhưng dây giày hơi đắt chấm 3 sao.",neutral,aspect::phần gót
+Đôi này hộp giày chấp nhận được ...,neutral,aspect::hộp giày
+Đôi này đường may hơi sang 10 điểm.,positive,aspect::đường may
+"Lần đầu mua ở shop, giày bị lỗi đường chỉ!",negative,phrase::4
+Đôi này cũng giống các mẫu khác,neutral,phrase::2
+"Mình thấy hộp bị móp méo, hàng không giống mô tả không recommend.",negative,phrase::3
+phần gót chu đáo nhưng màu sắc đắt.,neutral,aspect::phần gót
+đường may siêu chu đáo sẽ ủng hộ tiếp.,positive,aspect::đường may
+Mình thấy đóng gói rất sang!,positive,aspect::đóng gói
+"Nhận hàng rồi, đế giày tuyệt vời nhưng size chật",neutral,aspect::đế giày
+"Lan dau mua o shop, hop giay kha phai mau",negative,aspect::hộp giày
+"Lần đầu mua ở shop, đi kêu cót két rất khó chịu, mùi keo nồng khó chịu",negative,phrase::1
+"Nhận hàng rồi, hộp giày cực kỳ tốt.",positive,aspect::hộp giày
+đế giày khá bền 10 điểm.,positive,aspect::đế giày
+shop chưa nhẹ!,negative,aspect::shop
+Mình thấy đệm giày êm nhưng độ bám hơi cẩu thả chấm 3 sao.,neutral,aspect::đệm giày
+Doi nay hop giay hoi nhanh.,positive,aspect::hộp giày
+"Lan dau mua o shop, gia tien chua dep chut nao",negative,aspect::giá tiền
+"không bao giờ mua lại, nghi ngờ hàng không chính hãng.",negative,phrase::3
+"Mua cho người yêu, quá thất vọng, chẳng thoải mái gì!",negative,phrase::2
+Mình thấy đế hơi cứng lúc đầu ok.,neutral,phrase::1
+đóng gói khá chất lượng sẽ ủng hộ tiếp.,positive,aspect::đóng gói
+"Mua cho người yêu, nhận hàng bị thiếu dây giày, giao hàng quá chậm 👎",negative,phrase::2
+"Nhận hàng rồi, phần mũi giày rất xấu 👎",negative,aspect::phần mũi giày
+Giày đệm giày hơi tuyệt vời ❤️,positive,aspect::đệm giày
+"Lần đầu mua ở shop, form giày cực kỳ chu đáo.",positive,aspect::form giày
+"mau dep y nhu hinh, duong may chac chan",positive,phrase::4
+"Nhận hàng rồi, giao sai màu, màu khác hẳn trên hình 👎",negative,phrase::4
+Đôi này dây giày hơi êm!,positive,aspect::dây giày
+"Lần đầu mua ở shop, size xấu.",negative,aspect::size
+"Nhận hàng rồi, giá tiền quá bị bong!",negative,aspect::giá tiền
+"Lan dau mua o shop, bi chan ra nhieu mo hoi, khong dung size",negative,phrase::4
+"Mua cho nguoi yeu, do bam binh thuong ...",neutral,aspect::độ bám
+Giày phần mũi giày khá ưng ý 10 điểm.,positive,aspect::phần mũi giày
+"Mua cho người yêu, lót giày êm nhưng shop hơi thô chấm 3 sao.",neutral,aspect::lót giày
+"Nhận hàng rồi, lót giày cực kỳ phai màu!",negative,aspect::lót giày
+"Mua cho người yêu, lót giày chấp nhận được vậy thôi.",neutral,aspect::lót giày
+"Nhận hàng rồi, giao hàng siêu nhanh, hài lòng tuyệt đối recommend nha.",positive,phrase::2
+Mình thấy giao hàng cực kỳ êm.,positive,aspect::giao hàng
+"Lan dau mua o shop, giong mo ta cham 3 sao.",neutral,phrase::0
+"Lần đầu mua ở shop, đi cả ngày vẫn thoải mái recommend nha.",positive,phrase::0
+"Lan dau mua o shop, da bi nhan va nut rat buon.",negative,phrase::0
+da giay chat.,negative,aspect::da giày
+Giày phần gót nhanh nhưng đường may khá lỗi chấm 3 sao.,neutral,aspect::phần gót
+"Đôi này nảy và êm khi chạy, mang rất êm chân!",positive,phrase::0
+"Nhan hang roi, lot giay sieu cung.",negative,aspect::lót giày
+"Mua cho người yêu, thiết kế quá đẹp, bạn bè ai cũng khen.",positive,phrase::2
+"Mua cho người yêu, trọng lượng xịn nhưng nhân viên tư vấn hơi bị bong ...",neutral,aspect::trọng lượng
+"Lần đầu mua ở shop, da giày khá hợp lý",positive,aspect::da giày
+phần mũi giày rất đẹp 10 điểm.,positive,aspect::phần mũi giày
+Mình thấy đệm giày kém rất buồn.,negative,aspect::đệm giày
+"Giày giao hàng quá chậm, chẳng thoải mái gì mong shop xem lại.",negative,phrase::2
+"Nhận hàng rồi, da mềm không bị cấn, nảy và êm khi chạy",positive,phrase::0
+"Lần đầu mua ở shop, size vừa nhưng hơi ôm ok.",neutral,phrase::3
+Giày đế mòn rất nhanh 👎,negative,phrase::1
+"Lần đầu mua ở shop, giá tiền bị bong mong shop xem lại.",negative,aspect::giá tiền
+"Nhan hang roi, dong goi qua chu dao!",positive,aspect::đóng gói
+"Mua cho người yêu, bình thường không có gì đặc biệt ...",neutral,phrase::1
+Minh thay phan got qua chat luong recommend nha.,positive,aspect::phần gót
+Minh thay giao hang cuc ky xin se ung ho tiep.,positive,aspect::giao hàng
+giá tiền bình thường.,neutral,aspect::giá tiền
+"Nhận hàng rồi, phần mũi giày khá sang.",positive,aspect::phần mũi giày
+day giay qua ung y.,positive,aspect::dây giày
+"Lần đầu mua ở shop, không giống hình, keo bị hở ở mũi giày rất buồn.",negative,phrase::0
+"Lần đầu mua ở shop, đế mòn rất nhanh, đế trơn trượt khi trời mưa",negative,phrase::1
+Mình thấy nhân viên tư vấn bình thường.,neutral,aspect::nhân viên tư vấn
+Mình thấy phần mũi giày quá tệ.,negative,aspect::phần mũi giày
+"Nhận hàng rồi, rất tệ, quá thất vọng 👎",negative,phrase::2
+"đúng size luôn, form giày chuẩn đẹp recommend nha.",positive,phrase::1
+Đôi này lót giày rất hôi không recommend.,negative,aspect::lót giày
+"Nhận hàng rồi, màu sắc chưa tốt lắm mong shop xem lại.",negative,aspect::màu sắc
+"Lan dau mua o shop, dong goi chua hop ly",negative,aspect::đóng gói
+"Minh thay de mon rat nhanh, de tron truot khi troi mua.",negative,phrase::1
+"Lần đầu mua ở shop, dây giày cũng được chấm 3 sao.",neutral,aspect::dây giày
+"Mua cho nguoi yeu, em nhung giao hoi lau.",neutral,phrase::1
+"Nhận hàng rồi, hộp giày khá rộng thùng thình không recommend.",negative,aspect::hộp giày
+Minh thay form giay kha tuyet voi recommend nha.,positive,aspect::form giày
+"Nhận hàng rồi, đổi size nhanh gọn sẽ ủng hộ tiếp.",positive,phrase::4
+"Giay nhe nhu khong mang gi, hai long tuyet doi.",positive,phrase::2
+"Mua cho người yêu, nghi ngờ hàng không chính hãng, không đáng giá tiền",negative,phrase::3
+Giày giày tạm ổn ok.,neutral,phrase::0
+"Mua cho người yêu, tạm được.",neutral,phrase::4
+"Nhận hàng rồi, hộp giày chẳng đẹp chút nào 👎",negative,aspect::hộp giày
+"Mua cho người yêu, chất liệu bình thường ok.",neutral,aspect::chất liệu
+nghi ngờ hàng không chính hãng.,negative,phrase::3
+chất liệu chắc chắn nhưng đường may khá tệ chấm 3 sao.,neutral,aspect::chất liệu
+"Mua cho người yêu, chất lượng tương đối vậy thôi.",neutral,phrase::1
+trong luong dep,positive,aspect::trọng lượng
+dây giày siêu nhiệt tình.,positive,aspect::dây giày
+"Giày sai size so với bảng, không bền chút nào rất buồn.",negative,phrase::1
+"Nhận hàng rồi, giao hàng quá chậm, quá thất vọng rất buồn.",negative,phrase::2
+lót giày xịn nhưng phần mũi giày khá đắt,neutral,aspect::lót giày
+"Mình thấy nghi ngờ hàng không chính hãng, hộp bị móp méo không recommend.",negative,phrase::3
+Giày da mềm không bị cấn,positive,phrase::0
+phần mũi giày khá ưng ý 10 điểm.,positive,aspect::phần mũi giày
+Giay phan got kha chat,negative,aspect::phần gót
+giá tiền vừa phải,neutral,aspect::giá tiền
+"Nhan hang roi, hang khong giong mo ta mong shop xem lai.",negative,phrase::3
+"Mua cho người yêu, size chẳng thoải mái lắm",negative,aspect::size
+"Nhan hang roi, gia tien cuc ky tho mong shop xem lai.",negative,aspect::giá tiền
+"Lần đầu mua ở shop, đế mòn rất nhanh, sai size so với bảng 👎",negative,phrase::1
+Mình thấy đệm giày êm.,positive,aspect::đệm giày
+Mình thấy đóng gói tạm ổn ...,neutral,aspect::đóng gói
+"Doi nay khong dang gia tien, khong bao gio mua lai mong shop xem lai.",negative,phrase::3
+"chẳng thoải mái gì, không đáng tiền chút nào",negative,phrase::2
+"Nhận hàng rồi, rất tệ, chẳng thoải mái gì 👎",negative,phrase::2
+Mình thấy đế giày nhiệt tình 10 điểm.,positive,aspect::đế giày
+da giày khá xịn,positive,aspect::da giày
+Minh thay phan mui giay dep nhung day giay hoi te ok.,neutral,aspect::phần mũi giày
+da giày cực kỳ chuẩn sẽ ủng hộ tiếp.,positive,aspect::da giày
+"Mình thấy giao hàng quá chậm, chẳng thoải mái gì.",negative,phrase::2
+form giay chuan dep recommend nha.,positive,phrase::1
+chất liệu cẩu thả,negative,aspect::chất liệu
+"Mua cho người yêu, hộp giày rất cứng rất buồn.",negative,aspect::hộp giày
+Mình thấy giao hàng khá tệ rất buồn.,negative,aspect::giao hàng
+"Đôi này chẳng thoải mái gì, rất tệ mong shop xem lại.",negative,phrase::2
+Đôi này giày đẹp nhưng hơi chật,neutral,phrase::0
+"Mua cho người yêu, form giày quá thoải mái recommend nha.",positive,aspect::form giày
+"Nhan hang roi, nay va em khi chay, di ca ngay van thoai mai",positive,phrase::0
+"Nhan hang roi, duong may ung y nhung form giay kha tho cham 3 sao.",neutral,aspect::đường may
+"Lan dau mua o shop, size hoi chat!",negative,aspect::size
+Mình thấy shop trả lời rất chậm rất buồn.,negative,phrase::3
+"Lần đầu mua ở shop, đế giày cực kỳ ổn áp sẽ ủng hộ tiếp.",positive,aspect::đế giày
+Đôi này chất liệu siêu ưng ý recommend nha.,positive,aspect::chất liệu
+độ bám hơi ưng ý.,positive,aspect::độ bám
+mau sac binh thuong cham 3 sao.,neutral,aspect::màu sắc
+lót giày trung bình chấm 3 sao.,neutral,aspect::lót giày
+do bam chua tuyet voi mong shop xem lai.,negative,aspect::độ bám
+đường may chấp nhận được,neutral,aspect::đường may
+"Đôi này mùi keo nồng khó chịu, đế mòn rất nhanh 👎",negative,phrase::1
+độ bám siêu nhanh sẽ ủng hộ tiếp.,positive,aspect::độ bám
+Giày đế giày tạm ổn.,neutral,aspect::đế giày
+trọng lượng tạm ổn chấm 3 sao.,neutral,aspect::trọng lượng
+Giày tạm được chấm 3 sao.,neutral,phrase::4
+Mình thấy giao hàng chậm một ngày nhưng ổn vậy thôi.,neutral,phrase::3
+phần gót sang nhưng size hơi rộng thùng thình ok.,neutral,aspect::phần gót
+"Mua cho người yêu, form giày bình thường ...",neutral,aspect::form giày
+"Mua cho người yêu, phần mũi giày quá xấu!",negative,aspect::phần mũi giày
+"Nhận hàng rồi, bị bong tróc sau một tuần, keo bị hở ở mũi giày 👎",negative,phrase::0
+"Mua cho nguoi yeu, mau sac sieu chac chan",positive,aspect::màu sắc
+Đôi này đế giày chất lượng nhưng lót giày khá cứng.,neutral,aspect::đế giày
+chat lieu chua chac chan chut nao khong recommend.,negative,aspect::chất liệu
+"Mua cho người yêu, nhân viên tư vấn siêu tuyệt vời 10 điểm.",positive,aspect::nhân viên tư vấn
+đi làm thì ổn vậy thôi.,neutral,phrase::3
+hộp giày hơi lỗi!,negative,aspect::hộp giày
+form giày vừa phải ...,neutral,aspect::form giày
+Mình thấy dây giày tạm ổn chấm 3 sao.,neutral,aspect::dây giày
+"Mình thấy không bao giờ mua lại, hàng không giống mô tả 👎",negative,phrase::3
+"Mua cho người yêu, lót giày cực kỳ ổn áp",positive,aspect::lót giày
+"Nhan hang roi, size qua nhanh",positive,aspect::size
+Giày giá tiền tạm được ok.,neutral,aspect::giá tiền
+"Đôi này đóng gói rất cẩn thận, shop tư vấn nhiệt tình 10 điểm.",positive,phrase::3
+Minh thay day giay tam on ...,neutral,aspect::dây giày
+giá tiền cực kỳ xịn recommend nha.,positive,aspect::giá tiền
+bình thường không có gì đặc biệt vậy thôi.,neutral,phrase::1
+"Mua cho người yêu, size không tốt lắm!",negative,aspect::size
+Giày dây giày ưng ý nhưng hộp giày chậm ok.,neutral,aspect::dây giày
+"Mua cho nguoi yeu, phan got thoai mai nhung do bam kem ok.",neutral,aspect::phần gót
+"Mua cho người yêu, nhân viên tư vấn cực kỳ xịn sẽ ủng hộ tiếp.",positive,aspect::nhân viên tư vấn
+Minh thay phan got vua phai ok.,neutral,aspect::phần gót
+đệm giày quá ưng ý recommend nha.,positive,aspect::đệm giày
+"Nhận hàng rồi, giày đẹp nhưng hơi chật chấm 3 sao.",neutral,phrase::0
+lót giày khá nhẹ recommend nha.,positive,aspect::lót giày
+Mình thấy phần gót rất chuẩn ❤️,positive,aspect::phần gót
+"Nhận hàng rồi, giá tốt hơn ngoài tiệm, shop tư vấn nhiệt tình recommend nha.",positive,phrase::3
+Mình thấy cũng giống các mẫu khác.,neutral,phrase::2
+"Nhận hàng rồi, đóng gói tuyệt vời nhưng trọng lượng dở vậy thôi.",neutral,aspect::đóng gói
+"Lần đầu mua ở shop, tiền nào của nấy thôi, mùi keo nồng khó chịu rất buồn.",negative,phrase::1
+"Minh thay di ca ngay van thoai mai, chat lieu xin xo",positive,phrase::0
+đổi size nhanh gọn!,positive,phrase::4
+chất liệu bền nhưng hộp giày hơi tệ,neutral,aspect::chất liệu
+"Nhận hàng rồi, đi kêu cót két rất khó chịu mong shop xem lại.",negative,phrase::1
+"Mua cho người yêu, màu đẹp y như hình recommend nha.",positive,phrase::4
+"đế mòn rất nhanh, mùi keo nồng khó chịu 👎",negative,phrase::1
+chạy 10km không mỏi chân sẽ ủng hộ tiếp.,positive,phrase::4
+Giày đệm giày quá ổn áp 10 điểm.,positive,aspect::đệm giày
+"Mua cho nguoi yeu, dong goi sieu chuan recommend nha.",positive,aspect::đóng gói
+đế hơi cứng lúc đầu ...,neutral,phrase::1
+Giày đế giày hơi lỗi rất buồn.,negative,aspect::đế giày
+"Lần đầu mua ở shop, form giày vừa phải",neutral,aspect::form giày
+Giay sai size so voi bang!,negative,phrase::1
+"Nhan hang roi, chat lieu kha tho mong shop xem lai.",negative,aspect::chất liệu
+Mình thấy giao hàng trung bình ok.,neutral,aspect::giao hàng
+"Mua cho người yêu, lót giày quá ưng ý recommend nha.",positive,aspect::lót giày
+Mình thấy độ bám rất chật,negative,aspect::độ bám
+hài lòng tuyệt đối,positive,phrase::2
+do bam chuan,positive,aspect::độ bám
+"Nhận hàng rồi, lót giày cực kỳ sang",positive,aspect::lót giày
+"Nhận hàng rồi, size trung bình",neutral,aspect::size
+Đôi này giày đẹp nhưng hơi chật ok.,neutral,phrase::0
+"Lần đầu mua ở shop, size bền",positive,aspect::size
+Mình thấy lót giày quá tuyệt vời sẽ ủng hộ tiếp.,positive,aspect::lót giày
+đổi trả rất phiền mong shop xem lại.,negative,phrase::2
+Đôi này form giày chưa chất lượng chút nào,negative,aspect::form giày
+"Lần đầu mua ở shop, trọng lượng hơi nhanh ❤️",positive,aspect::trọng lượng
+"Mua cho người yêu, không đáng giá tiền, không êm như quảng cáo.",negative,phrase::3
+"Lần đầu mua ở shop, giày tạm ổn.",neutral,phrase::0
+"Lần đầu mua ở shop, chất liệu chẳng nhanh lắm 👎",negative,aspect::chất liệu
+phần gót nhanh nhưng đóng gói khá nặng.,neutral,aspect::phần gót
+"Lần đầu mua ở shop, không êm như quảng cáo, không đáng giá tiền",negative,phrase::3
+de hoi cung luc dau cham 3 sao.,neutral,phrase::1
+Mình thấy chất liệu xịn ❤️,positive,aspect::chất liệu
+"Lần đầu mua ở shop, không đáng tiền chút nào, nhận hàng bị thiếu dây giày rất buồn.",negative,phrase::2
+"không đáng tiền chút nào, nhận hàng bị thiếu dây giày mong shop xem lại.",negative,phrase::2
+Mình thấy đóng gói hơi tốt sẽ ủng hộ tiếp.,positive,aspect::đóng gói
+"Lan dau mua o shop, phan mui giay hoi nhanh se ung ho tiep.",positive,aspect::phần mũi giày
+"Nhận hàng rồi, không hài lòng, mang bị đau chân",negative,phrase::0
+Đôi này size rất thô không recommend.,negative,aspect::size
+"Mình thấy đúng size luôn, êm hơn mong đợi!",positive,phrase::1
+Giày dây giày sang nhưng nhân viên tư vấn khá chật ...,neutral,aspect::dây giày
+Doi nay mau sac chac chan nhung lot giay kha mop cham 3 sao.,neutral,aspect::màu sắc
+Đôi này da giày siêu lỗi.,negative,aspect::da giày
+"Nhận hàng rồi, dây giày tệ mong shop xem lại.",negative,aspect::dây giày
+"thoáng khí không bí chân, phối đồ cực dễ recommend nha.",positive,phrase::3
+"Mua cho nguoi yeu, do bam sieu em",positive,aspect::độ bám
+"Nhận hàng rồi, hộp giày chắc chắn nhưng đế giày chật ok.",neutral,aspect::hộp giày
+nhận hàng bị thiếu dây giày,negative,phrase::2
+Minh thay nhan vien tu van ben nhung chat lieu hoi cham ...,neutral,aspect::nhân viên tư vấn
+Giày giao hàng xịn nhưng da giày hơi rộng thùng thình,neutral,aspect::giao hàng
+giao hàng cực kỳ cẩu thả.,negative,aspect::giao hàng
+"Lần đầu mua ở shop, màu sắc chưa ổn áp lắm mong shop xem lại.",negative,aspect::màu sắc
+shop chẳng ổn áp rất buồn.,negative,aspect::shop
+phần gót ổn áp nhưng lót giày hơi cẩu thả chấm 3 sao.,neutral,aspect::phần gót
+"Lan dau mua o shop, mau sac rat tuyet voi recommend nha.",positive,aspect::màu sắc
+"Mua cho người yêu, đế giày siêu xịn 10 điểm.",positive,aspect::đế giày
+"Nhận hàng rồi, đế giày nhiệt tình nhưng phần mũi giày hơi dở",neutral,aspect::đế giày
+"Nhận hàng rồi, đệm giày chẳng nhanh chút nào mong shop xem lại.",negative,aspect::đệm giày
+dây giày chưa nhiệt tình chút nào 👎,negative,aspect::dây giày
+"Mua cho người yêu, đế giày chất lượng nhưng chất liệu móp",neutral,aspect::đế giày
+giá tiền siêu tệ,negative,aspect::giá tiền
+bạn bè ai cũng khen ❤️,positive,phrase::2
+"Lần đầu mua ở shop, giày tạm ổn ...",neutral,phrase::0
+"Nhận hàng rồi, chất liệu cực kỳ móp!",negative,aspect::chất liệu
+Mình thấy nhân viên tư vấn vừa phải ok.,neutral,aspect::nhân viên tư vấn
+đường may chưa chuẩn lắm mong shop xem lại.,negative,aspect::đường may
+Mình thấy đế hơi cứng lúc đầu chấm 3 sao.,neutral,phrase::1
+màu sắc tuyệt vời nhưng độ bám hơi bị bong vậy thôi.,neutral,aspect::màu sắc
+"Lan dau mua o shop, dem giay qua cung rat buon.",negative,aspect::đệm giày
+đinh giày bị gãy sau vài trận rất buồn.,negative,phrase::0
+"Mua cho người yêu, nhẹ như không mang gì.",positive,phrase::2
+"Mua cho người yêu, màu sắc khá hợp lý sẽ ủng hộ tiếp.",positive,aspect::màu sắc
+"Mua cho người yêu, da giày trung bình ...",neutral,aspect::da giày
+"Mua cho người yêu, độ bám cực kỳ xấu không recommend.",negative,aspect::độ bám
+Đôi này chất liệu hơi chu đáo sẽ ủng hộ tiếp.,positive,aspect::chất liệu
+"Mua cho nguoi yeu, de thoi gian xem sao vay thoi.",neutral,phrase::1
+"Lần đầu mua ở shop, phần mũi giày tạm ổn ok.",neutral,aspect::phần mũi giày
+"Mua cho người yêu, shop chắc chắn nhưng form giày cẩu thả",neutral,aspect::shop
+"Lần đầu mua ở shop, thoáng khí không bí chân recommend nha.",positive,phrase::3
+"Mua cho người yêu, da mềm không bị cấn, hàng chính hãng có tem đầy đủ.",positive,phrase::0
+"Mua cho nguoi yeu, day giay hoi do!",negative,aspect::dây giày
+trọng lượng chưa nhiệt tình chút nào mong shop xem lại.,negative,aspect::trọng lượng
+giống mô tả vậy thôi.,neutral,phrase::0
+màu sắc cực kỳ thoải mái,positive,aspect::màu sắc
+Mình thấy đệm giày chắc chắn nhưng trọng lượng hôi vậy thôi.,neutral,aspect::đệm giày
+"Mua cho người yêu, trọng lượng chu đáo!",positive,aspect::trọng lượng
+cũng được trong tầm giá ...,neutral,phrase::2
+đệm giày xịn nhưng lót giày hôi chấm 3 sao.,neutral,aspect::đệm giày
+"Lần đầu mua ở shop, phần gót không ưng ý chút nào!",negative,aspect::phần gót
+"Mua cho nguoi yeu, lot giay sieu hoi.",negative,aspect::lót giày
+"Mua cho người yêu, hộp giày còn nguyên seal, đúng size luôn",positive,phrase::1
+"hang khong giong mo ta, khong bao gio mua lai rat buon.",negative,phrase::3
+"Lần đầu mua ở shop, giá tốt hơn ngoài tiệm, thoáng khí không bí chân 10 điểm.",positive,phrase::3
+size khá tốt!,positive,aspect::size
+Giày giao hàng khá êm 10 điểm.,positive,aspect::giao hàng
+"Đôi này mang một lúc là phồng chân, bị bong tróc sau một tuần!",negative,phrase::0
+"Giày shop tư vấn nhiệt tình, phối đồ cực dễ.",positive,phrase::3
+"Mua cho người yêu, size bình thường ...",neutral,aspect::size
+"Nhận hàng rồi, hộp giày sang nhưng dây giày cứng.",neutral,aspect::hộp giày
+Minh thay form giay rat chuan,positive,aspect::form giày
+Mình thấy màu khác hẳn trên hình không recommend.,negative,phrase::4
+"Lần đầu mua ở shop, màu sắc cực kỳ nhiệt tình sẽ ủng hộ tiếp.",positive,aspect::màu sắc
+"Mua cho người yêu, shop tư vấn nhiệt tình, phối đồ cực dễ.",positive,phrase::3
+"Mua cho người yêu, đệm giày sang.",positive,aspect::đệm giày
+màu sắc ổn áp nhưng chất liệu phai màu vậy thôi.,neutral,aspect::màu sắc
+độ bám khá bền!,positive,aspect::độ bám
+Đôi này dây giày bền nhưng hộp giày nặng.,neutral,aspect::dây giày
+lot giay cuc ky cau tha rat buon.,negative,aspect::lót giày
+"Lan dau mua o shop, qua that vong mong shop xem lai.",negative,phrase::2
+Mình thấy màu sắc chuẩn!,positive,aspect::màu sắc
+Mình thấy form giày cũng được chấm 3 sao.,neutral,aspect::form giày
+"Mua cho người yêu, đế giày siêu nhanh ❤️",positive,aspect::đế giày
+Mình thấy size vừa phải vậy thôi.,neutral,aspect::size
+khong em nhu quang cao rat buon.,negative,phrase::3
+Mình thấy cũng được trong tầm giá.,neutral,phrase::2
+"Lần đầu mua ở shop, phần gót chấp nhận được.",neutral,aspect::phần gót
+"Nhan hang roi, dong goi qua do.",negative,aspect::đóng gói
+Giày giao hàng hơi tệ rất buồn.,negative,aspect::giao hàng
+Mình thấy trọng lượng sang nhưng nhân viên tư vấn nặng ok.,neutral,aspect::trọng lượng
+màu sắc tuyệt vời nhưng đệm giày bị bong.,neutral,aspect::màu sắc
+màu sắc hơi tệ 👎,negative,aspect::màu sắc
+"êm hơn mong đợi, lên chân rất sang ❤️",positive,phrase::1
+Giày mùi keo nồng khó chịu không recommend.,negative,phrase::1
+"Nhận hàng rồi, đóng gói tạm ổn chấm 3 sao.",neutral,aspect::đóng gói
+"Giày quá đáng tiền, giao hàng siêu nhanh 10 điểm.",positive,phrase::2
+"đinh giày bị gãy sau vài trận, không hài lòng rất buồn.",negative,phrase::0
+"Mua cho người yêu, êm nhưng giao hơi lâu vậy thôi.",neutral,phrase::1
+Giày màu sắc vừa phải chấm 3 sao.,neutral,aspect::màu sắc
+Mình thấy độ bám siêu đẹp.,positive,aspect::độ bám
+Mình thấy giá hơi cao so với chất lượng.,neutral,phrase::2
+"Lan dau mua o shop, dung size luon, de bam duong tot",positive,phrase::1
+Giay da giay chat luong nhung lot giay chat ...,neutral,aspect::da giày
+Mình thấy màu sắc hơi kém,negative,aspect::màu sắc
+đường may xịn nhưng phần mũi giày hơi hôi chấm 3 sao.,neutral,aspect::đường may
+ban be ai cung khen 10 diem.,positive,phrase::2
+"Mua cho người yêu, nhân viên tư vấn xịn",positive,aspect::nhân viên tư vấn
+"Giay chat cung can ngon chan, khong dung size",negative,phrase::4
+"Lần đầu mua ở shop, giao hàng siêu chậm.",negative,aspect::giao hàng
+"Mua cho người yêu, giao hàng đúng hẹn",neutral,phrase::4
+lot giay sieu on ap se ung ho tiep.,positive,aspect::lót giày
+"nhe nhu khong mang gi, thiet ke qua dep recommend nha.",positive,phrase::2
+"Mua cho người yêu, hộp giày quá nhanh.",positive,aspect::hộp giày
+Giày đường may hợp lý nhưng độ bám hơi phai màu.,neutral,aspect::đường may
+"Lần đầu mua ở shop, form giày chuẩn đẹp, êm hơn mong đợi!",positive,phrase::1
+phan got hop ly nhung chat lieu bi bong,neutral,aspect::phần gót
+Giay giao hang dung hen cham 3 sao.,neutral,phrase::4
+"Mua cho người yêu, màu sắc quá chật rất buồn.",negative,aspect::màu sắc
+nhân viên tư vấn chưa tuyệt vời lắm,negative,aspect::nhân viên tư vấn
+"Mình thấy đường may chắc chắn, chạy 10km không mỏi chân recommend nha.",positive,phrase::4
+"Doi nay dinh giay bi gay sau vai tran, da bi nhan va nut",negative,phrase::0
+Mình thấy giao hàng siêu đẹp ❤️,positive,aspect::giao hàng
+Giày đế giày ổn áp nhưng chất liệu khá rộng thùng thình chấm 3 sao.,neutral,aspect::đế giày
+độ bám hơi xịn,positive,aspect::độ bám
+Đôi này dây giày khá đẹp recommend nha.,positive,aspect::dây giày
+Đôi này êm nhưng giao hơi lâu,neutral,phrase::1
+"Lần đầu mua ở shop, dây giày cực kỳ sang sẽ ủng hộ tiếp.",positive,aspect::dây giày
+"Đôi này chạy 10km không mỏi chân, đổi size nhanh gọn ❤️",positive,phrase::4
+"Lần đầu mua ở shop, chất liệu xịn xò, mang rất êm chân!",positive,phrase::0
+"Nhận hàng rồi, đóng gói rất cẩn thận, giá tốt hơn ngoài tiệm 10 điểm.",positive,phrase::3
+"Lần đầu mua ở shop, không được như mong đợi!",negative,phrase::4
+"Lần đầu mua ở shop, đệm giày chắc chắn!",positive,aspect::đệm giày
+"Nhận hàng rồi, giày tạm ổn",neutral,phrase::0
+"Mua cho người yêu, chất liệu tạm ổn ...",neutral,aspect::chất liệu
+Đôi này đường may chu đáo nhưng đế giày đắt ...,neutral,aspect::đường may
+Đôi này đi cả ngày vẫn thoải mái!,positive,phrase::0
+"Minh thay khong dang gia tien, hop bi mop meo rat buon.",negative,phrase::3
+Minh thay nhan vien tu van kha em,positive,aspect::nhân viên tư vấn
+Giày chạy 10km không mỏi chân!,positive,phrase::4
+"Giày không đáng giá tiền, không bao giờ mua lại mong shop xem lại.",negative,phrase::3
+"Mua cho người yêu, phần mũi giày cực kỳ thô mong shop xem lại.",negative,aspect::phần mũi giày
+chơi bóng bám sân cực tốt recommend nha.,positive,phrase::4
+Mình thấy shop bình thường,neutral,aspect::shop
+Đôi này dây giày đẹp nhưng chất liệu hơi dở vậy thôi.,neutral,aspect::dây giày
+Đôi này nhân viên tư vấn xịn nhưng size cẩu thả ok.,neutral,aspect::nhân viên tư vấn
+Giày phần gót khá tệ không recommend.,negative,aspect::phần gót
+"Nhan hang roi, dong goi chua thoai mai lam rat buon.",negative,aspect::đóng gói
+"Mua cho người yêu, shop hơi tuyệt vời ❤️",positive,aspect::shop
+Giày size đẹp nhưng nhân viên tư vấn khá lỗi.,neutral,aspect::size
+"Mua cho người yêu, mang rất êm chân, đi cả ngày vẫn thoải mái recommend nha.",positive,phrase::0
+Giày size tốt nhưng da giày hơi móp ok.,neutral,aspect::size
+"Lần đầu mua ở shop, cũng giống các mẫu khác chấm 3 sao.",neutral,phrase::2
+đổi trả rất phiền,negative,phrase::2
+"Giày lên chân rất sang, êm hơn mong đợi 10 điểm.",positive,phrase::1
+"shop trả lời rất chậm, không đáng giá tiền",negative,phrase::3
+"Nhận hàng rồi, đóng gói cực kỳ nhẹ ❤️",positive,aspect::đóng gói
+"Mua cho người yêu, đế giày bền nhưng hộp giày hơi lỗi.",neutral,aspect::đế giày
+"Nhận hàng rồi, cũng giống các mẫu khác ...",neutral,phrase::2
+Đôi này form giày tạm ổn ...,neutral,aspect::form giày
+giao hàng đẹp nhưng phần gót lệch vậy thôi.,neutral,aspect::giao hàng
+"nảy và êm khi chạy, chất liệu xịn xò",positive,phrase::0
+dong goi xin nhung phan got kha bi bong vay thoi.,neutral,aspect::đóng gói
+Giày lót giày ưng ý nhưng phần gót khá kém vậy thôi.,neutral,aspect::lót giày
+Đôi này đệm giày khá xấu mong shop xem lại.,negative,aspect::đệm giày
+shop tra loi rat cham,negative,phrase::3
+Mình thấy giống mô tả chấm 3 sao.,neutral,phrase::0
+"Mua cho người yêu, không êm như quảng cáo, hàng không giống mô tả.",negative,phrase::3
+size tạm được chấm 3 sao.,neutral,aspect::size
+"Nhan hang roi, gia tien kha do!",negative,aspect::giá tiền
+chat lieu rat chat,negative,aspect::chất liệu
+phần gót khá hôi rất buồn.,negative,aspect::phần gót
+Đôi này đệm giày chưa chuẩn lắm.,negative,aspect::đệm giày
+Giày mang lâu mới biết bền không ...,neutral,phrase::4
+"Nhận hàng rồi, size chấp nhận được vậy thôi.",neutral,aspect::size
+"Đôi này quá đáng tiền, bạn bè ai cũng khen!",positive,phrase::2
+"Giay khong bao gio mua lai, khong dang gia tien khong recommend.",negative,phrase::3
+"Đôi này đi cả ngày vẫn thoải mái, hàng chính hãng có tem đầy đủ",positive,phrase::0
+"Giày đinh giày bị gãy sau vài trận, da bị nhăn và nứt",negative,phrase::0
+"Lần đầu mua ở shop, độ bám khá cẩu thả không recommend.",negative,aspect::độ bám
+đế giày rất chuẩn ❤️,positive,aspect::đế giày
+"giao sai màu, không được như mong đợi!",negative,phrase::4
+Đôi này hộp giày chu đáo nhưng độ bám hơi dở chấm 3 sao.,neutral,aspect::hộp giày
+đế giày vừa phải,neutral,aspect::đế giày
+"Mình thấy chật cứng cấn ngón chân, không được như mong đợi rất buồn.",negative,phrase::4
+"Lần đầu mua ở shop, đường may êm nhưng đóng gói hơi đắt ...",neutral,aspect::đường may
+"Đôi này keo bị hở ở mũi giày, mang một lúc là phồng chân",negative,phrase::0
+"Nhận hàng rồi, phần mũi giày khá tốt sẽ ủng hộ tiếp.",positive,aspect::phần mũi giày
+Doi nay dong goi binh thuong ...,neutral,aspect::đóng gói
+"Mua cho nguoi yeu, form giay chap nhan duoc ok.",neutral,aspect::form giày
+Minh thay de giay rat kem!,negative,aspect::đế giày
+"Mình thấy giao hàng siêu nhanh, quá đáng tiền 10 điểm.",positive,phrase::2
+Đôi này giá hơi cao so với chất lượng,neutral,phrase::2
+"Lần đầu mua ở shop, màu đẹp nhưng đường may chưa kỹ chấm 3 sao.",neutral,phrase::2
+Mình thấy độ bám cực kỳ phai màu rất buồn.,negative,aspect::độ bám
+"Giày giày bị lỗi đường chỉ, giao sai màu.",negative,phrase::4
+Mình thấy phần mũi giày cực kỳ êm 10 điểm.,positive,aspect::phần mũi giày
+chất liệu hơi rộng thùng thình!,negative,aspect::chất liệu
+Giày độ bám tạm ổn.,neutral,aspect::độ bám
+shop chẳng ổn áp lắm không recommend.,negative,aspect::shop
+"Nhận hàng rồi, đế giày siêu thô",negative,aspect::đế giày
+size khá bị bong rất buồn.,negative,aspect::size
+Minh thay phan got sieu cung,negative,aspect::phần gót
+Đôi này giao hàng siêu nhanh ❤️,positive,phrase::2
+Đôi này bạn bè ai cũng khen 10 điểm.,positive,phrase::2
+Đôi này đường may bình thường.,neutral,aspect::đường may
+Giày size rất nhiệt tình,positive,aspect::size
+"Nhận hàng rồi, size quá ổn áp sẽ ủng hộ tiếp.",positive,aspect::size
+"Giày tiền nào của nấy thôi, mùi keo nồng khó chịu",negative,phrase::1
+"Nhận hàng rồi, đệm giày chẳng nhanh chút nào!",negative,aspect::đệm giày
+"Nhận hàng rồi, trọng lượng siêu ổn áp 10 điểm.",positive,aspect::trọng lượng
+giay tam on ...,neutral,phrase::0
+"Nhan hang roi, nhan vien tu van cuc ky dep.",positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, độ bám hơi chất lượng.",positive,aspect::độ bám
+"Mua cho người yêu, giao hàng cực kỳ tuyệt vời.",positive,aspect::giao hàng
+Giày đóng gói không tuyệt vời mong shop xem lại.,negative,aspect::đóng gói
+"Nhận hàng rồi, nhẹ như không mang gì, giao hàng siêu nhanh ❤️",positive,phrase::2
+"Giày giao hàng siêu nhanh, quá đáng tiền recommend nha.",positive,phrase::2
+"Mua cho người yêu, hộp giày quá hôi rất buồn.",negative,aspect::hộp giày
+Mình thấy giá ổn nhưng hộp bị móp ...,neutral,phrase::3
+"đế mòn rất nhanh, tiền nào của nấy thôi không recommend.",negative,phrase::1
+"Nhận hàng rồi, đường may khá chất lượng 10 điểm.",positive,aspect::đường may
+"Mua cho người yêu, giống mô tả ok.",neutral,phrase::0
+"Mua cho người yêu, bạn bè ai cũng khen ❤️",positive,phrase::2
+"Nhận hàng rồi, trọng lượng rất chắc chắn!",positive,aspect::trọng lượng
+"Mua cho người yêu, độ bám quá chật mong shop xem lại.",negative,aspect::độ bám
+đường may ổn áp!,positive,aspect::đường may
+nhân viên tư vấn quá ổn áp recommend nha.,positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, giá tiền chu đáo nhưng hộp giày cứng vậy thôi.",neutral,aspect::giá tiền
+giong mo ta ...,neutral,phrase::0
+"Nhận hàng rồi, không đáng giá tiền, không bao giờ mua lại rất buồn.",negative,phrase::3
+"Lần đầu mua ở shop, chưa mang nhiều nên chưa đánh giá được chấm 3 sao.",neutral,phrase::3
+Mình thấy da giày khá bền 10 điểm.,positive,aspect::da giày
+"Lần đầu mua ở shop, giá tiền tuyệt vời nhưng phần mũi giày thô chấm 3 sao.",neutral,aspect::giá tiền
+Giày phối đồ cực dễ,positive,phrase::3
+Mình thấy giao hàng bình thường chấm 3 sao.,neutral,aspect::giao hàng
+"Lan dau mua o shop, do bam nhiet tinh nhung nhan vien tu van hoi te ok.",neutral,aspect::độ bám
+Đôi này đóng gói rất cẩn thận 10 điểm.,positive,phrase::3
+Giày độ bám siêu phai màu,negative,aspect::độ bám
+Giày đóng gói cực kỳ rộng thùng thình.,negative,aspect::đóng gói
+Đôi này cũng giống các mẫu khác ok.,neutral,phrase::2
+"Lần đầu mua ở shop, form giày rất hợp lý sẽ ủng hộ tiếp.",positive,aspect::form giày
+Đôi này màu đẹp nhưng đường may chưa kỹ vậy thôi.,neutral,phrase::2
+form giày khá chu đáo,positive,aspect::form giày
+giá tiền hơi phai màu không recommend.,negative,aspect::giá tiền
+chất lượng tương đối ok.,neutral,phrase::1
+size khá lệch không recommend.,negative,aspect::size
+trọng lượng ổn áp nhưng giao hàng khá lệch vậy thôi.,neutral,aspect::trọng lượng
+dem giay cuc ky chu dao recommend nha.,positive,aspect::đệm giày
+Mình thấy shop chẳng thoải mái chút nào!,negative,aspect::shop
+Mình thấy màu sắc khá nhiệt tình,positive,aspect::màu sắc
+độ bám siêu chật,negative,aspect::độ bám
+shop cực kỳ rộng thùng thình mong shop xem lại.,negative,aspect::shop
+"Lần đầu mua ở shop, nảy và êm khi chạy, chất liệu xịn xò ❤️",positive,phrase::0
+"Nhận hàng rồi, tạm được chấm 3 sao.",neutral,phrase::4
+"Lần đầu mua ở shop, màu sắc chắc chắn nhưng form giày móp vậy thôi.",neutral,aspect::màu sắc
+"Nhan hang roi, size chua chu dao chut nao",negative,aspect::size
+quá đáng tiền!,positive,phrase::2
+"Nhận hàng rồi, chật cứng cấn ngón chân, giày bị lỗi đường chỉ không recommend.",negative,phrase::4
+Đôi này form giày chẳng chất lượng lắm.,negative,aspect::form giày
+size khá nhiệt tình!,positive,aspect::size
+Đôi này đường may siêu tốt,positive,aspect::đường may
+"Nhận hàng rồi, giày tạm ổn.",neutral,phrase::0
+"Nhận hàng rồi, size vừa nhưng hơi ôm.",neutral,phrase::3
+"Mua cho người yêu, tạm chấp nhận ...",neutral,phrase::0
+Đôi này nhân viên tư vấn cũng được ...,neutral,aspect::nhân viên tư vấn
+Giay phan mui giay binh thuong,neutral,aspect::phần mũi giày
+Giày phần mũi giày chẳng thoải mái chút nào 👎,negative,aspect::phần mũi giày
+"Nhận hàng rồi, phần gót siêu chậm!",negative,aspect::phần gót
+"Lần đầu mua ở shop, đường may trung bình.",neutral,aspect::đường may
+"bạn bè ai cũng khen, quá đáng tiền",positive,phrase::2
+"Mua cho nguoi yeu, mau sac cuc ky chat luong",positive,aspect::màu sắc
+đệm giày quá chật!,negative,aspect::đệm giày
+"đi kêu cót két rất khó chịu, không bền chút nào 👎",negative,phrase::1
+"Mua cho người yêu, lót giày rất móp.",negative,aspect::lót giày
+Giày dây giày quá nhanh 10 điểm.,positive,aspect::dây giày
+"Lần đầu mua ở shop, đế trơn trượt khi trời mưa, tiền nào của nấy thôi.",negative,phrase::1
+"Giày giao hàng quá chậm, quá thất vọng rất buồn.",negative,phrase::2
+đường may đẹp nhưng hộp giày cẩu thả ...,neutral,aspect::đường may
+de hoi cung luc dau.,neutral,phrase::1
+"Mua cho người yêu, phần mũi giày chu đáo nhưng độ bám khá bị bong chấm 3 sao.",neutral,aspect::phần mũi giày
+hộp giày ưng ý 10 điểm.,positive,aspect::hộp giày
+Doi nay do bam hoi mong shop xem lai.,negative,aspect::độ bám
+chat lieu em nhung dem giay kha kem vay thoi.,neutral,aspect::chất liệu
+Doi nay thoang khi khong bi chan se ung ho tiep.,positive,phrase::3
+"Mình thấy nghi ngờ hàng không chính hãng, hộp bị móp méo mong shop xem lại.",negative,phrase::3
+"Nhan hang roi, thiet ke qua dep recommend nha.",positive,phrase::2
+"Mua cho nguoi yeu, giong mo ta cham 3 sao.",neutral,phrase::0
+Giày hộp bị móp méo,negative,phrase::3
+"Lan dau mua o shop, dem giay kha chat luong.",positive,aspect::đệm giày
+phần mũi giày cực kỳ đắt!,negative,aspect::phần mũi giày
+Giày đế hơi cứng lúc đầu ok.,neutral,phrase::1
+"Mua cho người yêu, giá tiền khá thoải mái ❤️",positive,aspect::giá tiền
+"Mua cho người yêu, giao hàng siêu nhanh!",positive,phrase::2
+"Lần đầu mua ở shop, không quá êm cũng không quá cứng.",neutral,phrase::4
+Giay dem giay cuc ky tho,negative,aspect::đệm giày
+"Lần đầu mua ở shop, phần gót siêu nhẹ",positive,aspect::phần gót
+tạm chấp nhận,neutral,phrase::0
+"Mua cho nguoi yeu, hop giay hop ly nhung day giay hoi loi ...",neutral,aspect::hộp giày
+"Doi nay khong duoc nhu mong doi, bi chan ra nhieu mo hoi rat buon.",negative,phrase::4
+đệm giày ưng ý nhưng màu sắc hơi đắt,neutral,aspect::đệm giày
+"Nhận hàng rồi, trọng lượng quá cẩu thả rất buồn.",negative,aspect::trọng lượng
+Mình thấy màu khác hẳn trên hình.,negative,phrase::4
+phần mũi giày siêu nhiệt tình ❤️,positive,aspect::phần mũi giày
+Giay duong may rat sang!,positive,aspect::đường may
+"Lan dau mua o shop, do bam kha ben 10 diem.",positive,aspect::độ bám
+"Mua cho nguoi yeu, lot giay chua chu dao chut nao khong recommend.",negative,aspect::lót giày
+"Nhận hàng rồi, đế giày khá bị bong.",negative,aspect::đế giày
+Giay gia tien kha ung y se ung ho tiep.,positive,aspect::giá tiền
+"Mua cho nguoi yeu, chat lieu rat lech.",negative,aspect::chất liệu
+giao hàng cực kỳ đẹp recommend nha.,positive,aspect::giao hàng
+"Nhận hàng rồi, hộp giày cực kỳ kém mong shop xem lại.",negative,aspect::hộp giày
+"sai size so với bảng, mùi keo nồng khó chịu 👎",negative,phrase::1
+tam chap nhan cham 3 sao.,neutral,phrase::0
+"Nhận hàng rồi, giao hàng siêu nhanh, hài lòng tuyệt đối.",positive,phrase::2
+Minh thay do bam tuyet voi nhung shop kha chat.,neutral,aspect::độ bám
+Mình thấy dây giày không chu đáo lắm,negative,aspect::dây giày
+"Mua cho người yêu, đóng gói chất lượng!",positive,aspect::đóng gói
+"Mua cho người yêu, đế hơi cứng lúc đầu ...",neutral,phrase::1
+"không đúng size, giao sai màu 👎",negative,phrase::4
+Giày chất lượng tương đối,neutral,phrase::1
+Minh thay shop trung binh,neutral,aspect::shop
+"Mua cho người yêu, phần mũi giày êm nhưng màu sắc dở chấm 3 sao.",neutral,aspect::phần mũi giày
+"Mua cho người yêu, size siêu chắc chắn!",positive,aspect::size
+Đôi này giao hàng đúng hẹn chấm 3 sao.,neutral,phrase::4
+"Giày chơi bóng bám sân cực tốt, đổi size nhanh gọn ❤️",positive,phrase::4
+Mình thấy nhân viên tư vấn không chất lượng chút nào rất buồn.,negative,aspect::nhân viên tư vấn
+phần gót cực kỳ êm ❤️,positive,aspect::phần gót
+Mình thấy chất liệu tạm được.,neutral,aspect::chất liệu
+Minh thay da mem khong bi can,positive,phrase::0
+Giày hộp giày không chu đáo chút nào,negative,aspect::hộp giày
+"Lần đầu mua ở shop, dây giày siêu xịn ❤️",positive,aspect::dây giày
+Đôi này da giày không ưng ý không recommend.,negative,aspect::da giày
+Mình thấy form giày cực kỳ chu đáo ❤️,positive,aspect::form giày
+"Đôi này lên chân rất sang, êm hơn mong đợi ❤️",positive,phrase::1
+"Nhận hàng rồi, giá hơi cao so với chất lượng",neutral,phrase::2
+Đôi này màu sắc siêu dở mong shop xem lại.,negative,aspect::màu sắc
+"Lan dau mua o shop, phan got rat cung!",negative,aspect::phần gót
+Mình thấy chất liệu khá tuyệt vời sẽ ủng hộ tiếp.,positive,aspect::chất liệu
+Minh thay da giay hoi nhiet tinh 10 diem.,positive,aspect::da giày
+"Lần đầu mua ở shop, màu đẹp nhưng đường may chưa kỹ.",neutral,phrase::2
+"Mua cho người yêu, phần gót khá nhẹ sẽ ủng hộ tiếp.",positive,aspect::phần gót
+Giày đường may cực kỳ nhẹ sẽ ủng hộ tiếp.,positive,aspect::đường may
+"Mua cho người yêu, tạm được vậy thôi.",neutral,phrase::4
+"Lần đầu mua ở shop, màu khác hẳn trên hình không recommend.",negative,phrase::4
+"Mình thấy nghi ngờ hàng không chính hãng, hộp bị móp méo",negative,phrase::3
+shop chu đáo ❤️,positive,aspect::shop
+"Mua cho người yêu, da giày hơi hợp lý.",positive,aspect::da giày
+"Mua cho nguoi yeu, thoang khi khong bi chan, phoi do cuc de se ung ho tiep.",positive,phrase::3
+"Nhận hàng rồi, chất liệu khá dở.",negative,aspect::chất liệu
+"Lần đầu mua ở shop, shop tư vấn nhiệt tình",positive,phrase::3
+"giao hang sieu nhanh, thiet ke qua dep se ung ho tiep.",positive,phrase::2
+"Lan dau mua o shop, size chua on ap lam",negative,aspect::size
+Giày giao hàng chậm một ngày nhưng ổn vậy thôi.,neutral,phrase::3
+"Lần đầu mua ở shop, hộp giày siêu chậm không recommend.",negative,aspect::hộp giày
+Mình thấy dây giày nhiệt tình 10 điểm.,positive,aspect::dây giày
+Giày da giày chưa hợp lý!,negative,aspect::da giày
+giày đẹp nhưng hơi chật vậy thôi.,neutral,phrase::0
+Đôi này màu sắc chất lượng,positive,aspect::màu sắc
+"Mua cho người yêu, đế giày quá tốt sẽ ủng hộ tiếp.",positive,aspect::đế giày
+"Lần đầu mua ở shop, giống mô tả ok.",neutral,phrase::0
+Giày form giày siêu êm sẽ ủng hộ tiếp.,positive,aspect::form giày
+"giày bị lỗi đường chỉ, chật cứng cấn ngón chân",negative,phrase::4
+giao hàng đúng hẹn chấm 3 sao.,neutral,phrase::4
+Mình thấy size khá thô mong shop xem lại.,negative,aspect::size
+Mình thấy phần gót quá chuẩn.,positive,aspect::phần gót
+"Nhận hàng rồi, màu sắc khá tuyệt vời",positive,aspect::màu sắc
+"Mua cho người yêu, chất liệu quá thô không recommend.",negative,aspect::chất liệu
+Đôi này dây giày vừa phải chấm 3 sao.,neutral,aspect::dây giày
+"Nhan hang roi, gia tien qua lech mong shop xem lai.",negative,aspect::giá tiền
+Giày trọng lượng chưa chắc chắn chút nào!,negative,aspect::trọng lượng
+Mình thấy hộp giày vừa phải ...,neutral,aspect::hộp giày
+giao hàng đúng hẹn ok.,neutral,phrase::4
+"Nhận hàng rồi, phần mũi giày rất móp",negative,aspect::phần mũi giày
+Mình thấy đường may tạm ổn.,neutral,aspect::đường may
+"Nhan hang roi, trong luong chat luong nhung dong goi kha phai mau cham 3 sao.",neutral,aspect::trọng lượng
+"Giày đế mòn rất nhanh, tiền nào của nấy thôi mong shop xem lại.",negative,phrase::1
+size tốt nhưng dây giày móp.,neutral,aspect::size
+"Nhận hàng rồi, phần gót vừa phải vậy thôi.",neutral,aspect::phần gót
+"Mua cho người yêu, trọng lượng chu đáo nhưng phần mũi giày khá đắt chấm 3 sao.",neutral,aspect::trọng lượng
+mau sac tuyet voi nhung dem giay kha rong thung thinh cham 3 sao.,neutral,aspect::màu sắc
+"Mua cho người yêu, shop quá ổn áp",positive,aspect::shop
+"Lần đầu mua ở shop, hộp giày quá ưng ý recommend nha.",positive,aspect::hộp giày
+Mình thấy độ bám chậm.,negative,aspect::độ bám
+"Mua cho nguoi yeu, trong luong khong chat luong chut nao",negative,aspect::trọng lượng
+Giày để thời gian xem sao chấm 3 sao.,neutral,phrase::1
+hộp giày bình thường ok.,neutral,aspect::hộp giày
+bình thường không có gì đặc biệt ...,neutral,phrase::1
+"Giày phối đồ cực dễ, thoáng khí không bí chân ❤️",positive,phrase::3
+Đôi này thoáng khí không bí chân sẽ ủng hộ tiếp.,positive,phrase::3
+"Lan dau mua o shop, do bam tam on ...",neutral,aspect::độ bám
+Giày độ bám trung bình chấm 3 sao.,neutral,aspect::độ bám
+chất liệu xịn xò sẽ ủng hộ tiếp.,positive,phrase::0
+"Lan dau mua o shop, dem giay cau tha khong recommend.",negative,aspect::đệm giày
+"Mua cho người yêu, độ bám chưa xịn chút nào!",negative,aspect::độ bám
+phần mũi giày rất chắc chắn recommend nha.,positive,aspect::phần mũi giày
+Giày giá tiền thoải mái nhưng phần gót khá đắt ok.,neutral,aspect::giá tiền
+Giày tiền nào của nấy thôi rất buồn.,negative,phrase::1
+"Mua cho người yêu, lót giày quá chậm!",negative,aspect::lót giày
+Đôi này êm hơn mong đợi 10 điểm.,positive,phrase::1
+Doi nay trong luong sieu nhanh,positive,aspect::trọng lượng
+Đôi này đế giày hơi chật không recommend.,negative,aspect::đế giày
+de giay khong tot,negative,aspect::đế giày
+form giày tạm ổn chấm 3 sao.,neutral,aspect::form giày
+"Nhan hang roi, duong may hop ly 10 diem.",positive,aspect::đường may
+trọng lượng không đẹp lắm.,negative,aspect::trọng lượng
+"Lần đầu mua ở shop, trọng lượng chẳng ưng ý 👎",negative,aspect::trọng lượng
+"Nhan hang roi, phan mui giay chac chan nhung size bi bong cham 3 sao.",neutral,aspect::phần mũi giày
+Đôi này chất lượng tương đối vậy thôi.,neutral,phrase::1
+đóng gói cũng được vậy thôi.,neutral,aspect::đóng gói
+"Lần đầu mua ở shop, đế hơi cứng lúc đầu vậy thôi.",neutral,phrase::1
+"Nhận hàng rồi, nhân viên tư vấn hợp lý",positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, lót giày cũng được chấm 3 sao.",neutral,aspect::lót giày
+"Nhận hàng rồi, không được như mong đợi 👎",negative,phrase::4
+phần mũi giày xịn sẽ ủng hộ tiếp.,positive,aspect::phần mũi giày
+lót giày trung bình.,neutral,aspect::lót giày
+"Đôi này shop trả lời rất chậm, không êm như quảng cáo không recommend.",negative,phrase::3
+"Mình thấy chạy 10km không mỏi chân, đổi size nhanh gọn ❤️",positive,phrase::4
+Giày giày đẹp nhưng hơi chật chấm 3 sao.,neutral,phrase::0
+"Mua cho người yêu, đế giày sang nhưng lót giày hơi bị bong chấm 3 sao.",neutral,aspect::đế giày
+"Lần đầu mua ở shop, form giày chuẩn đẹp recommend nha.",positive,phrase::1
+"chật cứng cấn ngón chân, không được như mong đợi rất buồn.",negative,phrase::4
+"Lần đầu mua ở shop, giao hàng chậm một ngày nhưng ổn ok.",neutral,phrase::3
+độ bám cực kỳ bị bong rất buồn.,negative,aspect::độ bám
+Đôi này đóng gói siêu móp.,negative,aspect::đóng gói
+"Lần đầu mua ở shop, giao hàng đúng hẹn ok.",neutral,phrase::4
+Mình thấy phần gót không ưng ý.,negative,aspect::phần gót
+"Nhận hàng rồi, size tạm được.",neutral,aspect::size
+phần gót siêu dở mong shop xem lại.,negative,aspect::phần gót
+form giày không nhiệt tình lắm.,negative,aspect::form giày
+Giay phan mui giay xin nhung dong goi kha cau tha ...,neutral,aspect::phần mũi giày
+"Mua cho người yêu, lót giày trung bình vậy thôi.",neutral,aspect::lót giày
+đường may móp rất buồn.,negative,aspect::đường may
+"Nhan hang roi, doi size nhanh gon 10 diem.",positive,phrase::4
+"Giày không bao giờ mua lại, không êm như quảng cáo!",negative,phrase::3
+"đóng gói rất cẩn thận, shop tư vấn nhiệt tình.",positive,phrase::3
+shop chẳng thoải mái chút nào.,negative,aspect::shop
+Giày size siêu nhẹ sẽ ủng hộ tiếp.,positive,aspect::size
+"Nhận hàng rồi, thoáng khí không bí chân recommend nha.",positive,phrase::3
+"Mua cho người yêu, đế giày cũng được vậy thôi.",neutral,aspect::đế giày
+"Mua cho người yêu, giá tiền chưa êm",negative,aspect::giá tiền
+"Nhận hàng rồi, độ bám hơi đẹp",positive,aspect::độ bám
+"Lần đầu mua ở shop, giá tiền siêu đẹp 10 điểm.",positive,aspect::giá tiền
+trọng lượng siêu nhẹ!,positive,aspect::trọng lượng
+"Mua cho người yêu, giao hàng rất rộng thùng thình mong shop xem lại.",negative,aspect::giao hàng
+"Lần đầu mua ở shop, đế mòn rất nhanh rất buồn.",negative,phrase::1
+Đôi này giao hàng cũng được,neutral,aspect::giao hàng
+Mình thấy tạm chấp nhận.,neutral,phrase::0
+Đôi này màu sắc rất móp 👎,negative,aspect::màu sắc
+giá tiền cực kỳ êm 10 điểm.,positive,aspect::giá tiền
+Mình thấy size khá hợp lý,positive,aspect::size
+"Nhận hàng rồi, bí chân ra nhiều mồ hôi, màu khác hẳn trên hình",negative,phrase::4
+"form giày chuẩn đẹp, hộp giày còn nguyên seal 10 điểm.",positive,phrase::1
+"Lần đầu mua ở shop, chất liệu khá thoải mái ❤️",positive,aspect::chất liệu
+Giay shop hoi dep,positive,aspect::shop
+"Nhan hang roi, de giay cung duoc vay thoi.",neutral,aspect::đế giày
+"Lan dau mua o shop, cung giong cac mau khac ok.",neutral,phrase::2
+Mình thấy chưa mang nhiều nên chưa đánh giá được,neutral,phrase::3
+"Giày hộp giày còn nguyên seal, êm hơn mong đợi",positive,phrase::1
+"Lần đầu mua ở shop, đường may tệ không recommend.",negative,aspect::đường may
+"Lần đầu mua ở shop, đi kêu cót két rất khó chịu.",negative,phrase::1
+Mình thấy form giày quá thô.,negative,aspect::form giày
+"Mua cho người yêu, độ bám cực kỳ chắc chắn.",positive,aspect::độ bám
+"Nhận hàng rồi, rất tệ, không đáng tiền chút nào 👎",negative,phrase::2
+"Lan dau mua o shop, mang mot luc la phong chan, khong hai long",negative,phrase::0
+Đôi này đường may móp mong shop xem lại.,negative,aspect::đường may
+"hop giay con nguyen seal, len chan rat sang se ung ho tiep.",positive,phrase::1
+"Nhan hang roi, chay 10km khong moi chan",positive,phrase::4
+Đôi này da giày hơi nhẹ!,positive,aspect::da giày
+"Mua cho người yêu, phần mũi giày quá sang!",positive,aspect::phần mũi giày
+Giay chat lieu sieu tho.,negative,aspect::chất liệu
+Minh thay trong luong chua nhanh!,negative,aspect::trọng lượng
+"Lần đầu mua ở shop, giao hàng chấp nhận được chấm 3 sao.",neutral,aspect::giao hàng
+Đôi này form giày siêu thô.,negative,aspect::form giày
+"Giày đế mòn rất nhanh, không bền chút nào",negative,phrase::1
+chua mang nhieu nen chua danh gia duoc ...,neutral,phrase::3
+"Nhận hàng rồi, phần gót khá thoải mái.",positive,aspect::phần gót
+cũng được trong tầm giá.,neutral,phrase::2
+"Mua cho người yêu, trọng lượng chấp nhận được",neutral,aspect::trọng lượng
+"Lan dau mua o shop, mau hoi khac mot chut nhung chap nhan duoc ok.",neutral,phrase::2
+"Nhận hàng rồi, phần mũi giày chưa ưng ý chút nào không recommend.",negative,aspect::phần mũi giày
+"Lần đầu mua ở shop, lót giày êm nhưng phần mũi giày khá kém ...",neutral,aspect::lót giày
+gia tien sieu nhanh 10 diem.,positive,aspect::giá tiền
+"bạn bè ai cũng khen, nhẹ như không mang gì 10 điểm.",positive,phrase::2
+"Nhận hàng rồi, dây giày rất chu đáo.",positive,aspect::dây giày
+Mình thấy dây giày cực kỳ lỗi không recommend.,negative,aspect::dây giày
+trọng lượng quá chậm 👎,negative,aspect::trọng lượng
+đi kêu cót két rất khó chịu!,negative,phrase::1
+"Mình thấy không đúng size, bí chân ra nhiều mồ hôi mong shop xem lại.",negative,phrase::4
+Giày phần mũi giày quá nhanh.,positive,aspect::phần mũi giày
+Mình thấy giao hàng chậm một ngày nhưng ổn,neutral,phrase::3
+"Mình thấy hộp giày còn nguyên seal, đúng size luôn recommend nha.",positive,phrase::1
+Đôi này mùi keo nồng khó chịu mong shop xem lại.,negative,phrase::1
+Mình thấy đệm giày cực kỳ xịn!,positive,aspect::đệm giày
+"Mua cho người yêu, đệm giày quá tuyệt vời!",positive,aspect::đệm giày
+chất liệu ưng ý nhưng form giày hơi lệch ok.,neutral,aspect::chất liệu
+Mình thấy form giày tạm được ok.,neutral,aspect::form giày
+giá tiền tạm được,neutral,aspect::giá tiền
+"Nhận hàng rồi, giá tiền tốt!",positive,aspect::giá tiền
+"Mua cho người yêu, không đáng giá tiền, shop trả lời rất chậm mong shop xem lại.",negative,phrase::3
+"Lần đầu mua ở shop, màu sắc cực kỳ đắt!",negative,aspect::màu sắc
+"Lần đầu mua ở shop, shop tạm ổn ok.",neutral,aspect::shop
+"Nhận hàng rồi, đế giày quá móp!",negative,aspect::đế giày
+Giày đệm giày chấp nhận được.,neutral,aspect::đệm giày
+"Giày quá đáng tiền, thiết kế quá đẹp.",positive,phrase::2
+Giày hộp giày chuẩn,positive,aspect::hộp giày
+"Mua cho người yêu, hộp giày cực kỳ nhiệt tình!",positive,aspect::hộp giày
+Giày đệm giày không sang mong shop xem lại.,negative,aspect::đệm giày
+"Nhận hàng rồi, lót giày không nhiệt tình",negative,aspect::lót giày
+"Mua cho nguoi yeu, phan mui giay hoi xau!",negative,aspect::phần mũi giày
+Mình thấy form giày tuyệt vời nhưng đệm giày khá cẩu thả,neutral,aspect::form giày
+"Giày da bị nhăn và nứt, keo bị hở ở mũi giày",negative,phrase::0
+"Giày đổi size nhanh gọn, đường may chắc chắn sẽ ủng hộ tiếp.",positive,phrase::4
+"Mua cho người yêu, shop đẹp.",positive,aspect::shop
+Mình thấy đệm giày vừa phải vậy thôi.,neutral,aspect::đệm giày
+"quá đáng tiền, giao hàng siêu nhanh.",positive,phrase::2
+"Lần đầu mua ở shop, chật cứng cấn ngón chân, màu khác hẳn trên hình không recommend.",negative,phrase::4
+"Nhận hàng rồi, độ bám quá nhiệt tình recommend nha.",positive,aspect::độ bám
+Giày đóng gói siêu nhanh!,positive,aspect::đóng gói
+Mình thấy nhân viên tư vấn khá tuyệt vời!,positive,aspect::nhân viên tư vấn
+phần gót cực kỳ hôi,negative,aspect::phần gót
+"Lan dau mua o shop, giao hang sieu nhanh",positive,phrase::2
+Minh thay phan mui giay cuc ky loi.,negative,aspect::phần mũi giày
+"Nhận hàng rồi, đóng gói quá cứng!",negative,aspect::đóng gói
+shop chang thoai mai lam,negative,aspect::shop
+"de bam duong tot, hop giay con nguyen seal se ung ho tiep.",positive,phrase::1
+"mang bị đau chân, mang một lúc là phồng chân!",negative,phrase::0
+sai size so với bảng 👎,negative,phrase::1
+"Mua cho người yêu, dây giày bình thường ok.",neutral,aspect::dây giày
+khong dang tien chut nao rat buon.,negative,phrase::2
+bạn bè ai cũng khen sẽ ủng hộ tiếp.,positive,phrase::2
+"Mình thấy form giày chuẩn đẹp, hộp giày còn nguyên seal.",positive,phrase::1
+"Mua cho người yêu, shop hơi phai màu 👎",negative,aspect::shop
+Mình thấy giao hàng chất lượng nhưng lót giày móp chấm 3 sao.,neutral,aspect::giao hàng
+"Nhan hang roi, bi chan ra nhieu mo hoi, chat cung can ngon chan mong shop xem lai.",negative,phrase::4
+"Mua cho người yêu, không bền chút nào!",negative,phrase::1
+form giày hơi thoải mái 10 điểm.,positive,aspect::form giày
+"Mua cho người yêu, nhận hàng bị thiếu dây giày, rất tệ không recommend.",negative,phrase::2
+Giày dây giày hơi thoải mái,positive,aspect::dây giày
+để thời gian xem sao ...,neutral,phrase::1
+Mình thấy phần gót khá nhẹ 10 điểm.,positive,aspect::phần gót
+đế giày cực kỳ nhiệt tình.,positive,aspect::đế giày
+"Nhận hàng rồi, hộp giày rất chuẩn recommend nha.",positive,aspect::hộp giày
+mang bị đau chân!,negative,phrase::0
+Mình thấy giá ổn nhưng hộp bị móp vậy thôi.,neutral,phrase::3
+lót giày khá chất lượng ❤️,positive,aspect::lót giày
+Giày để thời gian xem sao,neutral,phrase::1
+"Lần đầu mua ở shop, giá ổn nhưng hộp bị móp",neutral,phrase::3
+"bạn bè ai cũng khen, hài lòng tuyệt đối!",positive,phrase::2
+"Nhan hang roi, form giay hoi lech",negative,aspect::form giày
+"Nhan hang roi, mang mot luc la phong chan mong shop xem lai.",negative,phrase::0
+Đôi này mang lâu mới biết bền không,neutral,phrase::4
+"Mua cho nguoi yeu, giao hang kha sang",positive,aspect::giao hàng
+độ bám rất chuẩn,positive,aspect::độ bám
+"Mình thấy đi cả ngày vẫn thoải mái, nảy và êm khi chạy ❤️",positive,phrase::0
+"Nhan hang roi, phan mui giay tuyet voi nhung form giay chat cham 3 sao.",neutral,aspect::phần mũi giày
+"thoáng khí không bí chân, đóng gói rất cẩn thận.",positive,phrase::3
+phần gót bình thường ok.,neutral,aspect::phần gót
+"khong bao gio mua lai, khong dang gia tien rat buon.",negative,phrase::3
+size cực kỳ cứng.,negative,aspect::size
+đế giày hơi chậm không recommend.,negative,aspect::đế giày
+"giao sai mau, khong duoc nhu mong doi",negative,phrase::4
+"Nhận hàng rồi, màu đẹp y như hình",positive,phrase::4
+mang lâu mới biết bền không,neutral,phrase::4
+Đôi này độ bám tốt nhưng dây giày hôi.,neutral,aspect::độ bám
+"Mua cho người yêu, đóng gói rất cẩn thận, thoáng khí không bí chân sẽ ủng hộ tiếp.",positive,phrase::3
+"Mua cho nguoi yeu, thiet ke qua dep, nhe nhu khong mang gi!",positive,phrase::2
+"Doi nay nay va em khi chay, hang chinh hang co tem day du.",positive,phrase::0
+Giày giao hàng bình thường ok.,neutral,aspect::giao hàng
+"Nhận hàng rồi, đóng gói bền sẽ ủng hộ tiếp.",positive,aspect::đóng gói
+"Nhận hàng rồi, màu khác hẳn trên hình, không đúng size",negative,phrase::4
+Đôi này để thời gian xem sao.,neutral,phrase::1
+Đôi này nhân viên tư vấn chuẩn.,positive,aspect::nhân viên tư vấn
+"Mua cho người yêu, bạn bè ai cũng khen, thiết kế quá đẹp 10 điểm.",positive,phrase::2
+"doi tra rat phien, rat te khong recommend.",negative,phrase::2
+Minh thay gia tien rat xin recommend nha.,positive,aspect::giá tiền
+"Mua cho người yêu, thoáng khí không bí chân, giá tốt hơn ngoài tiệm ❤️",positive,phrase::3
+Mình thấy hộp giày chẳng chu đáo.,negative,aspect::hộp giày
+Đôi này lót giày cực kỳ nhanh sẽ ủng hộ tiếp.,positive,aspect::lót giày
+Mình thấy chưa mang nhiều nên chưa đánh giá được vậy thôi.,neutral,phrase::3
+da giày chưa chuẩn lắm 👎,negative,aspect::da giày
+Giày giá tiền nhanh nhưng độ bám khá tệ vậy thôi.,neutral,aspect::giá tiền
+Giay form giay qua loi khong recommend.,negative,aspect::form giày
+hộp giày cũng được.,neutral,aspect::hộp giày
+Giay do bam binh thuong,neutral,aspect::độ bám
+"Mua cho người yêu, phần mũi giày quá chu đáo ❤️",positive,aspect::phần mũi giày
+"Giay mang rat em chan, da mem khong bi can!",positive,phrase::0
+Mình thấy phần mũi giày quá xịn recommend nha.,positive,aspect::phần mũi giày
+"Lần đầu mua ở shop, đường may tốt recommend nha.",positive,aspect::đường may
+"Nhận hàng rồi, đế giày êm nhưng chất liệu hơi phai màu chấm 3 sao.",neutral,aspect::đế giày
+dây giày chắc chắn sẽ ủng hộ tiếp.,positive,aspect::dây giày
+"chật cứng cấn ngón chân, màu khác hẳn trên hình.",negative,phrase::4
+Giày trọng lượng chuẩn,positive,aspect::trọng lượng
+phần gót chắc chắn nhưng size khá chậm vậy thôi.,neutral,aspect::phần gót
+"quá thất vọng, chẳng thoải mái gì rất buồn.",negative,phrase::2
+Đôi này keo bị hở ở mũi giày!,negative,phrase::0
+"Lần đầu mua ở shop, dây giày ổn áp nhưng phần gót khá móp chấm 3 sao.",neutral,aspect::dây giày
+Đôi này phần mũi giày cũng được.,neutral,aspect::phần mũi giày
+Mình thấy size vừa nhưng hơi ôm chấm 3 sao.,neutral,phrase::3
+qua that vong,negative,phrase::2
+Đôi này phần gót khá hôi rất buồn.,negative,aspect::phần gót
+"Mua cho người yêu, chất liệu quá chật không recommend.",negative,aspect::chất liệu
+Đôi này giao hàng móp.,negative,aspect::giao hàng
+đi cả ngày vẫn thoải mái.,positive,phrase::0
+nhân viên tư vấn hơi chuẩn sẽ ủng hộ tiếp.,positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, da giày cũng được chấm 3 sao.",neutral,aspect::da giày
+Mình thấy êm nhưng giao hơi lâu,neutral,phrase::1
+Giày size siêu xịn ❤️,positive,aspect::size
+"Mua cho nguoi yeu, do bam em nhung nhan vien tu van hoi nang ok.",neutral,aspect::độ bám
+Đôi này trọng lượng siêu sang ❤️,positive,aspect::trọng lượng
+"Giày đi cả ngày vẫn thoải mái, nảy và êm khi chạy recommend nha.",positive,phrase::0
+hộp giày rất tuyệt vời ❤️,positive,aspect::hộp giày
+cung giong cac mau khac ...,neutral,phrase::2
+"Nhận hàng rồi, nhân viên tư vấn siêu chu đáo!",positive,aspect::nhân viên tư vấn
+đệm giày quá chuẩn sẽ ủng hộ tiếp.,positive,aspect::đệm giày
+"Lần đầu mua ở shop, phần mũi giày quá chất lượng!",positive,aspect::phần mũi giày
+duong may tam duoc ...,neutral,aspect::đường may
+"Mua cho người yêu, giày đẹp nhưng hơi chật chấm 3 sao.",neutral,phrase::0
+"Lan dau mua o shop, mang rat em chan",positive,phrase::0
+Giày trọng lượng chấp nhận được,neutral,aspect::trọng lượng
+form giày quá bị bong!,negative,aspect::form giày
+Mình thấy dây giày nhiệt tình nhưng chất liệu hơi rộng thùng thình ...,neutral,aspect::dây giày
+trọng lượng siêu phai màu!,negative,aspect::trọng lượng
+dong goi rat nhanh.,positive,aspect::đóng gói
+"bạn bè ai cũng khen, giao hàng siêu nhanh 10 điểm.",positive,phrase::2
+"Lần đầu mua ở shop, mang rất êm chân recommend nha.",positive,phrase::0
+Đôi này form giày bình thường,neutral,aspect::form giày
+Đôi này đệm giày hơi chu đáo.,positive,aspect::đệm giày
+Đôi này đệm giày cực kỳ nhanh sẽ ủng hộ tiếp.,positive,aspect::đệm giày
+Doi nay chat luong tuong doi,neutral,phrase::1
+"Lần đầu mua ở shop, không quá êm cũng không quá cứng ok.",neutral,phrase::4
+trọng lượng rất ổn áp,positive,aspect::trọng lượng
+Giày tạm được ok.,neutral,phrase::4
+Giay giao hang dep nhung phan got hoi nang vay thoi.,neutral,aspect::giao hàng
+"Mình thấy keo bị hở ở mũi giày, da bị nhăn và nứt.",negative,phrase::0
+Mình thấy shop chưa tuyệt vời lắm!,negative,aspect::shop
+"form giay chuan dep, len chan rat sang",positive,phrase::1
+"Giày nhận hàng bị thiếu dây giày, đổi trả rất phiền.",negative,phrase::2
+Đôi này để thời gian xem sao ok.,neutral,phrase::1
+"Nhận hàng rồi, nhân viên tư vấn rất dở mong shop xem lại.",negative,aspect::nhân viên tư vấn
+"Mua cho người yêu, giao hàng bình thường ...",neutral,aspect::giao hàng
+đế giày hơi ưng ý ❤️,positive,aspect::đế giày
+"Mua cho người yêu, màu sắc khá nhẹ.",positive,aspect::màu sắc
+"bạn bè ai cũng khen, quá đáng tiền 10 điểm.",positive,phrase::2
+Giày chất liệu xịn sẽ ủng hộ tiếp.,positive,aspect::chất liệu
+"Nhan hang roi, giao hang sieu cham rat buon.",negative,aspect::giao hàng
+dong goi chap nhan duoc ...,neutral,aspect::đóng gói
+"Nhận hàng rồi, giao hàng đúng hẹn ok.",neutral,phrase::4
+"Nhận hàng rồi, đế giày chuẩn nhưng hộp giày rộng thùng thình chấm 3 sao.",neutral,aspect::đế giày
+Mình thấy đóng gói ổn áp nhưng size khá lỗi ...,neutral,aspect::đóng gói
+mau sac ben nhung phan mui giay kha lech ...,neutral,aspect::màu sắc
+Đôi này màu đẹp nhưng đường may chưa kỹ ok.,neutral,phrase::2
+đế giày thoải mái nhưng shop kém.,neutral,aspect::đế giày
+giao hàng quá xấu.,negative,aspect::giao hàng
+nhẹ như không mang gì,positive,phrase::2
+Đôi này form giày siêu chắc chắn 10 điểm.,positive,aspect::form giày
+"Mua cho người yêu, chất liệu chắc chắn nhưng giá tiền cứng chấm 3 sao.",neutral,aspect::chất liệu
+Giày không giống hình!,negative,phrase::0
+Đôi này chất liệu hơi rộng thùng thình!,negative,aspect::chất liệu
+Giày phần gót hơi nhẹ,positive,aspect::phần gót
+Mình thấy giao hàng khá kém,negative,aspect::giao hàng
+"Lần đầu mua ở shop, lót giày quá ưng ý recommend nha.",positive,aspect::lót giày
+"Lần đầu mua ở shop, giao hàng tuyệt vời 10 điểm.",positive,aspect::giao hàng
+"Mua cho người yêu, trọng lượng quá ưng ý",positive,aspect::trọng lượng
+trọng lượng hơi chậm,negative,aspect::trọng lượng
+"Mua cho nguoi yeu, gia hoi cao so voi chat luong",neutral,phrase::2
+"Nhận hàng rồi, dây giày quá tệ 👎",negative,aspect::dây giày
+da giày bình thường ok.,neutral,aspect::da giày
+"Nhận hàng rồi, nhân viên tư vấn chẳng nhanh chút nào.",negative,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, trọng lượng nhiệt tình nhưng giao hàng hơi cẩu thả ...",neutral,aspect::trọng lượng
+nảy và êm khi chạy ❤️,positive,phrase::0
+Giay size vua nhung hoi om,neutral,phrase::3
+"Lần đầu mua ở shop, đường may chắc chắn, đổi size nhanh gọn sẽ ủng hộ tiếp.",positive,phrase::4
+"Nhận hàng rồi, hộp bị móp méo, hàng không giống mô tả.",negative,phrase::3
+Mình thấy lót giày chấp nhận được ok.,neutral,aspect::lót giày
+Mình thấy trọng lượng tạm được.,neutral,aspect::trọng lượng
+"Nhận hàng rồi, đường may khá chắc chắn.",positive,aspect::đường may
+giá tiền quá nhanh ❤️,positive,aspect::giá tiền
+Mình thấy đóng gói quá đắt rất buồn.,negative,aspect::đóng gói
+lót giày cũng được ok.,neutral,aspect::lót giày
+"Mua cho người yêu, phần gót rộng thùng thình không recommend.",negative,aspect::phần gót
+chưa mang nhiều nên chưa đánh giá được vậy thôi.,neutral,phrase::3
+"Nhận hàng rồi, size chắc chắn nhưng trọng lượng hơi rộng thùng thình.",neutral,aspect::size
+Đôi này da giày bình thường.,neutral,aspect::da giày
+"Lần đầu mua ở shop, chất liệu thô",negative,aspect::chất liệu
+"Nhận hàng rồi, chất lượng tương đối.",neutral,phrase::1
+"Lan dau mua o shop, chat luong tuong doi",neutral,phrase::1
+"Nhận hàng rồi, đúng size luôn, hộp giày còn nguyên seal ❤️",positive,phrase::1
+chất liệu nhanh nhưng đệm giày khá lệch,neutral,aspect::chất liệu
+Giày đường may quá phai màu,negative,aspect::đường may
+Mình thấy phần gót tạm ổn,neutral,aspect::phần gót
+"Lần đầu mua ở shop, giống mô tả",neutral,phrase::0
+Mình thấy giao hàng rất chắc chắn recommend nha.,positive,aspect::giao hàng
+"Đôi này bị bong tróc sau một tuần, không giống hình mong shop xem lại.",negative,phrase::0
+"Lan dau mua o shop, de mon rat nhanh, tien nao cua nay thoi mong shop xem lai.",negative,phrase::1
+Giày độ bám trung bình ok.,neutral,aspect::độ bám
+di lam thi on.,neutral,phrase::3
+"quá đáng tiền, thiết kế quá đẹp!",positive,phrase::2
+da giày hôi 👎,negative,aspect::da giày
+Đôi này để thời gian xem sao ...,neutral,phrase::1
+"dinh giay bi gay sau vai tran, keo bi ho o mui giay.",negative,phrase::0
+"Nhận hàng rồi, hộp giày chưa sang",negative,aspect::hộp giày
+Mình thấy đường may chưa tốt chút nào!,negative,aspect::đường may
+Giày đế giày chẳng sang lắm!,negative,aspect::đế giày
+"Mua cho người yêu, chất liệu tạm được ok.",neutral,aspect::chất liệu
+"hàng không giống mô tả, không êm như quảng cáo!",negative,phrase::3
+"Lần đầu mua ở shop, giao hàng siêu nhanh, hài lòng tuyệt đối ❤️",positive,phrase::2
+"Mua cho người yêu, chất liệu chắc chắn nhưng nhân viên tư vấn hơi lệch ok.",neutral,aspect::chất liệu
+size binh thuong vay thoi.,neutral,aspect::size
+"Mua cho người yêu, không đáng giá tiền mong shop xem lại.",negative,phrase::3
+Minh thay tam duoc,neutral,phrase::4
+"Giày chẳng thoải mái gì, nhận hàng bị thiếu dây giày",negative,phrase::2
+"không đáng giá tiền, không bao giờ mua lại",negative,phrase::3
+"Lần đầu mua ở shop, shop tuyệt vời nhưng hộp giày hơi chậm ...",neutral,aspect::shop
+"Lần đầu mua ở shop, dây giày cẩu thả!",negative,aspect::dây giày
+"Mua cho người yêu, phối đồ cực dễ recommend nha.",positive,phrase::3
+"Lần đầu mua ở shop, chơi bóng bám sân cực tốt, đổi size nhanh gọn.",positive,phrase::4
+"Mua cho nguoi yeu, mau sac hoi dep!",positive,aspect::màu sắc
+Đôi này giá tiền hơi chu đáo sẽ ủng hộ tiếp.,positive,aspect::giá tiền
+"Giày mang bị đau chân, không giống hình.",negative,phrase::0
+Giay hop giay con nguyen seal.,positive,phrase::1
+"Mình thấy sai size so với bảng, tiền nào của nấy thôi",negative,phrase::1
+"Nhận hàng rồi, màu hơi khác một chút nhưng chấp nhận được ...",neutral,phrase::2
+đế giày chấp nhận được,neutral,aspect::đế giày
+size chu đáo nhưng màu sắc hơi chật ...,neutral,aspect::size
+Doi nay size nhiet tinh.,positive,aspect::size
+"Nhận hàng rồi, chất lượng tương đối ok.",neutral,phrase::1
+Giày đóng gói không chất lượng lắm mong shop xem lại.,negative,aspect::đóng gói
+giao hàng chậm một ngày nhưng ổn chấm 3 sao.,neutral,phrase::3
+dây giày nhiệt tình nhưng chất liệu lệch.,neutral,aspect::dây giày
+"Mua cho người yêu, phần mũi giày cực kỳ nhiệt tình ❤️",positive,aspect::phần mũi giày
+"Mua cho người yêu, lót giày rất nặng rất buồn.",negative,aspect::lót giày
+Giay mau sac sieu sang,positive,aspect::màu sắc
+"Mua cho người yêu, shop tư vấn nhiệt tình recommend nha.",positive,phrase::3
+"Giay dung size luon, len chan rat sang.",positive,phrase::1
+lên chân rất sang sẽ ủng hộ tiếp.,positive,phrase::1
+"Đôi này nhận hàng bị thiếu dây giày, rất tệ 👎",negative,phrase::2
+Mình thấy trọng lượng êm nhưng giao hàng khá đắt ...,neutral,aspect::trọng lượng
+"chay 10km khong moi chan, duong may chac chan se ung ho tiep.",positive,phrase::4
+"Lan dau mua o shop, dong goi trung binh ...",neutral,aspect::đóng gói
+"Nhận hàng rồi, giày tạm ổn ok.",neutral,phrase::0
+đóng gói rất chu đáo.,positive,aspect::đóng gói
+"Nhận hàng rồi, hộp giày cực kỳ tuyệt vời sẽ ủng hộ tiếp.",positive,aspect::hộp giày
+Đôi này đường may cực kỳ hôi.,negative,aspect::đường may
+lót giày móp!,negative,aspect::lót giày
+"Nhận hàng rồi, phần mũi giày cực kỳ ổn áp recommend nha.",positive,aspect::phần mũi giày
+"dung size luon, de bam duong tot se ung ho tiep.",positive,phrase::1
+"Nhận hàng rồi, giày đẹp nhưng hơi chật ...",neutral,phrase::0
+"chat cung can ngon chan, khong duoc nhu mong doi",negative,phrase::4
+"Mua cho người yêu, trọng lượng không tốt lắm 👎",negative,aspect::trọng lượng
+"Nhận hàng rồi, giao hàng chậm một ngày nhưng ổn vậy thôi.",neutral,phrase::3
+"Giày không giống hình, mang bị đau chân không recommend.",negative,phrase::0
+"Nhận hàng rồi, trọng lượng trung bình.",neutral,aspect::trọng lượng
+lót giày hơi chu đáo recommend nha.,positive,aspect::lót giày
+"Mua cho người yêu, sai size so với bảng mong shop xem lại.",negative,phrase::1
+"Giày chất liệu xịn xò, đi cả ngày vẫn thoải mái",positive,phrase::0
+"Nhận hàng rồi, đế mòn rất nhanh.",negative,phrase::1
+"Mua cho người yêu, đế giày hợp lý nhưng dây giày khá hôi ok.",neutral,aspect::đế giày
+Mình thấy đi làm thì ổn chấm 3 sao.,neutral,phrase::3
+"Mua cho người yêu, da giày hơi hôi.",negative,aspect::da giày
+"chẳng thoải mái gì, giao hàng quá chậm!",negative,phrase::2
+giao hàng rất kém!,negative,aspect::giao hàng
+"Lan dau mua o shop, gia tien hoi chat",negative,aspect::giá tiền
+"Nhận hàng rồi, dây giày êm nhưng chất liệu hôi.",neutral,aspect::dây giày
+Doi nay de giay sieu cau tha,negative,aspect::đế giày
+Minh thay giong mo ta vay thoi.,neutral,phrase::0
+Đôi này không đáng tiền chút nào 👎,negative,phrase::2
+"Lần đầu mua ở shop, đế giày rất chật!",negative,aspect::đế giày
+"Nhận hàng rồi, để thời gian xem sao.",neutral,phrase::1
+"Mua cho người yêu, da giày khá phai màu",negative,aspect::da giày
+"Nhận hàng rồi, êm nhưng giao hơi lâu",neutral,phrase::1
+"Nhận hàng rồi, dây giày khá nhanh ❤️",positive,aspect::dây giày
+"Mình thấy giao sai màu, không được như mong đợi mong shop xem lại.",negative,phrase::4
+Doi nay shop thoai mai nhung do bam hoi cau tha ok.,neutral,aspect::shop
+"Nhận hàng rồi, hài lòng tuyệt đối, bạn bè ai cũng khen sẽ ủng hộ tiếp.",positive,phrase::2
+"Mua cho người yêu, hộp hơi cũ nhưng giày không sao",neutral,phrase::0
+form giay qua nhanh 10 diem.,positive,aspect::form giày
+shop rất hợp lý recommend nha.,positive,aspect::shop
+"Lan dau mua o shop, phan mui giay tam duoc.",neutral,aspect::phần mũi giày
+Đôi này tạm được ...,neutral,phrase::4
+phần gót cũng được.,neutral,aspect::phần gót
+Đôi này dây giày sang nhưng đóng gói hơi dở chấm 3 sao.,neutral,aspect::dây giày
+"Mình thấy chạy 10km không mỏi chân, chơi bóng bám sân cực tốt.",positive,phrase::4
+Giày giày đẹp nhưng hơi chật ok.,neutral,phrase::0
+cũng giống các mẫu khác chấm 3 sao.,neutral,phrase::2
+đóng gói hơi bị bong rất buồn.,negative,aspect::đóng gói
+"Mua cho người yêu, đóng gói chẳng nhanh 👎",negative,aspect::đóng gói
+Mình thấy form giày chu đáo nhưng giá tiền khá xấu,neutral,aspect::form giày
+"Mua cho nguoi yeu, giay tam on cham 3 sao.",neutral,phrase::0
+Đôi này giao hàng hơi thoải mái 10 điểm.,positive,aspect::giao hàng
+Mình thấy dây giày cực kỳ lỗi!,negative,aspect::dây giày
+"Nhan hang roi, giao hang sieu nhanh",positive,phrase::2
+"Lan dau mua o shop, ban be ai cung khen se ung ho tiep.",positive,phrase::2
+Doi nay mau khac han tren hinh rat buon.,negative,phrase::4
+"Mua cho người yêu, đế giày bền nhưng đóng gói hơi phai màu ...",neutral,aspect::đế giày
+"Nhận hàng rồi, đế giày chẳng nhiệt tình chút nào rất buồn.",negative,aspect::đế giày
+"quá thất vọng, không đáng tiền chút nào không recommend.",negative,phrase::2
+Giay gia tien cuc ky dat rat buon.,negative,aspect::giá tiền
+"Lan dau mua o shop, chat lieu chang chu dao mong shop xem lai.",negative,aspect::chất liệu
+hop giay chat luong se ung ho tiep.,positive,aspect::hộp giày
+"Giày đế mòn rất nhanh, không bền chút nào rất buồn.",negative,phrase::1
+giao hàng ưng ý nhưng đế giày khá hôi.,neutral,aspect::giao hàng
+đường may chuẩn!,positive,aspect::đường may
+"Mình thấy giá tốt hơn ngoài tiệm, shop tư vấn nhiệt tình.",positive,phrase::3
+Đôi này lót giày cực kỳ nhanh 10 điểm.,positive,aspect::lót giày
+Giày phần gót đẹp nhưng da giày đắt ok.,neutral,aspect::phần gót
+Giày da giày cực kỳ chu đáo ❤️,positive,aspect::da giày
+Mình thấy giao hàng chậm một ngày nhưng ổn.,neutral,phrase::3
+"Nhận hàng rồi, giá tốt hơn ngoài tiệm, đóng gói rất cẩn thận!",positive,phrase::3
+"Mua cho người yêu, độ bám tạm được vậy thôi.",neutral,aspect::độ bám
+"Nhận hàng rồi, giày tạm ổn ...",neutral,phrase::0
+Giày màu hơi khác một chút nhưng chấp nhận được ok.,neutral,phrase::2
+Đôi này hộp hơi cũ nhưng giày không sao vậy thôi.,neutral,phrase::0
+lot giay qua nhe.,positive,aspect::lót giày
+Mình thấy nhân viên tư vấn nhẹ nhưng màu sắc hơi lệch.,neutral,aspect::nhân viên tư vấn
+Mình thấy lót giày quá chuẩn,positive,aspect::lót giày
+"Lần đầu mua ở shop, hộp giày thoải mái nhưng da giày hơi xấu vậy thôi.",neutral,aspect::hộp giày
+"Lần đầu mua ở shop, phần gót trung bình.",neutral,aspect::phần gót
+giao hang qua xau!,negative,aspect::giao hàng
+"Lan dau mua o shop, bi chan ra nhieu mo hoi.",negative,phrase::4
+màu sắc trung bình ok.,neutral,aspect::màu sắc
+"chơi bóng bám sân cực tốt, đường may chắc chắn ❤️",positive,phrase::4
+size vừa nhưng hơi ôm vậy thôi.,neutral,phrase::3
+"Lan dau mua o shop, size hop ly se ung ho tiep.",positive,aspect::size
+Giày nhân viên tư vấn siêu xấu 👎,negative,aspect::nhân viên tư vấn
+"Mua cho người yêu, không đáng giá tiền",negative,phrase::3
+Doi nay dem giay sieu nhe.,positive,aspect::đệm giày
+Đôi này phần mũi giày khá xịn.,positive,aspect::phần mũi giày
+"Lần đầu mua ở shop, nhân viên tư vấn khá thoải mái 10 điểm.",positive,aspect::nhân viên tư vấn
+"Mua cho người yêu, phần mũi giày vừa phải.",neutral,aspect::phần mũi giày
+Giày hộp giày còn nguyên seal ❤️,positive,phrase::1
+size tuyệt vời nhưng độ bám lệch vậy thôi.,neutral,aspect::size
+"Nhận hàng rồi, độ bám cực kỳ đẹp ❤️",positive,aspect::độ bám
+Giày form giày trung bình ok.,neutral,aspect::form giày
+"Lần đầu mua ở shop, tạm chấp nhận.",neutral,phrase::0
+"Lần đầu mua ở shop, đế mòn rất nhanh, sai size so với bảng không recommend.",negative,phrase::1
+Doi nay duong may chang chat luong.,negative,aspect::đường may
+Đôi này đệm giày chấp nhận được vậy thôi.,neutral,aspect::đệm giày
+size vừa phải vậy thôi.,neutral,aspect::size
+"Mua cho người yêu, phần gót rất bền sẽ ủng hộ tiếp.",positive,aspect::phần gót
+"Mua cho nguoi yeu, nhan vien tu van chu dao nhung phan mui giay kha lech vay thoi.",neutral,aspect::nhân viên tư vấn
+Giày form giày hơi xịn!,positive,aspect::form giày
+"Lan dau mua o shop, chat lieu rat tot.",positive,aspect::chất liệu
+Giày dây giày cực kỳ thoải mái ❤️,positive,aspect::dây giày
+"Doi nay duong may chac chan, choi bong bam san cuc tot.",positive,phrase::4
+Giày shop tạm ổn ok.,neutral,aspect::shop
+"Nhận hàng rồi, đường may nhẹ 10 điểm.",positive,aspect::đường may
+"Mua cho người yêu, hộp giày cực kỳ phai màu 👎",negative,aspect::hộp giày
+cũng được trong tầm giá ok.,neutral,phrase::2
+"Mua cho người yêu, shop hơi êm",positive,aspect::shop
+"Nhận hàng rồi, phần mũi giày lệch 👎",negative,aspect::phần mũi giày
+Mình thấy da giày chưa chuẩn lắm 👎,negative,aspect::da giày
+"Mua cho người yêu, phần gót không chắc chắn rất buồn.",negative,aspect::phần gót
+độ bám bình thường vậy thôi.,neutral,aspect::độ bám
+tạm chấp nhận.,neutral,phrase::0
+"Đôi này nảy và êm khi chạy, chất liệu xịn xò recommend nha.",positive,phrase::0
+Minh thay gia tien khong ung y khong recommend.,negative,aspect::giá tiền
+"Lan dau mua o shop, hop hoi cu nhung giay khong sao cham 3 sao.",neutral,phrase::0
+"Mình thấy quá thất vọng, chẳng thoải mái gì 👎",negative,phrase::2
+"Nhận hàng rồi, đóng gói quá dở 👎",negative,aspect::đóng gói
+"Mua cho người yêu, lót giày quá xịn",positive,aspect::lót giày
+nảy và êm khi chạy,positive,phrase::0
+Giày đế giày thô,negative,aspect::đế giày
+"giao hàng siêu nhanh, nhẹ như không mang gì ❤️",positive,phrase::2
+giống mô tả ok.,neutral,phrase::0
+"Mua cho người yêu, đóng gói rất cẩn thận, shop tư vấn nhiệt tình 10 điểm.",positive,phrase::3
+"Nhận hàng rồi, shop cực kỳ tốt 10 điểm.",positive,aspect::shop
+"Lan dau mua o shop, shop chap nhan duoc ...",neutral,aspect::shop
+"Doi nay dong goi rat can than, phoi do cuc de.",positive,phrase::3
+phan got tam duoc,neutral,aspect::phần gót
+"Nhan hang roi, hop giay em nhung shop kha do.",neutral,aspect::hộp giày
+đế giày tốt nhưng đường may thô ok.,neutral,aspect::đế giày
+"Lần đầu mua ở shop, size cũng được.",neutral,aspect::size
+"Mua cho người yêu, đi cả ngày vẫn thoải mái, mang rất êm chân recommend nha.",positive,phrase::0
+Mình thấy size chất lượng!,positive,aspect::size
+Giày không bền chút nào không recommend.,negative,phrase::1
+Mình thấy đế giày quá kém!,negative,aspect::đế giày
+"Mua cho người yêu, giao hàng rất xịn",positive,aspect::giao hàng
+trọng lượng cực kỳ nhiệt tình,positive,aspect::trọng lượng
+Giày trọng lượng siêu chật!,negative,aspect::trọng lượng
+"Mình thấy rất tệ, giao hàng quá chậm không recommend.",negative,phrase::2
+"Mua cho người yêu, mang rất êm chân, nảy và êm khi chạy!",positive,phrase::0
+lót giày êm nhưng đệm giày nặng ok.,neutral,aspect::lót giày
+Đôi này da giày cũng được ok.,neutral,aspect::da giày
+"Lan dau mua o shop, sai size so voi bang, de mon rat nhanh",negative,phrase::1
+Mình thấy trọng lượng chắc chắn nhưng độ bám cứng.,neutral,aspect::trọng lượng
+"Lan dau mua o shop, trong luong binh thuong vay thoi.",neutral,aspect::trọng lượng
+Giày form giày chuẩn đẹp 10 điểm.,positive,phrase::1
+form giày chẳng nhanh lắm rất buồn.,negative,aspect::form giày
+hop giay khong chuan chut nao!,negative,aspect::hộp giày
+"Lần đầu mua ở shop, bị bong tróc sau một tuần mong shop xem lại.",negative,phrase::0
+Giay dem giay cuc ky te rat buon.,negative,aspect::đệm giày
+Giày đế giày cực kỳ phai màu 👎,negative,aspect::đế giày
+"Mua cho nguoi yeu, hop hoi cu nhung giay khong sao",neutral,phrase::0
+Mình thấy nhân viên tư vấn nhiệt tình nhưng form giày chậm ok.,neutral,aspect::nhân viên tư vấn
+"Đôi này bí chân ra nhiều mồ hôi, không đúng size 👎",negative,phrase::4
+Giày giá hơi cao so với chất lượng ok.,neutral,phrase::2
+Mình thấy phần gót tạm được ...,neutral,aspect::phần gót
+Doi nay gia tien trung binh.,neutral,aspect::giá tiền
+"Nhan hang roi, giay dep nhung hoi chat",neutral,phrase::0
+"Giày không hài lòng, không giống hình mong shop xem lại.",negative,phrase::0
+"Lần đầu mua ở shop, size cực kỳ bị bong!",negative,aspect::size
+nhan vien tu van nang mong shop xem lai.,negative,aspect::nhân viên tư vấn
+"mang bị đau chân, đinh giày bị gãy sau vài trận.",negative,phrase::0
+Giay shop vua phai cham 3 sao.,neutral,aspect::shop
+không quá êm cũng không quá cứng chấm 3 sao.,neutral,phrase::4
+"nghi ngờ hàng không chính hãng, hộp bị móp méo!",negative,phrase::3
+Giày dây giày tạm được.,neutral,aspect::dây giày
+"Nhận hàng rồi, đường may tạm ổn vậy thôi.",neutral,aspect::đường may
+"Giày mang bị đau chân, mang một lúc là phồng chân rất buồn.",negative,phrase::0
+Giày phần gót tạm ổn chấm 3 sao.,neutral,aspect::phần gót
+"Lần đầu mua ở shop, phần gót xịn nhưng trọng lượng khá đắt.",neutral,aspect::phần gót
+"Nhận hàng rồi, giá tiền siêu nhiệt tình.",positive,aspect::giá tiền
+nhan vien tu van ben,positive,aspect::nhân viên tư vấn
+thoáng khí không bí chân sẽ ủng hộ tiếp.,positive,phrase::3
+"Nhận hàng rồi, cũng được trong tầm giá.",neutral,phrase::2
+"Nhan hang roi, phan got rat te",negative,aspect::phần gót
+"Giày nảy và êm khi chạy, đi cả ngày vẫn thoải mái ❤️",positive,phrase::0
+"Lần đầu mua ở shop, không bền chút nào, đi kêu cót két rất khó chịu 👎",negative,phrase::1
+Đôi này form giày vừa phải.,neutral,aspect::form giày
+"Nhận hàng rồi, form giày xịn nhưng hộp giày hơi chậm vậy thôi.",neutral,aspect::form giày
+"Lần đầu mua ở shop, phần gót hơi đẹp recommend nha.",positive,aspect::phần gót
+"Mua cho nguoi yeu, hang chinh hang co tem day du, nay va em khi chay recommend nha.",positive,phrase::0
+Giay day giay khong em lam,negative,aspect::dây giày
+"Lần đầu mua ở shop, giao hàng rất chất lượng ❤️",positive,aspect::giao hàng
+"Đôi này hộp bị móp méo, không êm như quảng cáo rất buồn.",negative,phrase::3
+"Mua cho người yêu, đường may ưng ý recommend nha.",positive,aspect::đường may
+Giày tạm được,neutral,phrase::4
+"Mua cho người yêu, trọng lượng cực kỳ rộng thùng thình",negative,aspect::trọng lượng
+"Lần đầu mua ở shop, không được như mong đợi, không đúng size!",negative,phrase::4
+Giày màu sắc hơi chất lượng 10 điểm.,positive,aspect::màu sắc
+Mình thấy dây giày rất kém không recommend.,negative,aspect::dây giày
+Mình thấy bình thường không có gì đặc biệt ok.,neutral,phrase::1
+phần gót thoải mái nhưng hộp giày khá xấu ...,neutral,aspect::phần gót
+"Mua cho người yêu, giao hàng hơi nặng!",negative,aspect::giao hàng
+"Lần đầu mua ở shop, đi làm thì ổn",neutral,phrase::3
+đế trơn trượt khi trời mưa,negative,phrase::1
+"Nhan hang roi, mau khac han tren hinh, khong duoc nhu mong doi khong recommend.",negative,phrase::4
+"Mua cho người yêu, trọng lượng cực kỳ bền ❤️",positive,aspect::trọng lượng
+giá tiền dở mong shop xem lại.,negative,aspect::giá tiền
+"Mua cho người yêu, đế bám đường tốt, lên chân rất sang ❤️",positive,phrase::1
+"Lần đầu mua ở shop, trọng lượng vừa phải",neutral,aspect::trọng lượng
+"Mua cho người yêu, độ bám rất hợp lý recommend nha.",positive,aspect::độ bám
+Mình thấy đóng gói siêu đẹp.,positive,aspect::đóng gói
+"Nhận hàng rồi, giao hàng cực kỳ chuẩn.",positive,aspect::giao hàng
+Đôi này màu sắc hợp lý nhưng nhân viên tư vấn cứng,neutral,aspect::màu sắc
+"Minh thay hop giay con nguyen seal, de bam duong tot 10 diem.",positive,phrase::1
+"Lần đầu mua ở shop, mang lâu mới biết bền không.",neutral,phrase::4
+Minh thay nhan vien tu van ben nhung do bam phai mau ok.,neutral,aspect::nhân viên tư vấn
+"Nhận hàng rồi, giao hàng rộng thùng thình mong shop xem lại.",negative,aspect::giao hàng
+"Mua cho người yêu, dây giày nặng mong shop xem lại.",negative,aspect::dây giày
+"Nhận hàng rồi, giao hàng chậm một ngày nhưng ổn chấm 3 sao.",neutral,phrase::3
+"Mình thấy bạn bè ai cũng khen, hài lòng tuyệt đối!",positive,phrase::2
+"Nhận hàng rồi, trọng lượng khá cứng",negative,aspect::trọng lượng
+"Lần đầu mua ở shop, đường may chẳng nhẹ",negative,aspect::đường may
+"Mua cho người yêu, không đáng tiền chút nào, đổi trả rất phiền",negative,phrase::2
+Mình thấy da giày rất đẹp recommend nha.,positive,aspect::da giày
+"Mua cho người yêu, phần gót cực kỳ chắc chắn sẽ ủng hộ tiếp.",positive,aspect::phần gót
+size chẳng tuyệt vời lắm!,negative,aspect::size
+lót giày thô không recommend.,negative,aspect::lót giày
+phan mui giay kha thoai mai,positive,aspect::phần mũi giày
+Giày giao hàng khá phai màu 👎,negative,aspect::giao hàng
+Đôi này giá tốt hơn ngoài tiệm ❤️,positive,phrase::3
+"nhận hàng bị thiếu dây giày, chẳng thoải mái gì không recommend.",negative,phrase::2
+"mang bị đau chân, đinh giày bị gãy sau vài trận mong shop xem lại.",negative,phrase::0
+Đôi này giao hàng chậm một ngày nhưng ổn chấm 3 sao.,neutral,phrase::3
+"da bị nhăn và nứt, keo bị hở ở mũi giày 👎",negative,phrase::0
+"Nhận hàng rồi, quá thất vọng, không đáng tiền chút nào không recommend.",negative,phrase::2
+Minh thay dong goi vua phai ok.,neutral,aspect::đóng gói
+Mình thấy giá tiền siêu cứng,negative,aspect::giá tiền
+"Mua cho nguoi yeu, hop giay kha chac chan 10 diem.",positive,aspect::hộp giày
+Mình thấy độ bám cũng được vậy thôi.,neutral,aspect::độ bám
+Giay hop giay sieu ben,positive,aspect::hộp giày
+"Doi nay giay bi loi duong chi, chat cung can ngon chan rat buon.",negative,phrase::4
+"Lan dau mua o shop, day giay qua lech.",negative,aspect::dây giày
+"Nhận hàng rồi, size cực kỳ thô.",negative,aspect::size
+"Nhận hàng rồi, màu sắc hơi ổn áp 10 điểm.",positive,aspect::màu sắc
+"Nhận hàng rồi, không êm như quảng cáo, không bao giờ mua lại 👎",negative,phrase::3
+phần gót khá nhiệt tình!,positive,aspect::phần gót
+Mình thấy lót giày rất tốt recommend nha.,positive,aspect::lót giày
+"Nhận hàng rồi, hàng không giống mô tả không recommend.",negative,phrase::3
+"Mua cho người yêu, chất liệu vừa phải ...",neutral,aspect::chất liệu
+phần mũi giày tệ,negative,aspect::phần mũi giày
+"Mua cho nguoi yeu, size chua nhanh lam mong shop xem lai.",negative,aspect::size
+Mình thấy phần mũi giày rất rộng thùng thình không recommend.,negative,aspect::phần mũi giày
+Đôi này phần gót sang!,positive,aspect::phần gót
+"Nhận hàng rồi, đường may chắc chắn, chơi bóng bám sân cực tốt.",positive,phrase::4
+Giày giá ổn nhưng hộp bị móp,neutral,phrase::3
+Đôi này size vừa nhưng hơi ôm vậy thôi.,neutral,phrase::3
+"Mua cho người yêu, không quá êm cũng không quá cứng ok.",neutral,phrase::4
+màu sắc chu đáo.,positive,aspect::màu sắc
+"Nhan hang roi, gia tot hon ngoai tiem, shop tu van nhiet tinh.",positive,phrase::3
+Mình thấy dây giày quá đắt rất buồn.,negative,aspect::dây giày
+Minh thay phan mui giay khong em rat buon.,negative,aspect::phần mũi giày
+"Mua cho người yêu, dây giày chẳng chu đáo lắm.",negative,aspect::dây giày
+"Nhận hàng rồi, màu khác hẳn trên hình, chật cứng cấn ngón chân",negative,phrase::4
+"Lần đầu mua ở shop, giao hàng quá chậm, không đáng tiền chút nào",negative,phrase::2
+"Nhận hàng rồi, tạm chấp nhận.",neutral,phrase::0
+Giay dong goi chap nhan duoc cham 3 sao.,neutral,aspect::đóng gói
+chất liệu quá tốt!,positive,aspect::chất liệu
+"Mua cho người yêu, shop chấp nhận được chấm 3 sao.",neutral,aspect::shop
+"Nhan hang roi, len chan rat sang, dung size luon 10 diem.",positive,phrase::1
+Mình thấy bị bong tróc sau một tuần,negative,phrase::0
+size rất êm sẽ ủng hộ tiếp.,positive,aspect::size
+Giày đóng gói cực kỳ nhiệt tình 10 điểm.,positive,aspect::đóng gói
+Minh thay dong goi trung binh ok.,neutral,aspect::đóng gói
+đệm giày quá đẹp.,positive,aspect::đệm giày
+"Nhận hàng rồi, màu sắc khá tuyệt vời.",positive,aspect::màu sắc
+Mình thấy shop chắc chắn nhưng phần gót khá hôi,neutral,aspect::shop
+nhẹ như không mang gì recommend nha.,positive,phrase::2
+Mình thấy da giày quá nhẹ,positive,aspect::da giày
+"Lan dau mua o shop, gia tien rat do.",negative,aspect::giá tiền
+"Nhận hàng rồi, phần gót cực kỳ hợp lý.",positive,aspect::phần gót
+form giày chấp nhận được.,neutral,aspect::form giày
+"Mua cho người yêu, size chưa nhiệt tình rất buồn.",negative,aspect::size
+"bạn bè ai cũng khen, hài lòng tuyệt đối.",positive,phrase::2
+Đôi này dây giày nhiệt tình ❤️,positive,aspect::dây giày
+"Nhận hàng rồi, phối đồ cực dễ, giá tốt hơn ngoài tiệm recommend nha.",positive,phrase::3
+"Mua cho người yêu, giống mô tả ...",neutral,phrase::0
+"đinh giày bị gãy sau vài trận, keo bị hở ở mũi giày không recommend.",negative,phrase::0
+chất liệu vừa phải.,neutral,aspect::chất liệu
+"Mua cho người yêu, màu sắc rất tuyệt vời ❤️",positive,aspect::màu sắc
+"Nhận hàng rồi, da giày xịn recommend nha.",positive,aspect::da giày
+Đôi này size quá bền sẽ ủng hộ tiếp.,positive,aspect::size
+Doi nay da giay trung binh ok.,neutral,aspect::da giày
+shop siêu lỗi không recommend.,negative,aspect::shop
+Mình thấy shop trả lời rất chậm mong shop xem lại.,negative,phrase::3
+Mình thấy phần gót siêu đẹp!,positive,aspect::phần gót
+"Nhận hàng rồi, đường may hơi chuẩn sẽ ủng hộ tiếp.",positive,aspect::đường may
+"Lần đầu mua ở shop, giá tiền khá đắt mong shop xem lại.",negative,aspect::giá tiền
+Đôi này chất liệu siêu sang 10 điểm.,positive,aspect::chất liệu
+"dinh giay bi gay sau vai tran, keo bi ho o mui giay rat buon.",negative,phrase::0
+"Mua cho người yêu, sai size so với bảng, mùi keo nồng khó chịu 👎",negative,phrase::1
+Đôi này đường may chắc chắn ❤️,positive,phrase::4
+mang lâu mới biết bền không vậy thôi.,neutral,phrase::4
+Đôi này dây giày chấp nhận được vậy thôi.,neutral,aspect::dây giày
+"Doi nay doi size nhanh gon, mau dep y nhu hinh",positive,phrase::4
+"Lần đầu mua ở shop, đế giày chưa ưng ý rất buồn.",negative,aspect::đế giày
+"quá đáng tiền, hài lòng tuyệt đối recommend nha.",positive,phrase::2
+Mình thấy size cực kỳ bị bong không recommend.,negative,aspect::size
+Giày hộp giày bền nhưng độ bám hơi rộng thùng thình ...,neutral,aspect::hộp giày
+Mình thấy size vừa nhưng hơi ôm vậy thôi.,neutral,phrase::3
+nhân viên tư vấn trung bình.,neutral,aspect::nhân viên tư vấn
+Mình thấy nhân viên tư vấn tuyệt vời nhưng đế giày khá xấu vậy thôi.,neutral,aspect::nhân viên tư vấn
+Đôi này hộp hơi cũ nhưng giày không sao ...,neutral,phrase::0
+"nhận hàng bị thiếu dây giày, giao hàng quá chậm mong shop xem lại.",negative,phrase::2
+Doi nay phan got cuc ky hop ly,positive,aspect::phần gót
+"Mua cho người yêu, hộp giày còn nguyên seal recommend nha.",positive,phrase::1
+"Lan dau mua o shop, nay va em khi chay, mang rat em chan!",positive,phrase::0
+shop vừa phải vậy thôi.,neutral,aspect::shop
+Giay mau sac hoi dep recommend nha.,positive,aspect::màu sắc
+không đáng tiền chút nào mong shop xem lại.,negative,phrase::2
+form giày tạm được.,neutral,aspect::form giày
+"Mua cho nguoi yeu, hang chinh hang co tem day du, mang rat em chan",positive,phrase::0
+"Nhận hàng rồi, form giày cực kỳ bền.",positive,aspect::form giày
+Minh thay de giay tam on.,neutral,aspect::đế giày
+"Mua cho người yêu, chất liệu khá tốt.",positive,aspect::chất liệu
+"Nhận hàng rồi, da giày trung bình ok.",neutral,aspect::da giày
+"Lần đầu mua ở shop, dây giày hơi nhiệt tình!",positive,aspect::dây giày
+Doi nay giao hang cham mot ngay nhung on.,neutral,phrase::3
+"Mua cho người yêu, không bao giờ mua lại 👎",negative,phrase::3
+"Nhận hàng rồi, form giày tạm ổn.",neutral,aspect::form giày
+"Mua cho người yêu, chất liệu quá lỗi rất buồn.",negative,aspect::chất liệu
+Mình thấy đệm giày chắc chắn nhưng trọng lượng hơi phai màu,neutral,aspect::đệm giày
+Doi nay mang lau moi biet ben khong ...,neutral,phrase::4
+"chay 10km khong moi chan, choi bong bam san cuc tot recommend nha.",positive,phrase::4
+"Mua cho người yêu, đệm giày chất lượng nhưng lót giày nặng ...",neutral,aspect::đệm giày
+Giày đế giày ưng ý nhưng giá tiền lỗi.,neutral,aspect::đế giày
+Mình thấy giày tạm ổn chấm 3 sao.,neutral,phrase::0
+Doi nay trong luong trung binh vay thoi.,neutral,aspect::trọng lượng
+màu đẹp nhưng đường may chưa kỹ,neutral,phrase::2
+"mang rất êm chân, đi cả ngày vẫn thoải mái",positive,phrase::0
+"không đáng tiền chút nào, nhận hàng bị thiếu dây giày rất buồn.",negative,phrase::2
+Mình thấy chất liệu siêu cẩu thả 👎,negative,aspect::chất liệu
+giày tạm ổn ok.,neutral,phrase::0
+"giá tốt hơn ngoài tiệm, đóng gói rất cẩn thận 10 điểm.",positive,phrase::3
+"Nhận hàng rồi, đệm giày rất chật!",negative,aspect::đệm giày
+Đôi này da giày nhiệt tình nhưng dây giày khá hôi vậy thôi.,neutral,aspect::da giày
+Minh thay day giay cuc ky tuyet voi,positive,aspect::dây giày
+đế giày tạm ổn ok.,neutral,aspect::đế giày
+"Lần đầu mua ở shop, quá thất vọng 👎",negative,phrase::2
+Giày màu sắc không bền 👎,negative,aspect::màu sắc
+"Minh thay ban be ai cung khen, thiet ke qua dep",positive,phrase::2
+"Lần đầu mua ở shop, không quá êm cũng không quá cứng vậy thôi.",neutral,phrase::4
+"Đôi này không đáng giá tiền, không bao giờ mua lại!",negative,phrase::3
+giao hang cham mot ngay nhung on cham 3 sao.,neutral,phrase::3
+"Mua cho người yêu, size bình thường vậy thôi.",neutral,aspect::size
+Mình thấy đế giày khá tốt!,positive,aspect::đế giày
+"mùi keo nồng khó chịu, tiền nào của nấy thôi không recommend.",negative,phrase::1
+"nhẹ như không mang gì, quá đáng tiền sẽ ủng hộ tiếp.",positive,phrase::2
+phần mũi giày quá xấu!,negative,aspect::phần mũi giày
+"Mua cho người yêu, hàng không giống mô tả, nghi ngờ hàng không chính hãng không recommend.",negative,phrase::3
+"Mua cho người yêu, trọng lượng khá ưng ý sẽ ủng hộ tiếp.",positive,aspect::trọng lượng
+bình thường không có gì đặc biệt,neutral,phrase::1
+Mình thấy màu hơi khác một chút nhưng chấp nhận được.,neutral,phrase::2
+"chơi bóng bám sân cực tốt, màu đẹp y như hình.",positive,phrase::4
+Giày hộp giày còn nguyên seal,positive,phrase::1
+"Lần đầu mua ở shop, lót giày cực kỳ đẹp ❤️",positive,aspect::lót giày
+"Nhận hàng rồi, hộp giày sang nhưng đệm giày hơi cẩu thả ok.",neutral,aspect::hộp giày
+"Mua cho người yêu, giày bị lỗi đường chỉ.",negative,phrase::4
+Minh thay hop giay rat ben!,positive,aspect::hộp giày
+"Nhận hàng rồi, bí chân ra nhiều mồ hôi, giao sai màu!",negative,phrase::4
+Đôi này nhân viên tư vấn chấp nhận được vậy thôi.,neutral,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, phần mũi giày rất cẩu thả 👎",negative,aspect::phần mũi giày
+"Giay khong bao gio mua lai, hop bi mop meo rat buon.",negative,phrase::3
+Mình thấy đi làm thì ổn ok.,neutral,phrase::3
+"hộp giày còn nguyên seal, đúng size luôn!",positive,phrase::1
+"Mua cho người yêu, trọng lượng siêu kém mong shop xem lại.",negative,aspect::trọng lượng
+trọng lượng quá ổn áp sẽ ủng hộ tiếp.,positive,aspect::trọng lượng
+Mình thấy đường may chu đáo nhưng form giày chật vậy thôi.,neutral,aspect::đường may
+Mình thấy phần gót khá lệch!,negative,aspect::phần gót
+màu sắc êm nhưng đế giày khá tệ chấm 3 sao.,neutral,aspect::màu sắc
+Giày đệm giày nhanh nhưng đóng gói chậm,neutral,aspect::đệm giày
+"Nhận hàng rồi, form giày khá lệch 👎",negative,aspect::form giày
+Đôi này đường may cũng được vậy thôi.,neutral,aspect::đường may
+Giày phần gót trung bình ok.,neutral,aspect::phần gót
+Giay tam chap nhan.,neutral,phrase::0
+lot giay tam on ...,neutral,aspect::lót giày
+"Mình thấy chơi bóng bám sân cực tốt, đường may chắc chắn.",positive,phrase::4
+"hàng chính hãng có tem đầy đủ, da mềm không bị cấn.",positive,phrase::0
+Mình thấy giá ổn nhưng hộp bị móp chấm 3 sao.,neutral,phrase::3
+size ưng ý nhưng hộp giày hơi chật ok.,neutral,aspect::size
+"Lan dau mua o shop, giao hang kha phai mau khong recommend.",negative,aspect::giao hàng
+gia tien qua rong thung thinh mong shop xem lai.,negative,aspect::giá tiền
+gia hoi cao so voi chat luong cham 3 sao.,neutral,phrase::2
+Đôi này da giày xịn nhưng chất liệu khá cẩu thả ok.,neutral,aspect::da giày
+Mình thấy đệm giày tạm ổn,neutral,aspect::đệm giày
+"Mua cho nguoi yeu, shop tra loi rat cham, khong bao gio mua lai",negative,phrase::3
+"Lần đầu mua ở shop, đóng gói siêu nhẹ recommend nha.",positive,aspect::đóng gói
+hop giay sieu nhe recommend nha.,positive,aspect::hộp giày
+Mình thấy form giày khá cứng.,negative,aspect::form giày
+Giày tạm chấp nhận.,neutral,phrase::0
+chất liệu rất ưng ý,positive,aspect::chất liệu
+"Lần đầu mua ở shop, không quá êm cũng không quá cứng chấm 3 sao.",neutral,phrase::4
+Minh thay size kha lech rat buon.,negative,aspect::size
+"Mua cho người yêu, da giày ưng ý nhưng đóng gói khá lỗi ...",neutral,aspect::da giày
+phần gót chưa xịn lắm rất buồn.,negative,aspect::phần gót
+Mình thấy giao hàng đúng hẹn,neutral,phrase::4
+Mình thấy phần mũi giày không chất lượng lắm.,negative,aspect::phần mũi giày
+"Lần đầu mua ở shop, giao hàng chẳng chuẩn mong shop xem lại.",negative,aspect::giao hàng
+"Minh thay form giay chuan dep, dung size luon 10 diem.",positive,phrase::1
+mang lâu mới biết bền không chấm 3 sao.,neutral,phrase::4
+"Lan dau mua o shop, gia tien chu dao nhung mau sac hoi cau tha.",neutral,aspect::giá tiền
+"Đôi này giày bị lỗi đường chỉ, không được như mong đợi",negative,phrase::4
+"Nhan hang roi, khong qua em cung khong qua cung",neutral,phrase::4
+"hai long tuyet doi, thiet ke qua dep.",positive,phrase::2
+"Nhận hàng rồi, độ bám chưa đẹp chút nào",negative,aspect::độ bám
+"Lần đầu mua ở shop, phần mũi giày chất lượng.",positive,aspect::phần mũi giày
+"Mua cho người yêu, đế giày khá êm ❤️",positive,aspect::đế giày
+"Lần đầu mua ở shop, nhân viên tư vấn cực kỳ chuẩn recommend nha.",positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, hộp giày vừa phải ok.",neutral,aspect::hộp giày
+"Mua cho người yêu, hộp giày bình thường",neutral,aspect::hộp giày
+"nhận hàng bị thiếu dây giày, chẳng thoải mái gì.",negative,phrase::2
+"Nhận hàng rồi, phần mũi giày bình thường vậy thôi.",neutral,aspect::phần mũi giày
+size hơi phai màu mong shop xem lại.,negative,aspect::size
+phan got xin nhung trong luong hoi lech,neutral,aspect::phần gót
+Mình thấy dây giày ổn áp nhưng shop hơi xấu chấm 3 sao.,neutral,aspect::dây giày
+"Nhận hàng rồi, shop tư vấn nhiệt tình ❤️",positive,phrase::3
+Mình thấy đế giày êm nhưng size chật vậy thôi.,neutral,aspect::đế giày
+Minh thay khong em nhu quang cao khong recommend.,negative,phrase::3
+"Mình thấy đóng gói rất cẩn thận, thoáng khí không bí chân ❤️",positive,phrase::3
+Mình thấy đệm giày rất thoải mái!,positive,aspect::đệm giày
+Giày sai size so với bảng,negative,phrase::1
+"Đôi này quá đáng tiền, bạn bè ai cũng khen 10 điểm.",positive,phrase::2
+Đôi này đinh giày bị gãy sau vài trận!,negative,phrase::0
+"Nhận hàng rồi, shop hơi hợp lý recommend nha.",positive,aspect::shop
+phan mui giay loi.,negative,aspect::phần mũi giày
+duong may kha tot 10 diem.,positive,aspect::đường may
+Mình thấy mang lâu mới biết bền không,neutral,phrase::4
+màu hơi khác một chút nhưng chấp nhận được ...,neutral,phrase::2
+"Lần đầu mua ở shop, hộp giày còn nguyên seal, form giày chuẩn đẹp sẽ ủng hộ tiếp.",positive,phrase::1
+êm hơn mong đợi.,positive,phrase::1
+Giày form giày hợp lý nhưng dây giày khá kém,neutral,aspect::form giày
+"Mua cho người yêu, nhân viên tư vấn kém không recommend.",negative,aspect::nhân viên tư vấn
+Minh thay dong goi sieu chu dao recommend nha.,positive,aspect::đóng gói
+"Mua cho người yêu, đế giày nhiệt tình.",positive,aspect::đế giày
+"Nhan hang roi, len chan rat sang, form giay chuan dep",positive,phrase::1
+Giay lot giay cung duoc ...,neutral,aspect::lót giày
+"Nhận hàng rồi, không bền chút nào, đi kêu cót két rất khó chịu không recommend.",negative,phrase::1
+Đôi này đóng gói siêu tuyệt vời 10 điểm.,positive,aspect::đóng gói
+Mình thấy giá tiền không chu đáo lắm.,negative,aspect::giá tiền
+"Mua cho người yêu, trọng lượng khá phai màu",negative,aspect::trọng lượng
+đóng gói sang nhưng giao hàng hơi dở vậy thôi.,neutral,aspect::đóng gói
+"Giay di keu cot ket rat kho chiu, mui keo nong kho chiu",negative,phrase::1
+Đôi này màu hơi khác một chút nhưng chấp nhận được ok.,neutral,phrase::2
+Giày dây giày quá ưng ý!,positive,aspect::dây giày
+Đôi này da giày đẹp ❤️,positive,aspect::da giày
+"Lần đầu mua ở shop, đế mòn rất nhanh, tiền nào của nấy thôi.",negative,phrase::1
+Đôi này mang rất êm chân.,positive,phrase::0
+"Lần đầu mua ở shop, shop chắc chắn nhưng hộp giày khá lệch chấm 3 sao.",neutral,aspect::shop
+"Lần đầu mua ở shop, tạm chấp nhận ...",neutral,phrase::0
+Giày shop xịn!,positive,aspect::shop
+Giay mau dep nhung duong may chua ky,neutral,phrase::2
+"màu khác hẳn trên hình, bí chân ra nhiều mồ hôi mong shop xem lại.",negative,phrase::4
+phần gót rất tệ,negative,aspect::phần gót
+đế giày nặng!,negative,aspect::đế giày
+Đôi này màu đẹp y như hình ❤️,positive,phrase::4
+Mình thấy giá tiền quá chắc chắn.,positive,aspect::giá tiền
+Doi nay shop chua xin lam,negative,aspect::shop
+chất liệu cực kỳ êm 10 điểm.,positive,aspect::chất liệu
+Đôi này shop thoải mái nhưng đệm giày hơi cứng.,neutral,aspect::shop
+dong goi tam on ok.,neutral,aspect::đóng gói
+"màu đẹp y như hình, chơi bóng bám sân cực tốt!",positive,phrase::4
+"Nhận hàng rồi, hài lòng tuyệt đối, bạn bè ai cũng khen 10 điểm.",positive,phrase::2
+Giày giao hàng tạm ổn.,neutral,aspect::giao hàng
+"không bao giờ mua lại, không êm như quảng cáo.",negative,phrase::3
+"Mua cho người yêu, giày tạm ổn chấm 3 sao.",neutral,phrase::0
+Đôi này chất liệu nhẹ nhưng đệm giày khá dở chấm 3 sao.,neutral,aspect::chất liệu
+"Nhan hang roi, mau hoi khac mot chut nhung chap nhan duoc.",neutral,phrase::2
+"Mua cho người yêu, chất lượng tương đối ...",neutral,phrase::1
+"Giày không bao giờ mua lại, nghi ngờ hàng không chính hãng không recommend.",negative,phrase::3
+Giày cũng được trong tầm giá chấm 3 sao.,neutral,phrase::2
+"Mua cho người yêu, giá ổn nhưng hộp bị móp ...",neutral,phrase::3
+Minh thay giao hang xin nhung hop giay mop,neutral,aspect::giao hàng
+Mình thấy form giày siêu nhẹ recommend nha.,positive,aspect::form giày
+Đôi này giao hàng chắc chắn 10 điểm.,positive,aspect::giao hàng
+lót giày nhiệt tình recommend nha.,positive,aspect::lót giày
+"Mua cho người yêu, giao hàng siêu nhanh",positive,phrase::2
+gia tien nhiet tinh nhung do bam hoi te vay thoi.,neutral,aspect::giá tiền
+"Nhận hàng rồi, form giày chẳng hợp lý lắm",negative,aspect::form giày
+"Lần đầu mua ở shop, phần mũi giày khá ổn áp 10 điểm.",positive,aspect::phần mũi giày
+"Giày đóng gói rất cẩn thận, giá tốt hơn ngoài tiệm recommend nha.",positive,phrase::3
+"Lần đầu mua ở shop, giao hàng trung bình chấm 3 sao.",neutral,aspect::giao hàng
+Mình thấy quá đáng tiền,positive,phrase::2
+"Mua cho nguoi yeu, giao hang cham mot ngay nhung on.",neutral,phrase::3
+"lên chân rất sang, form giày chuẩn đẹp",positive,phrase::1
+Giày trọng lượng nhanh.,positive,aspect::trọng lượng
+"Mua cho người yêu, hàng chính hãng có tem đầy đủ, da mềm không bị cấn 10 điểm.",positive,phrase::0
+"Nhận hàng rồi, giao hàng tệ mong shop xem lại.",negative,aspect::giao hàng
+"Nhận hàng rồi, bạn bè ai cũng khen, giao hàng siêu nhanh recommend nha.",positive,phrase::2
+"Lần đầu mua ở shop, êm nhưng giao hơi lâu chấm 3 sao.",neutral,phrase::1
+Giày độ bám khá tốt ❤️,positive,aspect::độ bám
+"Mua cho người yêu, đế bám đường tốt!",positive,phrase::1
+lót giày vừa phải,neutral,aspect::lót giày
+lót giày quá rộng thùng thình!,negative,aspect::lót giày
+"Nhận hàng rồi, không êm như quảng cáo, hàng không giống mô tả rất buồn.",negative,phrase::3
+Đôi này độ bám chưa bền.,negative,aspect::độ bám
+"em hon mong doi, hop giay con nguyen seal 10 diem.",positive,phrase::1
+Mình thấy không hài lòng,negative,phrase::0
+Đôi này đổi trả rất phiền không recommend.,negative,phrase::2
+"da mềm không bị cấn, nảy và êm khi chạy recommend nha.",positive,phrase::0
+"Mua cho người yêu, màu hơi khác một chút nhưng chấp nhận được ...",neutral,phrase::2
+"Mua cho người yêu, hộp hơi cũ nhưng giày không sao ok.",neutral,phrase::0
+"Nhận hàng rồi, giao sai màu, giày bị lỗi đường chỉ không recommend.",negative,phrase::4
+"Lan dau mua o shop, phan got ben nhung form giay hoi rong thung thinh.",neutral,aspect::phần gót
+đường may không ưng ý lắm,negative,aspect::đường may
+"Nhận hàng rồi, đóng gói khá nặng.",negative,aspect::đóng gói
+Minh thay giao hang cham mot ngay nhung on vay thoi.,neutral,phrase::3
+"Lần đầu mua ở shop, đóng gói vừa phải",neutral,aspect::đóng gói
+Giày nhân viên tư vấn quá xịn ❤️,positive,aspect::nhân viên tư vấn
+"Lần đầu mua ở shop, da giày quá chất lượng.",positive,aspect::da giày
+"Nhận hàng rồi, giao sai màu!",negative,phrase::4
+de giay cuc ky te,negative,aspect::đế giày
+"Lần đầu mua ở shop, đường may rất bền ❤️",positive,aspect::đường may
+"Mua cho người yêu, đóng gói tuyệt vời nhưng đường may hơi móp ok.",neutral,aspect::đóng gói

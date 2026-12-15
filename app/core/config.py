@@ -34,6 +34,22 @@ class Settings:
     APP_API_KEY: str = os.getenv("APP_API_KEY", "shoex-asm-secret-api-key-2026").strip()
     SECRET_KEY: str = os.getenv("SECRET_KEY", "shoex-super-secret-session-csrf-key-2026-ita203").strip()
 
+    # VNPay payment gateway (https://sandbox.vnpayment.vn). Without a TMN code + hash secret the app runs
+    # its own clearly-labelled demo gateway that signs/verifies exactly like VNPay but moves no money.
+    VNPAY_TMN_CODE: str = os.getenv("VNPAY_TMN_CODE", "").strip()
+    VNPAY_HASH_SECRET: str = os.getenv("VNPAY_HASH_SECRET", "").strip()
+    VNPAY_PAYMENT_URL: str = os.getenv(
+        "VNPAY_PAYMENT_URL", "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+    ).strip()
+    PUBLIC_BASE_URL: str = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    # Swagger /docs is public in development; in production only when ENABLE_API_DOCS=1
+    ENABLE_API_DOCS: bool = os.getenv("ENABLE_API_DOCS", "").strip().lower() in {"1", "true", "yes"}
+    # Login brute-force protection
+    LOGIN_MAX_FAILURES: int = int(os.getenv("LOGIN_MAX_FAILURES", "5"))
+    LOGIN_LOCK_MINUTES: int = int(os.getenv("LOGIN_LOCK_MINUTES", "15"))
+    # Unpaid online-payment orders are cancelled (stock released) after this many minutes
+    ONLINE_PAYMENT_TIMEOUT_MINUTES: int = int(os.getenv("ONLINE_PAYMENT_TIMEOUT_MINUTES", "30"))
+
     # Supabase Storage Settings
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "https://shoex.supabase.co").strip().rstrip("/")
     SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -72,6 +88,10 @@ class Settings:
     @property
     def is_production(self) -> bool:
         return self.APP_ENV == "production" or bool(os.getenv("VERCEL"))
+
+    @property
+    def api_docs_enabled(self) -> bool:
+        return not self.is_production or self.ENABLE_API_DOCS
 
     @property
     def has_openai_key(self) -> bool:

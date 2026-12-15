@@ -15,8 +15,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <div class="field">
-        <label>Danh mục *</label>
-        <select name="category_id" required>
+        <label for="fld-category-id">Danh mục *</label>
+        <select id="fld-category-id" name="category_id" required>
           {% for cat in categories %}
             <option value="{{ cat.category_id }}">{{ cat.name }}</option>
           {% endfor %}
@@ -77,7 +77,11 @@
 
 <div class="card">
   <div class="card-header">
-    <h3 style="font-size:18px;">Danh Mục Sản Phẩm & Quản Lý Tồn Kho Theo Size/Màu ({{ products|length }} mẫu)</h3>
+    <h3 style="font-size:18px;">Danh Mục Sản Phẩm & Quản Lý Tồn Kho Theo Size/Màu ({{ product_pages.total }} mẫu)</h3>
+    <form method="get" action="/admin/products" style="display:flex;gap:6px;margin:0;">
+      <input type="search" name="q" value="{{ q }}" placeholder="Tìm tên, SKU, hãng..." aria-label="Tìm sản phẩm" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;">
+      <button class="btn btn-secondary btn-sm" type="submit">Tìm</button>
+    </form>
   </div>
 
   <div class="table-wrap">
@@ -124,6 +128,38 @@
                 <input type="number" name="stock" placeholder="Kho" min="0" required style="width:68px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
                 <button class="btn btn-secondary btn-sm" type="submit">Lưu Kho</button>
               </form>
+
+              {% if p.available_colors %}
+                <details style="margin-top:10px;">
+                  <summary style="cursor:pointer;font-size:12.5px;font-weight:800;">🎨 Ảnh theo màu ({{ p.images|selectattr('color')|list|length }} ảnh tải lên)</summary>
+                  <div style="display:grid;gap:8px;margin-top:8px;">
+                    {% for c in p.available_colors %}
+                      <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                        <img src="{{ p.image_for_color(c) }}" alt="{{ c }}" style="width:52px;height:39px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">
+                        <b>{{ c }}</b>
+                        {% if not p.color_image_urls(c) %}<span style="color:var(--danger);">· chưa có ảnh riêng</span>{% endif %}
+                      </div>
+                    {% endfor %}
+                    {% for img in p.images if img.color %}
+                      <form method="post" action="/admin/products/{{ p.product_id }}/color-images/{{ img.image_id }}/delete" style="display:flex;align-items:center;gap:6px;font-size:12px;margin:0;" onsubmit="return confirm('Xóa ảnh màu {{ img.color }}?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <img src="{{ img.image_url }}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:5px;border:1px solid var(--border);">
+                        <span>{{ img.color }}</span>
+                        <button class="btn btn-danger btn-sm" type="submit" style="min-height:26px;padding:0 8px;">✕</button>
+                      </form>
+                    {% endfor %}
+                    <form method="post" action="/admin/products/{{ p.product_id }}/color-images" enctype="multipart/form-data" style="display:grid;gap:6px;border-top:1px dashed var(--border-strong);padding-top:8px;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <select name="color" required style="padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                        {% for c in p.available_colors %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                      </select>
+                      <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp" style="font-size:12px;">
+                      <input type="text" name="image_url" placeholder="hoặc URL ảnh https://..." style="padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                      <button class="btn btn-primary btn-sm" type="submit">＋ Thêm ảnh cho màu</button>
+                    </form>
+                  </div>
+                </details>
+              {% endif %}
             </td>
             <td>
               <details style="margin-bottom:8px;">
@@ -152,6 +188,15 @@
       </tbody>
     </table>
   </div>
+  {% if product_pages.total_pages > 1 %}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+      <div style="font-size:13px;color:var(--text-secondary);">Trang <b>{{ product_pages.page }}</b> / <b>{{ product_pages.total_pages }}</b></div>
+      <div style="display:flex;gap:8px;">
+        {% if product_pages.page > 1 %}<a class="btn btn-secondary btn-sm" href="/admin/products?page={{ product_pages.page - 1 }}{% if q %}&q={{ q|urlencode }}{% endif %}">← Trang trước</a>{% endif %}
+        {% if product_pages.page < product_pages.total_pages %}<a class="btn btn-primary btn-sm" href="/admin/products?page={{ product_pages.page + 1 }}{% if q %}&q={{ q|urlencode }}{% endif %}">Trang sau →</a>{% endif %}
+      </div>
+    </div>
+  {% endif %}
 </div>
 
 {% endblock %}

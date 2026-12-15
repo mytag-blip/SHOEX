@@ -66,6 +66,7 @@ class ProductImageResponse(BaseModel):
     file_size_bytes: int | None
     is_primary: bool
     sort_order: int
+    color: str | None = None
 
 
 class ProductCreate(BaseModel):

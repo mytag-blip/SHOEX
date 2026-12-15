@@ -1,0 +1,65 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}Cổng thanh toán mô phỏng{% endblock %}
+{% block content %}
+
+<section class="gw-wrap">
+  <div class="gw-banner">🧪 CHẾ ĐỘ DEMO — Cổng thanh toán mô phỏng của SHOEX. Không có tiền thật nào được trừ.
+    Khi cấu hình <code>VNPAY_TMN_CODE</code> và <code>VNPAY_HASH_SECRET</code>, khách sẽ được chuyển tới cổng sandbox VNPay thật.</div>
+
+  {% if not valid %}
+    <div class="gw-card gw-invalid">
+      <h2>⛔ Yêu cầu thanh toán không hợp lệ</h2>
+      <p>Chữ ký <code>vnp_SecureHash</code> không khớp — yêu cầu có thể đã bị chỉnh sửa. Giao dịch bị từ chối.</p>
+      <a class="btn btn-primary" href="/my-orders">Về đơn hàng của tôi</a>
+    </div>
+  {% else %}
+    <div class="gw-card">
+      <div class="gw-head">
+        <span class="gw-lock">🔒 Chữ ký HMAC-SHA512 hợp lệ</span>
+        <span class="gw-ref">Mã giao dịch: <b>{{ info.txn_ref }}</b></span>
+      </div>
+      <div class="gw-amount">
+        <small>Số tiền thanh toán</small>
+        <b>{{ info.amount|vnd }}</b>
+        <span>{{ info.order_info }}</span>
+      </div>
+
+      <form method="get" action="/payment/demo-gateway/complete" class="gw-form">
+        {% for k, v in params.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+        <label class="gw-label">Chọn ngân hàng / phương thức</label>
+        <div class="gw-banks">
+          {% for code, name in banks %}
+            <label class="gw-bank"><input type="radio" name="bank_code" value="{{ code }}" {% if loop.first %}checked{% endif %}> {{ name }}</label>
+          {% endfor %}
+        </div>
+        <div class="gw-actions">
+          <button class="btn btn-accent btn-lg" type="submit" name="outcome" value="success">✔ Giả lập thanh toán thành công</button>
+          <button class="btn btn-secondary" type="submit" name="outcome" value="insufficient">Giả lập lỗi: không đủ số dư</button>
+          <button class="btn btn-secondary" type="submit" name="outcome" value="cancel">Hủy giao dịch</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  .gw-wrap { max-width: 640px; margin: 30px auto 60px; }
+  .gw-banner { padding: 12px 16px; margin-bottom: 18px; border-radius: 12px; background: #FFF4E5; border: 1.5px dashed #F59E0B; color: #7A4A00; font-size: 13px; line-height: 1.55; }
+  .gw-banner code, .gw-invalid code { background: rgba(0, 0, 0, 0.06); padding: 1px 5px; border-radius: 5px; }
+  .gw-card { padding: 26px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+  .gw-invalid h2 { margin-top: 0; color: var(--danger); }
+  .gw-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; margin-bottom: 18px; }
+  .gw-lock { padding: 3px 10px; border-radius: 99px; background: #E3F6EA; color: #137A3E; font-weight: 800; }
+  .gw-ref { color: var(--text-secondary); }
+  .gw-amount { text-align: center; padding: 20px; border-radius: 16px; background: var(--primary); color: #fff; margin-bottom: 20px; }
+  .gw-amount small { display: block; color: rgba(255, 255, 255, 0.7); font-size: 12.5px; }
+  .gw-amount b { display: block; font-size: 34px; font-weight: 900; color: var(--accent); margin: 4px 0; }
+  .gw-amount span { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+  .gw-label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .gw-banks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+  .gw-bank { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--border-strong); border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .gw-bank:has(input:checked) { border-color: var(--primary); background: #F7FFE0; }
+  .gw-actions { display: grid; gap: 10px; }
+</style>
+
+{% endblock %}

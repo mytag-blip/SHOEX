@@ -12,13 +12,19 @@
 </nav>
 
 <div class="pdp-grid">
-  <!-- LEFT: LARGE GALLERY + 3 STUDIO ANGLE THUMBNAILS -->
+  {% set active_variants = product.variants|selectattr('is_active')|list %}
+  {% set color_gallery = product.color_gallery %}
+  {% set in_stock_colors = active_variants|selectattr('stock', 'gt', 0)|map(attribute='color')|unique|list %}
+  {% set initial_color = (in_stock_colors|first) or (product.available_colors|first) %}
+  {% set initial_images = color_gallery.get(initial_color) or product.gallery_image_urls %}
+  <!-- LEFT: LARGE GALLERY + ANGLE THUMBNAILS (swapped per selected color) -->
   <div class="pdp-gallery">
     <div class="pdp-main-stage">
-      <img id="pdp-main-image" src="{{ product.primary_image_url }}" alt="{{ product.name }}">
+      <img id="pdp-main-image" src="{{ initial_images|first }}" alt="{{ product.name }}{% if initial_color %} - màu {{ initial_color }}{% endif %}">
+      {% if initial_color %}<span class="pdp-color-tag" id="pdp-color-tag">{{ initial_color }}</span>{% endif %}
     </div>
-    <div class="pdp-thumbs" role="list" aria-label="Góc chụp sản phẩm">
-      {% for img_url in product.gallery_image_urls %}
+    <div class="pdp-thumbs" id="pdp-thumbs" role="list" aria-label="Góc chụp sản phẩm">
+      {% for img_url in initial_images %}
         <button type="button" class="pdp-thumb-btn {% if loop.first %}active{% endif %}" data-src="{{ img_url }}" aria-label="Xem góc chụp {{ loop.index }}">
           <img src="{{ img_url }}" alt="{{ product.name }} góc {{ loop.index }}">
         </button>
@@ -41,6 +47,15 @@
     </div>
 
     <h1 style="font-size:clamp(24px,2.8vw,32px);margin-bottom:6px;">{{ product.name }}</h1>
+    <a class="pdp-rating-line" href="#product-reviews">
+      {% if product.review_count %}
+        <span class="stars" aria-hidden="true">{% for i in range(1, 6) %}<span class="{{ 'on' if i <= product.average_rating|round(0, 'common') else '' }}">★</span>{% endfor %}</span>
+        <b>{{ product.average_rating }}</b> · {{ product.review_count }} đánh giá
+      {% else %}
+        <span class="stars" aria-hidden="true">{% for i in range(1, 6) %}<span>★</span>{% endfor %}</span>
+        Chưa có đánh giá
+      {% endif %}
+    </a>
 
     <div class="pdp-price-box">
       <span id="variant-price-display" style="font-family:var(--font-display);font-size:30px;font-weight:900;color:var(--primary);">
@@ -57,52 +72,62 @@
     </p>
 
     {% if product.variants %}
-      <form method="post" action="/cart/add">
+      <form method="post" action="/cart/add" id="pdp-buy-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-        <!-- Interactive Pill Selector for Size & Color -->
-        <div style="margin-bottom:18px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <label for="variant-select" style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">
-              Chọn Size & Màu
+        <!-- Color picker (with photo swatches) — swaps the gallery to that colorway -->
+        <div class="pdp-option">
+          <div class="pdp-option-head">
+            <span class="pdp-option-label">Màu sắc: <b id="pdp-color-name">{{ initial_color }}</b></span>
+            <span class="pdp-option-hint">{{ product.available_colors|length }} phối màu</span>
+          </div>
+          <div class="color-swatch-grid" role="radiogroup" aria-label="Chọn màu giày">
+            {% for c in product.available_colors %}
+              {% set c_stock = active_variants|selectattr('color', 'equalto', c)|sum(attribute='stock') %}
+              <button type="button"
+                class="color-swatch {% if c == initial_color %}is-selected{% endif %} {% if c_stock <= 0 %}is-out{% endif %}"
+                role="radio" aria-checked="{{ 'true' if c == initial_color else 'false' }}"
+                data-color="{{ c }}" title="{{ c }}{% if c_stock <= 0 %} (hết hàng){% endif %}">
+                <img src="{{ (color_gallery.get(c) or product.gallery_image_urls)|first }}" alt="" loading="lazy">
+                <span>{{ c }}</span>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Size picker — availability depends on the selected color -->
+        <div class="pdp-option">
+          <div class="pdp-option-head">
+            <span class="pdp-option-label">Size: <b id="pdp-size-name">Chưa chọn</b></span>
+            <span id="variant-stock-display" class="pdp-option-hint">Còn {{ product.total_stock }} đôi</span>
+          </div>
+          <div class="size-pill-grid" role="radiogroup" aria-label="Chọn size giày">
+            {% for sz in product.available_sizes %}
+              <button type="button" class="size-pill" role="radio" aria-checked="false" data-size="{{ sz }}">{{ sz }}</button>
+            {% endfor %}
+          </div>
+          <p class="pdp-option-error" id="pdp-size-error" hidden>Vui lòng chọn size trước khi thêm vào giỏ.</p>
+        </div>
+
+        <input type="hidden" name="variant_id" id="pdp-variant-id" value="">
+        <script type="application/json" id="pdp-variant-data">{{ variant_payload|tojson }}</script>
+
+        <div class="size-advisor" id="size-advisor">
+          <div class="size-advisor-head"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg> <b>Gợi ý size cho bạn</b></div>
+          <div class="size-advisor-row">
+            <label>Chiều dài bàn chân
+              <span class="size-advisor-input"><input type="number" id="foot-length" min="21" max="31" step="0.1" placeholder="25.5" inputmode="decimal"> cm</span>
             </label>
-            <span id="variant-stock-display" style="font-size:12.5px;font-weight:700;color:var(--success);">
-              Còn {{ product.total_stock }} đôi sẵn sàng giao ngay
-            </span>
+            <label>Dáng chân
+              <select id="foot-width">
+                <option value="0">Bình thường</option>
+                <option value="-1">Thon</option>
+                <option value="1">Bè / mu cao</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="size-advisor-btn">Gợi ý</button>
           </div>
-
-          <div class="variant-pill-grid" role="radiogroup" aria-label="Chọn Size và Màu giày">
-            {% for v in product.variants %}
-              {% if v.is_active %}
-                <button
-                  type="button"
-                  class="variant-pill {% if loop.first and v.stock > 0 %}is-selected{% endif %} {% if v.stock <= 0 %}is-out{% endif %}"
-                  data-variant-id="{{ v.variant_id }}"
-                  {% if v.stock <= 0 %}disabled title="Phân loại này tạm hết hàng"{% endif %}
-                >
-                  Size {{ v.shoe_size }} · {{ v.color }}
-                  {% if v.stock <= 0 %}(Hết hàng){% endif %}
-                </button>
-              {% endif %}
-            {% endfor %}
-          </div>
-
-          <!-- Accessible Select synced with Variant Pills -->
-          <select id="variant-select" class="input" name="variant_id" required style="margin-top:12px;">
-            {% for v in product.variants %}
-              {% if v.is_active %}
-                <option
-                  value="{{ v.variant_id }}"
-                  data-stock="{{ v.stock }}"
-                  data-price="{{ v.effective_price|vnd }}"
-                  data-vsku="{{ v.variant_sku or product.sku }}"
-                  {% if v.stock <= 0 %}disabled{% endif %}
-                >
-                  Size {{ v.shoe_size }} — Màu {{ v.color }} ({{ v.effective_price|vnd }} · Còn {{ v.stock }} đôi)
-                </option>
-              {% endif %}
-            {% endfor %}
-          </select>
+          <p class="size-advisor-result" id="size-advisor-result" hidden></p>
         </div>
 
         <details class="size-guide-toggle">
@@ -130,6 +155,11 @@
           </div>
         </div>
       </form>
+      <!-- Mobile: always-visible buy bar (the form above is far down on small screens) -->
+      <div class="mobile-buy-bar" aria-label="Mua nhanh">
+        <div><b id="mbb-price">{{ product.base_price|vnd }}</b><span id="mbb-size">Chưa chọn size</span></div>
+        <button class="btn btn-accent" type="submit" form="pdp-buy-form" name="buy_now" value="1">Mua ngay →</button>
+      </div>
     {% else %}
       <div class="flash error">Sản phẩm này hiện đang tạm hết biến thể Size & Màu.</div>
     {% endif %}
@@ -144,11 +174,69 @@
   </div>
 </div>
 
+<!-- CUSTOMER REVIEWS (only from verified buyers) -->
+<section class="reviews-section" id="product-reviews">
+  <div class="section-head" style="margin-bottom:18px;">
+    <div>
+      <div class="section-eyebrow">Từ người đã mua</div>
+      <h2 class="section-title">Đánh Giá Sản Phẩm</h2>
+    </div>
+  </div>
+
+  <div class="reviews-layout">
+    <div class="rating-summary">
+      <div class="rating-big">{{ product.average_rating if product.review_count else '–' }}</div>
+      <div class="stars stars-lg" aria-label="{{ product.average_rating }} trên 5 sao">{% for i in range(1, 6) %}<span class="{{ 'on' if i <= product.average_rating|round(0, 'common') else '' }}">★</span>{% endfor %}</div>
+      <div class="rating-count">{{ product.review_count }} đánh giá</div>
+      {% if review_sentiment %}
+        <div class="rating-sentiment">👍 {{ review_sentiment.percent.positive }}% nhận xét tích cực</div>
+      {% endif %}
+      <div class="rating-bars">
+        {% for row in product.rating_breakdown %}
+          <div class="rating-bar-row">
+            <span>{{ row.stars }}★</span>
+            <div class="rating-bar"><i style="width:{{ row.percent }}%;"></i></div>
+            <span>{{ row.count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="rating-note">✔ Chỉ khách đã mua và nhận hàng mới có thể đánh giá. Đánh giá sản phẩm bạn đã mua trong <a href="/my-orders">Đơn hàng của tôi</a>.</p>
+    </div>
+
+    <div class="review-list">
+      {% for r in product.visible_reviews[:20] %}
+        <article class="review-card">
+          <header>
+            <span class="review-avatar">{{ r.reviewer_display_name[:1] }}</span>
+            <div>
+              <b>{{ r.reviewer_display_name }}</b> <span class="verified-badge">✔ Đã mua hàng</span>
+              <div class="review-card-meta">
+                <span class="stars" aria-label="{{ r.rating }} trên 5 sao">{% for i in range(1, 6) %}<span class="{{ 'on' if i <= r.rating else '' }}">★</span>{% endfor %}</span>
+                · {{ r.created_at.strftime('%d/%m/%Y') }}
+                {% if r.purchased_variant %} · {{ r.purchased_variant }}{% endif %}
+              </div>
+            </div>
+          </header>
+          <p>{{ r.comment }}</p>
+          {% if r.image_url %}<img class="review-photo" src="{{ r.image_url }}" alt="Ảnh khách chụp" loading="lazy">{% endif %}
+          <small class="review-buy-again">{{ '👍 Sẽ mua lại' if r.would_buy_again else '👎 Không mua lại' }}</small>
+        </article>
+      {% else %}
+        <div class="review-empty">
+          <div style="font-size:34px;">⭐</div>
+          <b>Chưa có đánh giá nào cho mẫu giày này</b>
+          <p>Hãy là người đầu tiên chia sẻ cảm nhận sau khi nhận hàng nhé!</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 {% if related_products %}
   <div class="section-head">
     <div>
       <div class="section-eyebrow">Có thể bạn cũng thích</div>
-      <h2 class="section-title">Sản Phẩm Cùng Phân Khúc</h2>
+      <h2 class="section-title">Giày Tương Tự Mẫu Này</h2>
     </div>
   </div>
   <div class="product-grid">

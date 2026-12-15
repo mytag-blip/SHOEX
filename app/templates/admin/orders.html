@@ -20,16 +20,16 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <div class="field">
-        <label>Tên khách hàng (customer_name) *</label>
-        <input type="text" name="customer_name" required maxlength="150" placeholder="VD: Trần Minh Quân (Khách VIP)">
+        <label for="fld-customer-name">Tên khách hàng (customer_name) *</label>
+        <input type="text" id="fld-customer-name" name="customer_name" required maxlength="150" placeholder="VD: Trần Minh Quân (Khách VIP)">
       </div>
       <div class="field">
-        <label>Email khách hàng</label>
-        <input type="email" name="customer_email" maxlength="150" placeholder="quan.vip@gmail.com">
+        <label for="fld-customer-email">Email khách hàng</label>
+        <input type="email" id="fld-customer-email" name="customer_email" maxlength="150" placeholder="quan.vip@gmail.com">
       </div>
       <div class="field">
-        <label>Trạng thái (status)</label>
-        <select name="status">
+        <label for="fld-status">Trạng thái (status)</label>
+        <select id="fld-status" name="status">
           <option value="Pending">Pending</option>
           <option value="Confirmed">Confirmed</option>
           <option value="Shipping">Shipping</option>
@@ -37,14 +37,14 @@
         </select>
       </div>
       <div class="field">
-        <label>Tổng tiền (VNĐ)</label>
-        <input type="number" name="total_amount" value="5500000" min="0" max="9999999999.99" step="0.01">
+        <label for="fld-total-amount">Tổng tiền (VNĐ)</label>
+        <input type="number" id="fld-total-amount" name="total_amount" value="5500000" min="0" max="9999999999.99" step="0.01">
       </div>
     </div>
 
     <div class="field" style="margin-top:14px;">
-      <label>Mô tả sản phẩm & Yêu cầu đơn hàng (product_description) *</label>
-      <textarea name="product_description" rows="2" required minlength="3" placeholder="VD: Air Jordan 1 Retro High OG Chicago (Size 42) x2 đôi. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp làm quà tặng sự kiện!"></textarea>
+      <label for="fld-product-description">Mô tả sản phẩm & Yêu cầu đơn hàng (product_description) *</label>
+      <textarea id="fld-product-description" name="product_description" rows="2" required minlength="3" placeholder="VD: Air Jordan 1 Retro High OG Chicago (Size 42) x2 đôi. Khách VIP yêu cầu giao gấp hỏa tốc trong ngày kịp làm quà tặng sự kiện!"></textarea>
     </div>
 
     <div style="margin-top:16px;display:flex;justify-content:flex-end;">
@@ -111,7 +111,13 @@
               {% endif %}
             </td>
             <td style="max-width:360px;">{{ o.product_description }}</td>
-            <td><span class="badge badge-{{ o.priority }}">{{ o.priority }}</span></td>
+            <td>
+              <span class="badge badge-{{ o.priority }}">{{ o.priority }}</span>
+              {% set rk = risk.get(o.order_id) %}
+              {% if rk and rk.level != 'low' %}
+                <a class="risk-chip risk-{{ rk.level }}" href="/admin/cod-risk" title="{{ rk.reasons|join(' · ') }}">⚠ COD {{ rk.score }}</a>
+              {% endif %}
+            </td>
             <td><span class="badge badge-status">{{ o.status }}</span></td>
             <td>
               {% if o.logs %}

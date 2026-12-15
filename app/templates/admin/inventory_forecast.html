@@ -1,0 +1,120 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Dự báo & Nhập hàng{% endblock %}
+{% block heading %}Dự Báo Nhu Cầu & Cảnh Báo Nhập Hàng{% endblock %}
+{% block content %}
+
+{% set method_vi = {'holt': 'Holt (làm trơn mũ có xu hướng)', 'mean4': 'Trung bình trượt 4 tuần', 'ensemble': 'Kết hợp Holt + trung bình 4 tuần'} %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Hết hàng nhưng vẫn có nhu cầu</div>
+    <div class="value">{{ fc.summary.out_of_stock }} biến thể</div>
+    <div class="fc-note">Size/màu từng bán được, nay tồn kho = 0</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Sắp hết trong {{ fc.params.lead_time + fc.params.safety }} tuần</div>
+    <div class="value">{{ fc.summary.low_stock }} biến thể</div>
+    <div class="fc-note">Tồn kho &lt; nhu cầu trong thời gian chờ nhập + dự phòng</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Đề xuất nhập thêm</div>
+    <div class="value">{{ fc.summary.reorder_units }} đôi</div>
+    <div class="fc-note">Đủ bán {{ fc.params.horizon }} tuần sau khi hàng về</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Dự báo bán {{ fc.params.horizon }} tuần tới</div>
+    <div class="value">{{ fc.summary.forecast_4w }} đôi</div>
+    <div class="fc-note">{{ fc.summary.overstock }} biến thể tồn quá 1 năm bán</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 6px;font-size:17px;">🔮 Phương pháp dự báo được chọn tự động: {{ method_vi.get(fc.params.method, fc.params.method) }}</h3>
+  {% if fc.backtest.points %}
+    <p class="fc-note" style="margin:0 0 12px;">Chạy lại {{ fc.backtest.points }} lần dự báo "tuần kế tiếp" trên lịch sử thật (mỗi mẫu giày × 6 tuần gần nhất), chọn phương pháp có sai số tuyệt đối trung bình (MAE) thấp nhất — tốt hơn cách "lặp lại tuần trước" <b>{{ fc.backtest.improvement_vs_naive }}%</b>.</p>
+    <div class="fc-mae">
+      {% for m, v in fc.backtest.mae.items() %}
+        <div class="{% if m == fc.backtest.best_method %}is-best{% endif %}"><span>{{ method_vi.get(m, m) }}</span><b>{{ v }}</b>{% if m == fc.backtest.best_method %}<em>được chọn</em>{% endif %}</div>
+      {% endfor %}
+      <div><span>Mốc so sánh: lặp lại tuần trước</span><b>{{ fc.backtest.mae_naive }}</b></div>
+    </div>
+  {% endif %}
+  <p class="fc-note" style="margin:10px 0 0;">Dự báo theo <b>mẫu giày</b> rồi chia xuống từng size/màu theo tỉ lệ bán thực tế (làm trơn bằng đường cong size toàn cửa hàng) — vì bán lẻ theo từng biến thể quá thưa để dự báo trực tiếp. Đơn sỉ đột biến được cắt ở 3× tuần bán trung vị.</p>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+    <h3 style="font-size:17px;margin:0;">📋 Danh sách theo size & màu</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="btn btn-sm {% if show == 'alerts' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/inventory-forecast">Cần nhập ({{ fc.alerts|length }})</a>
+      <a class="btn btn-sm {% if show == 'overstock' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/inventory-forecast?show=overstock">Tồn nhiều ({{ fc.summary.overstock }})</a>
+      <a class="btn btn-sm {% if show == 'all' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/inventory-forecast?show=all">Tất cả</a>
+    </div>
+  </div>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mẫu giày</th><th>Size · Màu</th><th>Tồn kho</th><th>Đã bán 16 tuần</th><th>Dự báo / tuần</th><th>Đủ bán</th><th>Trạng thái</th><th>Đề xuất nhập</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><b>{{ r.product.name }}</b></td>
+            <td>Size {{ r.variant.shoe_size }} · {{ r.variant.color }}</td>
+            <td><b>{{ r.variant.stock }}</b></td>
+            <td>{{ r.sold_16w }}</td>
+            <td>{{ r.demand_week }}</td>
+            <td>{{ (r.cover_weeks ~ ' tuần') if r.cover_weeks is not none else '—' }}</td>
+            <td><span class="fc-pill fc-{{ r.level }}">{{ r.label }}</span></td>
+            <td>{% if r.reorder %}<b class="fc-reorder">+{{ r.reorder }} đôi</b>{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="fc-note">Không có biến thể nào trong nhóm này.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="font-size:17px;margin:0 0 12px;">📈 Lịch sử bán & dự báo theo mẫu giày (16 tuần)</h3>
+  <div class="fc-products">
+    {% for p in fc.products[:12] %}
+      <div class="fc-product">
+        <div class="fc-product-head"><b>{{ p.product.name }}</b><span>{{ p.weekly_forecast }} đôi/tuần</span></div>
+        <div class="fc-spark" title="Bán mỗi tuần: {{ p.history|map('int')|join(', ') }}">
+          {% for v in p.history %}<i style="height:{{ (v / p.spark_max * 100)|round(1) }}%"></i>{% endfor %}
+          <i class="fc-next" style="height:{{ [p.weekly_forecast / p.spark_max * 100, 100]|min|round(1) }}%" title="Dự báo"></i>
+        </div>
+        <div class="fc-product-foot">Tồn {{ p.stock }} đôi · {{ ('đủ bán ' ~ p.cover_weeks ~ ' tuần') if p.cover_weeks is not none else 'chưa có nhu cầu' }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .fc-note { font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; line-height: 1.55; }
+  .fc-mae { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .fc-mae div { position: relative; padding: 12px 14px; border-radius: 12px; background: #F6F6F8; }
+  .fc-mae div.is-best { background: #0B0B10; color: #fff; }
+  .fc-mae span { display: block; font-size: 12px; font-weight: 700; opacity: 0.75; }
+  .fc-mae b { font-size: 20px; font-weight: 900; }
+  .fc-mae em { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: #D7FF3A; color: #0B0B10; }
+  .fc-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+  .fc-3 { background: #FDE5E6; color: #B4141E; }
+  .fc-2 { background: #FFF1D6; color: #9A5B00; }
+  .fc-1 { background: #E3F6EA; color: #137A3E; }
+  .fc-0 { background: #EEF0F3; color: #4B5563; }
+  .fc-reorder { color: #7B5CFF; }
+  .fc-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .fc-product { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: #FAFAFB; }
+  .fc-product-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .fc-product-head span { flex: none; font-weight: 800; color: #7B5CFF; }
+  .fc-spark { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 10px 0 6px; border-bottom: 1px solid var(--border); }
+  .fc-spark i { flex: 1; min-height: 1px; background: #2FC6FF; border-radius: 3px 3px 0 0; }
+  .fc-spark i.fc-next { background: repeating-linear-gradient(45deg, #FF5B1F, #FF5B1F 3px, #FFB08F 3px, #FFB08F 6px); }
+  .fc-product-foot { font-size: 11.5px; color: var(--text-secondary); }
+  @media (max-width: 1100px) { .fc-mae { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+{% endblock %}

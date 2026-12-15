@@ -1,0 +1,130 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Rủi ro đơn COD{% endblock %}
+{% block heading %}Phát Hiện Đơn COD Rủi Ro (Bom Hàng){% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Đơn COD đang chờ xử lý</div>
+    <div class="value">{{ active_total }}</div>
+    <div class="cr-note">Trạng thái Pending / Confirmed</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Rủi ro cao (≥ {{ thresholds.high }} điểm)</div>
+    <div class="value">{{ counts.high }}</div>
+    <div class="cr-note">Nên yêu cầu chuyển khoản trước / đặt cọc</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Cần gọi xác nhận ({{ thresholds.medium }}–{{ thresholds.high - 1 }})</div>
+    <div class="value">{{ counts.medium }}</div>
+    <div class="cr-note">Gọi khách trước khi giao</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Giá trị đơn bị gắn cờ</div>
+    <div class="value">{{ value_at_risk|vnd }}</div>
+    <div class="cr-note">Hàng có thể bị hoàn nếu khách không nhận</div>
+  </div>
+</div>
+
+<div class="card cr-model">
+  <h3>🛡️ Cách chấm điểm</h3>
+  <div class="cr-two">
+    <div>
+      <p class="cr-note" style="margin-top:0;">Mỗi đơn được chấm <b>0–100 điểm</b> từ các yếu tố giải thích được, chỉ dùng thông tin có <b>tại thời điểm đặt đơn</b>:</p>
+      <ul class="cr-rules">
+        <li><b>+20</b> khách mới, đơn COD trên 5 triệu <span>(+5 nếu chỉ là khách mới)</span></li>
+        <li><b>+35</b> đã từng hủy ≥ 2 đơn <span>(+15 nếu 1 đơn)</span>; <b>+15</b> tỉ lệ hủy &gt; 30%</li>
+        <li><b>+20</b> thiếu số điện thoại / địa chỉ</li>
+        <li><b>+10</b> mỗi yếu tố: đơn trên 8 triệu · ≥ 4 đôi · đặt lúc nửa đêm</li>
+        <li><b>−20</b> khách quen ≥ 3 đơn giao thành công, chưa hủy lần nào</li>
+      </ul>
+    </div>
+    <div>
+      <p class="cr-note" style="margin-top:0;"><b>Model ML kiểm chứng</b> — Logistic Regression học từ <b>{{ state.samples }}</b> đơn COD đã kết thúc (tỉ lệ hủy {{ ((state.base_rate or 0) * 100)|round(1) }}%), chia theo thời gian: 80% đơn cũ để học, 20% đơn mới nhất để kiểm tra.</p>
+      <div class="cr-auc">
+        <div><span>ROC-AUC model ML</span><b>{{ state.auc_ml if state.auc_ml is not none else '—' }}</b></div>
+        <div><span>ROC-AUC điểm theo luật</span><b>{{ state.auc_rule if state.auc_rule is not none else '—' }}</b></div>
+        <div class="{{ 'ok' if state.use_ml else 'off' }}"><span>Trộn điểm ML</span><b>{{ 'Đang bật' if state.use_ml else 'Đang tắt' }}</b></div>
+      </div>
+      {% if state.training %}
+        <p class="cr-warn">⏳ Model ML đang được huấn luyện nền trên lịch sử đơn hàng — tải lại trang sau vài giây để xem chỉ số. Điểm theo luật vẫn hoạt động bình thường.</p>
+      {% elif not state.use_ml %}
+        <p class="cr-warn">⚠ AUC dưới {{ thresholds.ml_min_auc }} ≈ đoán ngẫu nhiên: trong dữ liệu hiện có, việc khách hủy đơn không phụ thuộc vào các đặc trưng trên (dữ liệu đơn hàng mẫu được sinh ngẫu nhiên). Hệ thống tự <b>không dùng</b> điểm ML để tránh cảnh báo sai, và sẽ tự bật khi dữ liệu thật đủ tín hiệu.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% if state.buckets %}
+    <h4>Tỉ lệ hủy thực tế trong lịch sử theo nhóm điểm</h4>
+    <div class="cr-buckets">
+      {% for b in state.buckets %}
+        <div><span>{{ b.name }}</span><b>{{ b.cancel_rate if b.cancel_rate is not none else '—' }}{% if b.cancel_rate is not none %}%{% endif %}</b><small>{{ b.orders }} đơn</small></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+    <h3 style="font-size:17px;margin:0;">📋 Đơn COD cần chú ý</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a class="btn btn-sm {% if level == 'flagged' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/cod-risk">Bị gắn cờ ({{ counts.high + counts.medium }})</a>
+      <a class="btn btn-sm {% if level == 'high' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/cod-risk?level=high">Rủi ro cao ({{ counts.high }})</a>
+      <a class="btn btn-sm {% if level == 'low' %}btn-primary{% else %}btn-secondary{% endif %}" href="/admin/cod-risk?level=low">Thấp ({{ counts.low }})</a>
+    </div>
+  </div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Đơn</th><th>Khách hàng</th><th>Giá trị</th><th>Đặt lúc</th><th>Điểm rủi ro</th><th>Lý do</th>{% if state.use_ml %}<th>Xác suất hủy (ML)</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for o in orders %}
+          {% set s = scores[o.order_id] %}
+          <tr>
+            <td><b>#{{ o.order_id }}</b><div class="cr-sub">{{ o.status }}</div></td>
+            <td class="cr-cust">{{ o.customer_name }}<div class="cr-sub">{{ o.customer_phone or 'không có SĐT' }}</div></td>
+            <td><b>{{ o.total_amount|vnd }}</b></td>
+            <td style="white-space:nowrap;">{{ o.created_at.strftime('%d/%m %H:%M') if o.created_at else '—' }}</td>
+            <td>
+              <div class="cr-score"><i class="risk-{{ s.level }}" style="width:{{ s.score }}%"></i></div>
+              <span class="risk-chip risk-{{ s.level }}">{{ s.score }} · {{ s.label }}</span>
+            </td>
+            <td class="cr-reasons">{% for r in s.reasons %}<span>{{ r }}</span>{% else %}—{% endfor %}</td>
+            {% if state.use_ml %}<td>{{ ((s.ml_probability * 100)|round(1) ~ '%') if s.ml_probability is not none else '—' }}</td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="cr-note">Không có đơn COD nào trong nhóm này.</p>
+  {% endif %}
+</div>
+
+<style>
+  .cr-note { font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; line-height: 1.55; }
+  .cr-model h3 { margin: 0 0 12px; font-size: 17px; }
+  .cr-model h4 { margin: 16px 0 8px; font-size: 13.5px; }
+  .cr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cr-rules { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.9; }
+  .cr-rules span { color: var(--text-secondary); }
+  .cr-auc, .cr-buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cr-auc div, .cr-buckets div { padding: 12px; border-radius: 12px; background: #F6F6F8; }
+  .cr-auc div.off { background: #FFF4E5; }
+  .cr-auc div.ok { background: #E3F6EA; }
+  .cr-auc span, .cr-buckets span { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+  .cr-auc b, .cr-buckets b { font-size: 20px; font-weight: 900; }
+  .cr-buckets small { display: block; font-size: 11.5px; color: var(--text-secondary); }
+  .cr-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #FFF4E5; color: #7A4A00; font-size: 12.5px; line-height: 1.55; }
+  .cr-sub { font-size: 11.5px; color: var(--text-secondary); }
+  .cr-score { width: 110px; height: 6px; border-radius: 99px; background: #EEE; overflow: hidden; margin-bottom: 4px; }
+  .cr-score i { display: block; height: 100%; }
+  .cr-score i.risk-high { background: #E5242F; }
+  .cr-score i.risk-medium { background: #F59E0B; }
+  .cr-score i.risk-low { background: #1F9D55; }
+  .cr-reasons { min-width: 280px; }
+  .cr-cust { min-width: 150px; }
+  .cr-reasons span { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 99px; background: #F1F1F4; font-size: 11.5px; }
+  @media (max-width: 1100px) { .cr-two { grid-template-columns: 1fr; } }
+</style>
+
+{% endblock %}

@@ -30,6 +30,25 @@ def format_vnd(value: Any) -> str:
 templates.env.filters["vnd"] = format_vnd
 
 
+STATIC_DIR = APP_DIR / "static"
+
+
+def static_url(path: str) -> str:
+    """'/static/<path>?v=<mtime>' so browsers fetch CSS/JS again whenever the file changes."""
+    try:
+        version = int((STATIC_DIR / path).stat().st_mtime)
+    except OSError:
+        return f"/static/{path}"
+    return f"/static/{path}?v={version}"
+
+
+templates.env.globals["static_url"] = static_url
+
+from app.core.config import settings as _settings  # noqa: E402
+
+templates.env.globals["api_docs_enabled"] = _settings.api_docs_enabled
+
+
 def add_flash(request: Request, message: str, category: str = "success") -> None:
     flashes = list(request.session.get("_flashes", []))
     flashes.append({"message": message, "category": category})

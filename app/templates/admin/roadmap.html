@@ -1,0 +1,163 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Đề xuất phát triển{% endblock %}
+{% block heading %}Đề Xuất Phát Triển SHOEX{% endblock %}
+{% block content %}
+
+<section class="rm-hero">
+  <div>
+    <span class="rm-eyebrow">Lộ trình sau bảo vệ đồ án</span>
+    <h2>Từ cửa hàng giày có AI → <em>nền tảng bán lẻ thông minh</em></h2>
+    <p>Hiện trạng đo trực tiếp từ cơ sở dữ liệu và báo cáo huấn luyện model; bên dưới là các hướng phát triển được chọn theo tiêu chí <b>tác động khi demo</b> và <b>công sức cần bỏ ra</b>.</p>
+  </div>
+  <div class="rm-hero-stats">
+    <div><b>{{ summary.done }}</b><span>Đã có</span></div>
+    <div><b>{{ summary.branch }}</b><span>Có ở nhánh khác</span></div>
+    <div><b>{{ summary.proposed }}</b><span>Đề xuất</span></div>
+  </div>
+</section>
+
+<h3 class="rm-section-title">📍 Hiện trạng dự án (số liệu thật)</h3>
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Mẫu giày · biến thể size/màu</div>
+    <div class="value">{{ snapshot.products }} · {{ snapshot.variants }}</div>
+    <div class="rm-kpi-note">Mỗi phối màu có ảnh studio 4 góc riêng</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Đơn hàng được AI phân loại</div>
+    <div class="value">{{ "{:,}".format(snapshot.orders).replace(",", ".") }}</div>
+    <div class="rm-kpi-note">{{ "{:,}".format(snapshot.high_orders).replace(",", ".") }} đơn ưu tiên cao (High)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Model ưu tiên đơn hàng</div>
+    <div class="value">{{ snapshot.ml.cv_f1 if snapshot.ml.cv_f1 else '—' }}</div>
+    <div class="rm-kpi-note">F1 kiểm tra chéo 5 lần · {{ snapshot.ml.vectorizer }} + {{ snapshot.ml.model }} (so sánh {{ snapshot.ml.compared }} model)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Khách hàng · đánh giá</div>
+    <div class="value">{{ snapshot.customers }} · {{ snapshot.reviews }}</div>
+    <div class="rm-kpi-note">Điểm trung bình {{ snapshot.avg_rating }}★ · {{ snapshot.ai_emails }} email ưu tiên đã gửi ({{ snapshot.openai_emails }} do OpenAI viết)</div>
+  </div>
+</div>
+
+<h3 class="rm-section-title">✅ Vừa hoàn thành</h3>
+<div class="rm-done-row">
+  {% for group in roadmap %}{% for item in group["items"] if item.status == 'done' and item.link %}
+    <a class="rm-done-chip" href="{{ item.link }}">✔ {{ item.title }} <span>Xem →</span></a>
+  {% endfor %}{% endfor %}
+</div>
+
+<h3 class="rm-section-title">🎯 Nên làm tiếp theo</h3>
+<div class="rm-top-grid">
+  {% for group in roadmap %}{% for item in group["items"] if item.top %}
+    <article class="rm-top-card">
+      <span class="rm-top-rank">#{{ loop.index }}</span>
+      <h4>{{ item.title }}</h4>
+      <p class="rm-why">💡 {{ item.why }}</p>
+      <p class="rm-how">{{ item.how }}</p>
+      <span class="rm-effort">⏱ {{ effort_labels[item.effort] }}</span>
+    </article>
+  {% endfor %}{% endfor %}
+</div>
+
+{% for group in roadmap %}
+  <section class="card rm-group">
+    <div class="rm-group-head">
+      <h3>{{ group.icon }} {{ group.group }}</h3>
+      <p>{{ group.intro }}</p>
+    </div>
+    <div class="rm-items">
+      {% for item in group["items"] %}
+        <article class="rm-item rm-{{ item.status }}">
+          <div class="rm-item-top">
+            <h4>{{ item.title }}</h4>
+            <span class="rm-status rm-status-{{ item.status }}">{{ status_labels[item.status] }}</span>
+          </div>
+          <p class="rm-why"><b>Vì sao hấp dẫn:</b> {{ item.why }}</p>
+          <p class="rm-how"><b>Cách làm:</b> {{ item.how }}</p>
+          <span class="rm-effort">⏱ Công sức: {{ effort_labels[item.effort] }}</span>
+          {% if item.link %}<a class="rm-link" href="{{ item.link }}">Xem tính năng →</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+
+<section class="card rm-demo">
+  <h3>🎤 Kịch bản demo 5 phút khi bảo vệ</h3>
+  <ol class="rm-timeline">
+    {% for step in demo_script %}
+      <li>
+        <span class="rm-time">{{ step.time }}</span>
+        <div><b>{{ step.title }}</b><p>{{ step.detail }}</p></div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<style>
+  .rm-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 28px 30px;
+    margin-bottom: 22px;
+    border-radius: 22px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(123, 92, 255, 0.55), transparent 45%),
+      radial-gradient(circle at 10% 110%, rgba(255, 91, 31, 0.45), transparent 50%),
+      #0B0B10;
+  }
+  .rm-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #D7FF3A; }
+  .rm-hero h2 { color: #fff; margin: 8px 0 10px; font-size: clamp(22px, 2.6vw, 32px); font-style: italic; text-transform: uppercase; line-height: 1.15; }
+  .rm-hero h2 em { color: #D7FF3A; }
+  .rm-hero p { margin: 0; max-width: 640px; color: rgba(255, 255, 255, 0.78); font-size: 14px; line-height: 1.6; }
+  .rm-hero-stats { display: flex; gap: 12px; }
+  .rm-hero-stats div { min-width: 96px; padding: 14px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); text-align: center; }
+  .rm-hero-stats b { display: block; font-size: 30px; font-weight: 900; color: #D7FF3A; }
+  .rm-hero-stats span { font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+  .rm-section-title { margin: 26px 0 12px; font-size: 17px; }
+  .rm-kpi-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+  .rm-top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .rm-top-card {
+    position: relative; padding: 22px 20px 18px; border-radius: 18px; background: #fff;
+    border: 2px solid #0B0B10; box-shadow: 6px 6px 0 #D7FF3A;
+  }
+  .rm-top-rank {
+    position: absolute; top: -14px; right: 16px; padding: 4px 12px; border-radius: 99px;
+    background: #FF5B1F; color: #fff; font-weight: 900; font-size: 13px;
+  }
+  .rm-top-card h4 { margin: 0 0 10px; font-size: 16px; }
+  .rm-why { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; }
+  .rm-how { margin: 0 0 10px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+  .rm-effort { display: inline-block; padding: 3px 10px; border-radius: 99px; background: #F1F1F4; font-size: 12px; font-weight: 800; }
+  .rm-done-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .rm-done-chip { display: inline-flex; gap: 8px; align-items: center; padding: 9px 14px; border-radius: 99px; background: #E3F6EA; color: #137A3E; font-weight: 800; font-size: 13px; text-decoration: none; border: 1.5px solid #BFE8CC; }
+  .rm-done-chip span { color: #0B0B10; }
+  .rm-done-chip:hover { background: #1F9D55; color: #fff; }
+  .rm-link { display: inline-block; margin-left: 8px; font-size: 12.5px; font-weight: 800; color: #7B5CFF; }
+  .rm-group-head h3 { margin: 0 0 4px; font-size: 18px; }
+  .rm-group-head p { margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary); }
+  .rm-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .rm-item { padding: 16px; border-radius: 14px; border: 1px solid var(--border); background: #FAFAFB; }
+  .rm-item.rm-done { background: #F2FBF5; border-color: #BFE8CC; }
+  .rm-item.rm-branch { background: #F6F3FF; border-color: #D9CFFF; }
+  .rm-item-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .rm-item-top h4 { margin: 0; font-size: 14.5px; line-height: 1.35; }
+  .rm-status { flex: none; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .rm-status-done { background: #1F9D55; color: #fff; }
+  .rm-status-branch { background: #7B5CFF; color: #fff; }
+  .rm-status-proposed { background: #D7FF3A; color: #0B0B10; }
+  .rm-timeline { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .rm-timeline li { display: flex; gap: 14px; align-items: flex-start; }
+  .rm-time { flex: none; width: 54px; padding: 6px 0; border-radius: 10px; background: #0B0B10; color: #D7FF3A; font-weight: 900; text-align: center; font-size: 13px; }
+  .rm-timeline p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+  @media (max-width: 1100px) {
+    .rm-hero { grid-template-columns: 1fr; }
+    .rm-top-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+{% endblock %}

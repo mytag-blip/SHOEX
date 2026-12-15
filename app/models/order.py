@@ -20,6 +20,7 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.order_log import OrderLog
+    from app.models.payment import PaymentTransaction
     from app.models.product import ProductVariant
     from app.models.user import User
 
@@ -58,6 +59,45 @@ class Order(Base):
         cascade="all, delete-orphan",
         order_by="desc(OrderLog.log_id)",
     )
+    payments: Mapped[list["PaymentTransaction"]] = relationship(
+        "PaymentTransaction",
+        back_populates="order",
+        cascade="all, delete-orphan",
+        order_by="desc(PaymentTransaction.txn_id)",
+    )
+
+    @property
+    def can_review(self) -> bool:
+        return self.status == "Completed"
+
+    @property
+    def latest_payment(self) -> "PaymentTransaction | None":
+        return self.payments[0] if self.payments else None
+
+    @property
+    def is_paid_online(self) -> bool:
+        return any(p.status == "PAID" for p in self.payments)
+
+    @property
+    def awaiting_online_payment(self) -> bool:
+        return self.payment_method == "VNPAY" and not self.is_paid_online and self.status in ("Pending", "Confirmed")
+
+    @property
+    def reviewable_items(self) -> list["OrderDetail"]:
+        """First order line of each distinct product still on sale (one review per product per order)."""
+        seen: set[int] = set()
+        items: list[OrderDetail] = []
+        for d in self.details:
+            if d.variant and d.variant.product_id not in seen:
+                seen.add(d.variant.product_id)
+                items.append(d)
+        return items
+
+    def pending_review_count(self, reviewed_product_ids) -> int:
+        """Products in this completed order the customer has not reviewed yet (reviews are per customer+product)."""
+        if not self.can_review:
+            return 0
+        return sum(1 for d in self.reviewable_items if d.variant.product_id not in reviewed_product_ids)
 
 
 class OrderDetail(Base):

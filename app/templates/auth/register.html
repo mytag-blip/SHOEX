@@ -22,28 +22,28 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Họ và tên *</label>
-        <input type="text" name="full_name" value="{{ full_name or '' }}" required maxlength="150" placeholder="Nguyễn Văn A">
+        <label for="fld-full-name">Họ và tên *</label>
+        <input type="text" id="fld-full-name" name="full_name" value="{{ full_name or '' }}" required maxlength="150" placeholder="Nguyễn Văn A">
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Địa chỉ Email *</label>
-        <input type="email" name="email" value="{{ email or '' }}" required maxlength="150" placeholder="email@example.com">
+        <label for="fld-email">Địa chỉ Email *</label>
+        <input type="email" id="fld-email" name="email" value="{{ email or '' }}" required maxlength="150" placeholder="email@example.com">
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Mật khẩu *</label>
-        <input type="password" name="password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
+        <label for="fld-password">Mật khẩu *</label>
+        <input type="password" id="fld-password" name="password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
       </div>
 
       <div class="form-grid" style="margin-bottom:20px;">
         <div class="field">
-          <label>Số điện thoại</label>
-          <input type="text" name="phone" value="{{ phone or '' }}" maxlength="20" placeholder="0912345678">
+          <label for="fld-phone">Số điện thoại</label>
+          <input type="text" id="fld-phone" name="phone" value="{{ phone or '' }}" maxlength="20" placeholder="0912345678">
         </div>
         <div class="field">
-          <label>Địa chỉ giao giày mặc định</label>
-          <input type="text" name="default_address" value="{{ default_address or '' }}" maxlength="500" placeholder="Quận 1, TP. Hồ Chí Minh">
+          <label for="fld-default-address">Địa chỉ giao giày mặc định</label>
+          <input type="text" id="fld-default-address" name="default_address" value="{{ default_address or '' }}" maxlength="500" placeholder="Quận 1, TP. Hồ Chí Minh">
         </div>
       </div>
 

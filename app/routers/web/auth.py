@@ -9,17 +9,33 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core import login_guard
 from app.core.database import get_db
 from app.core.logging_config import logger
-from app.core.security import sanitize_redirect_url, verify_csrf_token
+from app.core.security import get_current_session_user, sanitize_redirect_url, verify_csrf_token
 from app.routers.web.helpers import add_flash, render_page
 from app.services import auth_service
 
 router = APIRouter(tags=["Web Authentication"])
 
 
+def _already_logged_in(request: Request) -> RedirectResponse | None:
+    user = get_current_session_user(request)
+    if not user:
+        return None
+    return RedirectResponse(url="/admin" if user.get("role") == "admin" else "/my-orders",
+                            status_code=status.HTTP_303_SEE_OTHER)
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 @router.get("/login")
 def login_page(request: Request, next: str = "/", db: Session = Depends(get_db)):
+    redirect = _already_logged_in(request)
+    if redirect:
+        return redirect
     return render_page(request, "auth/login.html", {"next_url": next}, db=db)
 
 
@@ -31,8 +47,20 @@ def login_submit(
     next_url: str = Form(default="/"),
     db: Session = Depends(get_db),
 ):
+    ip = _client_ip(request)
+    wait = login_guard.seconds_locked(ip, email)
+    if wait:
+        add_flash(request, f"Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau {max(1, wait // 60)} phút.", "error")
+        return render_page(
+            request,
+            "auth/login.html",
+            {"next_url": next_url, "email": email},
+            db=db,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
     user = auth_service.authenticate_user(db, email=email, password=password)
     if not user:
+        login_guard.record_failure(ip, email)
         add_flash(request, "Email hoặc mật khẩu không chính xác.", "error")
         return render_page(
             request,
@@ -42,6 +70,11 @@ def login_submit(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
+    login_guard.record_success(ip, email)
+    csrf_token = request.session.get("csrf_token")
+    request.session.clear()  # drop anything left from a previous user; keep the CSRF token of open forms
+    if csrf_token:
+        request.session["csrf_token"] = csrf_token
     request.session["user_id"] = user.user_id
     request.session["full_name"] = user.full_name
     request.session["email"] = user.email
@@ -55,6 +88,9 @@ def login_submit(
 
 @router.get("/register")
 def register_page(request: Request, db: Session = Depends(get_db)):
+    redirect = _already_logged_in(request)
+    if redirect:
+        return redirect
     return render_page(request, "auth/register.html", {}, db=db)
 
 

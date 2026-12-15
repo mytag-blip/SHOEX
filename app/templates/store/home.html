@@ -66,7 +66,7 @@
           </div>
           <div style="text-align:right;">
             <div class="hero-price">{{ hero_product.base_price|vnd }}</div>
-            <a href="/products/{{ hero_product.product_id }}" style="font-size:12.5px;color:#D4D4DA;font-weight:700;">Chọn size ngay →</a>
+            <a class="tap-link" href="/products/{{ hero_product.product_id }}" style="font-size:12.5px;color:#D4D4DA;font-weight:700;">Chọn size ngay →</a>
           </div>
         </div>
       </div>
@@ -197,6 +197,22 @@
     {{ product_card(p, loop.index0, tag='TOP #' ~ loop.index ~ ' · ' ~ p.brand, cta='Mua ngay →') }}
   {% endfor %}
 </div>
+
+{% if personal_picks %}
+<!-- 7b. PERSONAL PICKS (from the customer's purchase history) -->
+<div class="section-head reveal">
+  <div>
+    <div class="section-eyebrow">Dành riêng cho {{ current_user.full_name.split()[-1] if current_user and current_user.full_name else 'bạn' }}</div>
+    <h2 class="section-title">Gợi Ý Từ Lịch Sử Mua Hàng</h2>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/my-orders">Đơn hàng của tôi <span class="arrow">→</span></a>
+</div>
+<div class="product-grid">
+  {% for p in personal_picks %}
+    {{ product_card(p, loop.index0, tag='Hợp gu bạn') }}
+  {% endfor %}
+</div>
+{% endif %}
 
 <!-- 8. NEW ARRIVALS / ALL FEATURED -->
 <div class="section-head reveal">

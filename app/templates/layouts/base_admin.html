@@ -6,17 +6,18 @@
   <title>{% block title %}Quản trị{% endblock %} — SHOEX SaaS Admin & AI Control Center</title>
   <script>document.documentElement.classList.add("js");</script>
   <meta name="theme-color" content="#0B0B10">
-  <link rel="stylesheet" href="/static/css/store.css">
-  <link rel="stylesheet" href="/static/css/admin.css">
+  <link rel="stylesheet" href="{{ static_url('css/store.css') }}">
+  <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
 </head>
 <body>
   <div class="admin-shell">
     <!-- Fixed SaaS Sidebar -->
-    <aside class="admin-sidebar" aria-label="Menu quản trị">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu quản trị">
       <a class="admin-brand" href="/admin">
         <span class="brand-mark" style="background:var(--accent);color:var(--primary);width:32px;height:32px;font-size:16px;">S</span>
         <span>SHOEX ADMIN<span class="brand-dot"></span></span>
       </a>
+      <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">☰ Menu</button>
 
       <div class="admin-section-label">Điều hành & AI</div>
       <a class="nav-item {% if request.url.path == '/admin' %}active{% endif %}" href="/admin">
@@ -25,28 +26,48 @@
       <a class="nav-item {% if '/admin/orders' in request.url.path %}active{% endif %}" href="/admin/orders">
         <span>⚡</span> <span>Đơn hàng & AI Priority</span>
       </a>
+      <a class="nav-item {% if '/admin/cod-risk' in request.url.path %}active{% endif %}" href="/admin/cod-risk">
+        <span>🛡️</span> <span>Rủi ro đơn COD</span>
+      </a>
       <a class="nav-item {% if '/admin/order-logs' in request.url.path %}active{% endif %}" href="/admin/order-logs">
         <span>✉</span> <span>Nhật ký Email (OrderLogs)</span>
+      </a>
+
+      <a class="nav-item {% if '/admin/ml' in request.url.path %}active{% endif %}" href="/admin/ml">
+        <span>🧠</span> <span>Giám sát Model AI</span>
       </a>
 
       <div class="admin-section-label">Thương mại & Kho</div>
       <a class="nav-item {% if '/admin/products' in request.url.path %}active{% endif %}" href="/admin/products">
         <span>👟</span> <span>Sản phẩm & Tồn kho Size/Màu</span>
       </a>
+      <a class="nav-item {% if '/admin/inventory-forecast' in request.url.path %}active{% endif %}" href="/admin/inventory-forecast">
+        <span>📦</span> <span>Dự báo & Nhập hàng</span>
+      </a>
       <a class="nav-item {% if '/admin/categories' in request.url.path %}active{% endif %}" href="/admin/categories">
         <span>▤</span> <span>Danh mục Giày</span>
       </a>
+      <a class="nav-item {% if '/admin/reviews' in request.url.path %}active{% endif %}" href="/admin/reviews">
+        <span>★</span> <span>Đánh giá Sản phẩm</span>
+      </a>
       <a class="nav-item {% if '/admin/customers' in request.url.path %}active{% endif %}" href="/admin/customers">
         <span>☺</span> <span>Khách hàng & Tài khoản</span>
+      </a>
+
+      <div class="admin-section-label">Định hướng</div>
+      <a class="nav-item {% if '/admin/roadmap' in request.url.path %}active{% endif %}" href="/admin/roadmap">
+        <span>🚀</span> <span>Đề xuất phát triển</span>
       </a>
 
       <div class="admin-section-label" style="margin-top:auto;">Liên kết Hệ thống</div>
       <a class="nav-item" href="/">
         <span>←</span> <span>Mở Cửa hàng Storefront</span>
       </a>
+      {% if api_docs_enabled %}
       <a class="nav-item" href="/docs" target="_blank">
         <span>⌘</span> <span>Swagger REST API (/docs)</span>
       </a>
+      {% endif %}
     </aside>
 
     <!-- Main SaaS Workspace -->
@@ -92,6 +113,6 @@
       </main>
     </div>
   </div>
-  <script src="/static/js/main.js"></script>
+  <script src="{{ static_url('js/main.js') }}"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.ai.ml_classifier import predict_order_priority
 from app.ai.preprocessor import build_product_description_from_items
+from app.core import validators
 from app.core.config import settings
 from app.core.logging_config import logger
 from app.models.order import Order, OrderDetail
@@ -29,7 +30,47 @@ from app.tasks.order_background import (
 
 VALID_PRIORITIES = {"High", "Medium", "Low"}
 VALID_STATUSES = {"Pending", "Confirmed", "Shipping", "Completed", "Cancelled"}
-VALID_PAYMENT_METHODS = {"COD", "BANK_TRANSFER"}
+# Orders only move forward (Pending -> Confirmed -> Shipping -> Completed) or get Cancelled before completion.
+STATUS_RANK = {"Pending": 0, "Confirmed": 1, "Shipping": 2, "Completed": 3}
+FINAL_STATUSES = {"Completed", "Cancelled"}
+STATUS_VI = {"Pending": "Chờ xác nhận", "Confirmed": "Đã xác nhận", "Shipping": "Đang giao",
+             "Completed": "Hoàn thành", "Cancelled": "Đã hủy"}
+
+
+def check_status_transition(current: str, new: str) -> None:
+    """Raise ValueError for transitions that would corrupt stock or the order history."""
+    if new == current:
+        return
+    if current in FINAL_STATUSES:
+        raise ValueError(
+            f"Đơn đã {STATUS_VI.get(current, current).lower()}, không thể chuyển sang {STATUS_VI.get(new, new)}."
+        )
+    if new == "Cancelled":
+        return
+    if STATUS_RANK.get(new, -1) < STATUS_RANK.get(current, 0):
+        raise ValueError(
+            f"Không thể chuyển ngược trạng thái từ {STATUS_VI.get(current, current)} về {STATUS_VI.get(new, new)}."
+        )
+
+
+def release_stock(db: Session, order: Order) -> int:
+    """Put the order's pairs back in stock and undo sold_count (used when an order is cancelled / deleted)."""
+    released = 0
+    for detail in order.details:
+        if not detail.variant_id:
+            continue
+        db.execute(
+            update(ProductVariant)
+            .where(ProductVariant.variant_id == detail.variant_id)
+            .values(stock=ProductVariant.stock + detail.quantity)
+        )
+        variant = db.get(ProductVariant, detail.variant_id)
+        product = db.get(Product, variant.product_id) if variant is not None else None
+        if product is not None:
+            product.sold_count = max(0, (product.sold_count or 0) - detail.quantity)
+        released += detail.quantity
+    return released
+VALID_PAYMENT_METHODS = {"COD", "BANK_TRANSFER", "VNPAY"}
 
 # Per-order in-process mutex complementing DB row-level locks (PostgreSQL FOR UPDATE / SQL Server UPDLOCK)
 # so concurrent threads in the same worker (including SQLite tests) serialize High-priority log decisions.
@@ -161,7 +202,7 @@ def create_asm_order(
         predicted_priority = predict_order_priority(clean_desc)
 
     if payment_method not in VALID_PAYMENT_METHODS:
-        raise ValueError("Phương thức thanh toán không hợp lệ. Chỉ chấp nhận: COD, BANK_TRANSFER.")
+        raise ValueError("Phương thức thanh toán không hợp lệ. Chỉ chấp nhận: COD, BANK_TRANSFER, VNPAY.")
 
     if total_amount < Decimal("0.00") or total_amount > MAX_ORDER_AMOUNT:
         raise ValueError("Tổng tiền đơn hàng phải nằm trong khoảng từ 0 đến 9.999.999.999,99 VNĐ.")
@@ -232,6 +273,14 @@ def checkout_cart_to_order(
     4. If `priority == 'High'`, create a PENDING OrderLog and trigger BackgroundTasks for OpenAI email.
     5. Clear the customer's cart.
     """
+    customer_name = validators.required_text(customer_name, "Họ tên người nhận", 150)
+    customer_phone = validators.phone(customer_phone)
+    shipping_address = validators.required_text(shipping_address, "Địa chỉ giao hàng", 500, min_len=10)
+    customer_email = validators.email(customer_email, required=False)
+    customer_note = validators.optional_text(customer_note, "Ghi chú", 500)
+    if payment_method not in VALID_PAYMENT_METHODS:
+        raise ValueError("Phương thức thanh toán không hợp lệ. Vui lòng chọn lại.")
+
     cart = get_or_create_user_cart(db, user_id)
     if not cart.items:
         raise ValueError("Giỏ hàng của bạn đang trống. Vui lòng chọn giày trước khi đặt hàng.")
@@ -239,6 +288,12 @@ def checkout_cart_to_order(
     summary = compute_cart_summary(cart)
     items_for_desc = summary["items"]
     total_amount: Decimal = summary["total_amount"]
+
+    for cart_item in cart.items:
+        product = cart_item.variant.product if cart_item.variant else None
+        if not product or not product.is_active:
+            name = product.name if product else "Một sản phẩm"
+            raise ValueError(f"{name} đã ngừng kinh doanh. Vui lòng xóa khỏi giỏ hàng trước khi đặt.")
 
     # Verify stock and deduct atomically via conditional UPDATE (prevents overselling race conditions)
     for cart_item in cart.items:
@@ -276,15 +331,15 @@ def checkout_cart_to_order(
     predicted_priority = predict_order_priority(synthesized_description)
 
     order = Order(
-        customer_name=customer_name.strip(),
+        customer_name=customer_name,
         product_description=synthesized_description,
         priority=predicted_priority,
         status="Pending",
         user_id=user_id,
-        customer_email=customer_email.strip() if customer_email else None,
-        customer_phone=customer_phone.strip(),
-        shipping_address=shipping_address.strip(),
-        payment_method=payment_method if payment_method in {"COD", "BANK_TRANSFER"} else "COD",
+        customer_email=customer_email,
+        customer_phone=customer_phone,
+        shipping_address=shipping_address,
+        payment_method=payment_method,
         total_amount=total_amount,
     )
     db.add(order)
@@ -378,7 +433,10 @@ def update_order(
         elif priority is not None:
             order.priority = priority
 
-        if status is not None:
+        if status is not None and status != order.status:
+            check_status_transition(order.status, status)
+            if status == "Cancelled":
+                release_stock(db, order)
             order.status = status
 
         if order.priority == "High":
@@ -425,9 +483,17 @@ def update_order(
 
 
 def delete_order(db: Session, order_id: int) -> None:
+    from app.models.review import ProductReview
+
     order = db.get(Order, order_id)
     if not order:
         raise ValueError("Không tìm thấy đơn hàng.")
+    if any(p.status == "PAID" for p in order.payments):
+        raise ValueError("Đơn đã được thanh toán online — hãy chuyển sang Đã hủy (và hoàn tiền) thay vì xóa.")
+    if db.scalars(select(ProductReview.review_id).where(ProductReview.order_id == order_id)).first():
+        raise ValueError("Đơn đã có đánh giá của khách — hãy giữ lại đơn để đánh giá còn bằng chứng mua hàng.")
+    if order.status not in FINAL_STATUSES:
+        release_stock(db, order)  # pairs reserved by an unfinished order go back on sale
     db.delete(order)
     db.commit()
 

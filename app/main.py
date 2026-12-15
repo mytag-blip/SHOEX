@@ -5,15 +5,20 @@ Server-Side Rendered Web UI (Storefront & Admin Portal).
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Request
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.core.config import APP_DIR, settings
 from app.core.logging_config import logger
 from app.routers.api import orders as api_orders, products as api_products
-from app.routers.web import admin as web_admin, auth as web_auth, store as web_store
+from app.routers.web import admin as web_admin, auth as web_auth, payment as web_payment, store as web_store
 
 STATIC_DIR = APP_DIR / "static"
 if not STATIC_DIR.exists():
@@ -22,6 +27,15 @@ if not STATIC_DIR.exists():
     except OSError:
         pass
 
+if settings.is_production and settings.insecure_default_secrets:
+    # The defaults are published in this repository: running with them would let anyone forge an admin
+    # session cookie or call the admin API. Refuse to start instead of only logging a warning.
+    raise RuntimeError(
+        "Refusing to start in production with default/weak secrets: "
+        + ", ".join(settings.insecure_default_secrets)
+        + ". Set strong SECRET_KEY (>= 24 chars) and APP_API_KEY (>= 16 chars) environment variables."
+    )
+
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
@@ -29,8 +43,25 @@ app = FastAPI(
         "Hệ thống Thương mại điện tử chuyên bán giày tích hợp AI phân loại độ ưu tiên đơn hàng "
         "(Scikit-learn .pkl) và tự động soạn thảo email phản hồi ưu tiên (OpenAI API + BackgroundTasks -> OrderLogs)."
     ),
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if settings.api_docs_enabled else None,
+    redoc_url="/redoc" if settings.api_docs_enabled else None,
+    openapi_url="/openapi.json" if settings.api_docs_enabled else None,
+)
+
+_vnpay_origin = "{0.scheme}://{0.netloc}".format(urlparse(settings.VNPAY_PAYMENT_URL)) if settings.VNPAY_PAYMENT_URL else ""
+CONTENT_SECURITY_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: https:",
+        "connect-src 'self'",
+        f"form-action 'self' {_vnpay_origin}".strip(),
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "object-src 'none'",
+    ]
 )
 
 # Signed HttpOnly Session Cookie middleware for Web SSR authentication & CSRF
@@ -50,6 +81,10 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if not request.url.path.startswith(("/docs", "/redoc")):  # Swagger UI loads its assets from a CDN
+        response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+    if settings.is_production:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -61,11 +96,12 @@ app.include_router(api_products.router)
 # Register Web SSR Routers
 app.include_router(web_auth.router)
 app.include_router(web_store.router)
+app.include_router(web_payment.router)
 app.include_router(web_admin.router)
 
 
-@app.exception_handler(HTTPException)
-async def custom_http_exception_handler(request: Request, exc: HTTPException):
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 303 and exc.headers and "Location" in exc.headers:
         return RedirectResponse(url=exc.headers["Location"], status_code=303)
     if request.url.path.startswith("/api/"):
@@ -75,19 +111,33 @@ async def custom_http_exception_handler(request: Request, exc: HTTPException):
         )
     from app.routers.web.helpers import render_page
 
+    detail = exc.detail
+    if exc.status_code == 404:
+        detail = "Trang bạn tìm không tồn tại hoặc đã được chuyển đi."
     return render_page(
         request,
         "error.html",
-        {"status_code": exc.status_code, "detail": exc.detail},
+        {"status_code": exc.status_code, "detail": detail},
         status_code=exc.status_code,
     )
 
 
-if settings.is_production and settings.insecure_default_secrets:
-    logger.warning(
-        "SECURITY WARNING: Production environment is using default/weak secrets (%s). "
-        "Please configure strong values in Vercel Environment Variables.",
-        ", ".join(settings.insecure_default_secrets),
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """API keeps FastAPI's 422 JSON; web pages get a friendly page instead of raw JSON."""
+    if request.url.path.startswith("/api/"):
+        return await request_validation_exception_handler(request, exc)  # FastAPI's own JSON-safe 422
+    from app.routers.web.helpers import render_page
+
+    is_get = request.method == "GET"
+    return render_page(
+        request,
+        "error.html",
+        {
+            "status_code": 404 if is_get else 400,
+            "detail": "Đường dẫn không hợp lệ." if is_get else "Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra và thử lại.",
+        },
+        status_code=404 if is_get else 400,
     )
 
 logger.info("Initialized FastAPI Application: %s v%s", settings.APP_NAME, settings.APP_VERSION)

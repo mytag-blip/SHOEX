@@ -1,8 +1,10 @@
 """SQLAlchemy 2.0 models for 'products', 'product_images', and 'product_variants'."""
 from __future__ import annotations
 
+import unicodedata
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, Unicode, UnicodeText, func
@@ -12,6 +14,18 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.category import Category
+    from app.models.review import ProductReview
+
+
+SHOES_STATIC_DIR = Path(__file__).resolve().parent.parent / "static" / "images" / "shoes"
+PLACEHOLDER_IMAGE_DOMAIN = "shoex.supabase.co"
+
+
+def color_slug(color: str) -> str:
+    """ASCII slug for a Vietnamese color name, e.g. 'Đỏ Trắng Đen' -> 'do-trang-den'."""
+    text = (color or "").strip().lower().replace("đ", "d")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    return "-".join("".join(ch if ch.isalnum() else " " for ch in text).split())
 
 
 class Product(Base):
@@ -43,25 +57,51 @@ class Product(Base):
         cascade="all, delete-orphan",
         order_by="ProductVariant.shoe_size, ProductVariant.color",
     )
+    reviews: Mapped[list["ProductReview"]] = relationship(
+        "ProductReview",
+        back_populates="product",
+        cascade="all, delete-orphan",
+        order_by="desc(ProductReview.created_at)",
+    )
+
+    @property
+    def visible_reviews(self) -> list["ProductReview"]:
+        return [r for r in self.reviews if r.is_visible]
+
+    @property
+    def review_count(self) -> int:
+        return len(self.visible_reviews)
+
+    @property
+    def average_rating(self) -> float:
+        reviews = self.visible_reviews
+        if not reviews:
+            return 0.0
+        return round(sum(r.rating for r in reviews) / len(reviews), 1)
+
+    @property
+    def rating_breakdown(self) -> list[dict]:
+        """[{stars: 5, count: n, percent: p}, ... down to 1 star] for the rating summary bars."""
+        reviews = self.visible_reviews
+        total = len(reviews) or 1
+        rows = []
+        for stars in range(5, 0, -1):
+            count = sum(1 for r in reviews if r.rating == stars)
+            rows.append({"stars": stars, "count": count, "percent": round(count * 100 / total)})
+        return rows
 
     @property
     def primary_image_url(self) -> str:
-        from pathlib import Path
-
-        static_shoes_dir = Path(__file__).resolve().parent.parent / "static" / "images" / "shoes"
-        local_sku_svg = static_shoes_dir / f"{self.sku}.svg"
-
-        for img in self.images:
-            if img.is_primary:
-                # If the DB URL points to the placeholder demo domain shoex.supabase.co, serve the crisp local studio SVG for that SKU
-                if "shoex.supabase.co" in img.image_url and local_sku_svg.is_file():
-                    return f"/static/images/shoes/{self.sku}.svg"
-                return img.image_url
-        if self.images:
-            first_url = self.images[0].image_url
-            if "shoex.supabase.co" in first_url and local_sku_svg.is_file():
-                return f"/static/images/shoes/{self.sku}.svg"
-            return first_url
+        """Real uploaded photo first, then the studio image of the first colourway, then the SKU SVG."""
+        local_sku_svg = SHOES_STATIC_DIR / f"{self.sku}.svg"
+        real_images = [img for img in self.images if not img.color and PLACEHOLDER_IMAGE_DOMAIN not in img.image_url]
+        primary = next((img for img in real_images if img.is_primary), None) or (real_images[0] if real_images else None)
+        if primary:
+            return primary.image_url
+        for color in self.available_colors:
+            urls = self.color_image_urls(color)
+            if urls:
+                return urls[0]
         if local_sku_svg.is_file():
             return f"/static/images/shoes/{self.sku}.svg"
         return "/static/images/default-shoe.svg"
@@ -77,9 +117,41 @@ class Product(Base):
             if candidate.is_file():
                 urls.append(f"/static/images/shoes/{self.sku}{suffix}.svg")
         for img in self.images:
+            if img.color:
+                continue  # color-specific photos are shown through color_gallery
             if not img.is_primary and "shoex.supabase.co" not in img.image_url and img.image_url not in urls:
                 urls.append(img.image_url)
         return urls
+
+    def color_image_urls(self, color: str) -> list[str]:
+        """Images for one color: admin uploads tagged with that color, then local studio SVGs
+        named '{sku}--{color-slug}[_2|_3].svg'. Empty list when the color has no own images."""
+        urls = [
+            img.image_url
+            for img in self.images
+            if img.color and img.color.strip() == (color or "").strip()
+            and PLACEHOLDER_IMAGE_DOMAIN not in img.image_url
+        ]
+        slug = color_slug(color)
+        if slug:
+            for suffix in ("", "_2", "_3", "_4"):
+                name = f"{self.sku}--{slug}{suffix}.svg"
+                if (SHOES_STATIC_DIR / name).is_file():
+                    urls.append(f"/static/images/shoes/{name}")
+        return urls
+
+    @property
+    def color_gallery(self) -> dict[str, list[str]]:
+        """Color name -> gallery URLs, falling back to the generic gallery for colors without images."""
+        generic = self.gallery_image_urls
+        return {c: (self.color_image_urls(c) or generic) for c in self.available_colors}
+
+    def image_for_color(self, color: str | None) -> str:
+        if color:
+            urls = self.color_image_urls(color)
+            if urls:
+                return urls[0]
+        return self.primary_image_url
 
     @property
     def available_colors(self) -> list[str]:
@@ -113,6 +185,8 @@ class ProductImage(Base):
     file_size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Phối màu mà ảnh này minh họa (khớp product_variants.color); NULL = ảnh chung của sản phẩm.
+    color: Mapped[str | None] = mapped_column(Unicode(50), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
 
     product: Mapped["Product"] = relationship("Product", back_populates="images")

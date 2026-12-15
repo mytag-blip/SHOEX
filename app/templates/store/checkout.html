@@ -15,36 +15,37 @@
 
       <div class="form-grid" style="margin-bottom:14px;">
         <div class="field">
-          <label>Họ và tên người nhận *</label>
-          <input type="text" name="customer_name" value="{{ user_profile.full_name if user_profile else current_user.full_name }}" required maxlength="150">
+          <label for="fld-customer-name">Họ và tên người nhận *</label>
+          <input type="text" id="fld-customer-name" name="customer_name" value="{{ user_profile.full_name if user_profile else current_user.full_name }}" required maxlength="150">
         </div>
         <div class="field">
-          <label>Số điện thoại liên hệ *</label>
-          <input type="text" name="customer_phone" value="{{ user_profile.phone if user_profile and user_profile.phone else '' }}" placeholder="VD: 0912345678" required maxlength="20">
+          <label for="fld-customer-phone">Số điện thoại liên hệ *</label>
+          <input type="tel" inputmode="tel" pattern="[0-9 .+()-]{9,16}" id="fld-customer-phone" name="customer_phone" value="{{ user_profile.phone if user_profile and user_profile.phone else '' }}" placeholder="VD: 0912345678" required maxlength="20">
         </div>
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Email nhận xác nhận đơn hàng</label>
-        <input type="email" name="customer_email" value="{{ user_profile.email if user_profile else current_user.email }}" maxlength="150">
+        <label for="fld-customer-email">Email nhận xác nhận đơn hàng</label>
+        <input type="email" id="fld-customer-email" name="customer_email" value="{{ user_profile.email if user_profile else current_user.email }}" maxlength="150">
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Địa chỉ nhận giày chi tiết *</label>
-        <input type="text" name="shipping_address" value="{{ user_profile.default_address if user_profile and user_profile.default_address else '' }}" placeholder="VD: 125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh" required maxlength="500">
+        <label for="fld-shipping-address">Địa chỉ nhận giày chi tiết *</label>
+        <input type="text" id="fld-shipping-address" name="shipping_address" value="{{ user_profile.default_address if user_profile and user_profile.default_address else '' }}" placeholder="VD: 125 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh" required minlength="10" maxlength="500">
       </div>
 
       <div class="field" style="margin-bottom:16px;">
-        <label>Phương thức thanh toán</label>
-        <select name="payment_method">
+        <label for="fld-payment-method">Phương thức thanh toán</label>
+        <select id="fld-payment-method" name="payment_method">
           <option value="COD">Thanh toán khi nhận hàng (COD — Kiểm tra đúng Size & Hộp)</option>
+          {% if vnpay_available %}<option value="VNPAY">Thanh toán online VNPay (ATM / Visa / QR — xác nhận đơn ngay)</option>{% endif %}
           <option value="BANK_TRANSFER">Chuyển khoản Ngân hàng (Ưu tiên xác nhận tức thì)</option>
         </select>
       </div>
 
       <div class="field" style="margin-bottom:20px;">
-        <label>Ghi chú cho đơn hàng (không bắt buộc)</label>
-        <textarea name="customer_note" rows="3" placeholder="Ví dụ: Cần giao gấp trong ngày trước 17h để kịp làm quà tặng; gọi trước khi giao..."></textarea>
+        <label for="fld-customer-note">Ghi chú cho đơn hàng (không bắt buộc)</label>
+        <textarea id="fld-customer-note" name="customer_note" rows="3" maxlength="500" placeholder="Ví dụ: Cần giao gấp trong ngày trước 17h để kịp làm quà tặng; gọi trước khi giao..."></textarea>
         <div style="background:var(--accent-soft);border:1px dashed #BEDB4A;padding:10px 14px;border-radius:10px;font-size:12.5px;color:var(--primary);margin-top:6px;">
           <b>⚡ Cần giày gấp?</b> Ghi rõ <b>“cần giao gấp”</b> và thời gian mong muốn — SHOEX sẽ ưu tiên đóng gói, gửi email xác nhận và giao nhanh cho bạn.
         </div>

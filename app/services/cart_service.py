@@ -38,7 +38,7 @@ def add_item_to_cart(db: Session, user_id: int, variant_id: int, quantity: int =
         raise ValueError("Số lượng thêm vào giỏ phải lớn hơn 0.")
 
     variant = db.get(ProductVariant, variant_id)
-    if not variant or not variant.is_active:
+    if not variant or not variant.is_active or not (variant.product and variant.product.is_active):
         raise ValueError("Biến thể giày (Size/Màu) không tồn tại hoặc đã ngừng bán.")
     if variant.stock < quantity:
         raise ValueError(f"Tồn kho không đủ (chỉ còn {variant.stock} đôi cho Size {variant.shoe_size} - {variant.color}).")
@@ -99,7 +99,7 @@ def compute_cart_summary(cart: Cart) -> dict[str, Any]:
                 "product_id": product.product_id if product else None,
                 "product_name": product.name if product else "Giày SHOEX",
                 "brand": product.brand if product else "SHOEX",
-                "image_url": product.primary_image_url if product else "/static/images/default-shoe.svg",
+                "image_url": product.image_for_color(variant.color) if product else "/static/images/default-shoe.svg",
                 "shoe_size": variant.shoe_size if variant else "",
                 "color": variant.color if variant else "",
                 "stock": variant.stock if variant else 0,

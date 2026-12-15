@@ -9,16 +9,16 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <div class="field">
-        <label>Tên danh mục *</label>
-        <input type="text" name="name" required placeholder="VD: Giày Tennis & Pickleball">
+        <label for="fld-name">Tên danh mục *</label>
+        <input type="text" id="fld-name" name="name" required placeholder="VD: Giày Tennis & Pickleball">
       </div>
       <div class="field">
-        <label>Slug định danh URL *</label>
-        <input type="text" name="slug" required placeholder="VD: giay-tennis-pickleball">
+        <label for="fld-slug">Slug định danh URL *</label>
+        <input type="text" id="fld-slug" name="slug" required placeholder="VD: giay-tennis-pickleball">
       </div>
       <div class="field">
-        <label>Mô tả danh mục</label>
-        <input type="text" name="description" placeholder="Mô tả đặc trưng dòng giày">
+        <label for="fld-description">Mô tả danh mục</label>
+        <input type="text" id="fld-description" name="description" placeholder="Mô tả đặc trưng dòng giày">
       </div>
     </div>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;">

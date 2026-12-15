@@ -3,13 +3,20 @@ Product, Category, Image, and Variant Inventory Service for SHOEX.
 """
 from __future__ import annotations
 
+import re
+
 from decimal import Decimal
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.cart import CartItem
 from app.models.category import Category
+from app.models.order import Order, OrderDetail
 from app.models.product import Product, ProductImage, ProductVariant
+from app.models.review import ProductReview
+from app.core import validators
+
+SKU_RE = re.compile(r"^[A-Z0-9][A-Z0-9-]{2,49}$")
 
 
 def list_categories(db: Session, active_only: bool = False) -> list[Category]:
@@ -150,6 +157,10 @@ def get_product(db: Session, product_id: int) -> Product | None:
             selectinload(Product.category),
             selectinload(Product.images),
             selectinload(Product.variants),
+            selectinload(Product.reviews)
+            .selectinload(ProductReview.order)
+            .selectinload(Order.details)
+            .selectinload(OrderDetail.variant),
         )
         .where(Product.product_id == product_id)
     )
@@ -169,19 +180,12 @@ def create_product(
     image_metadata: dict | None = None,
     is_active: bool = True,
 ) -> Product:
-    if original_price is not None and original_price < base_price:
-        original_price = base_price
+    fields = _validated_product_fields(sku=sku, name=name, brand=brand, base_price=base_price,
+                                       original_price=original_price, description=description)
+    if primary_image_url:
+        primary_image_url = validators.image_url(primary_image_url)
 
-    product = Product(
-        category_id=category_id,
-        sku=sku.strip().upper(),
-        name=name.strip(),
-        brand=brand.strip(),
-        base_price=base_price,
-        original_price=original_price,
-        description=description.strip(),
-        is_active=is_active,
-    )
+    product = Product(category_id=category_id, is_active=is_active, **fields)
     db.add(product)
     db.flush()
 
@@ -203,6 +207,30 @@ def create_product(
     return get_product(db, product.product_id)  # type: ignore[return-value]
 
 
+def _validated_product_fields(**raw) -> dict:
+    """Normalise + validate product fields; only keys present in `raw` are returned."""
+    out: dict = {}
+    if "sku" in raw:
+        sku = (raw["sku"] or "").strip().upper()
+        if not SKU_RE.match(sku):
+            raise ValueError("Mã SKU chỉ gồm chữ in hoa, số và dấu gạch ngang (3–50 ký tự), ví dụ SHX-RUN-030.")
+        out["sku"] = sku
+    if "name" in raw:
+        out["name"] = validators.required_text(raw["name"], "Tên sản phẩm", 200)
+    if "brand" in raw:
+        out["brand"] = validators.required_text(raw["brand"], "Thương hiệu", 100)
+    if "description" in raw:
+        out["description"] = validators.required_text(raw["description"], "Mô tả sản phẩm", 4000)
+    if "base_price" in raw:
+        out["base_price"] = validators.money(raw["base_price"], "giá bán")
+    if "original_price" in raw:
+        out["original_price"] = validators.money(raw["original_price"], "giá gốc", allow_empty=True)
+    base = out.get("base_price", raw.get("_current_base_price"))
+    if out.get("original_price") is not None and base is not None and out["original_price"] < base:
+        raise ValueError("Giá gốc (giá trước giảm) phải lớn hơn hoặc bằng giá bán.")
+    return out
+
+
 def update_product(
     db: Session,
     product_id: int,
@@ -212,17 +240,21 @@ def update_product(
     if not product:
         raise ValueError("Không tìm thấy sản phẩm giày.")
 
-    for field in ("category_id", "sku", "name", "brand", "base_price", "original_price", "description", "is_active"):
+    present = {k: v for k, v in updates.items()
+               if k in ("sku", "name", "brand", "base_price", "original_price", "description") and v is not None}
+    fields = _validated_product_fields(_current_base_price=product.base_price, **present)
+    if "original_price" in updates and updates["original_price"] is None:
+        fields["original_price"] = None
+    new_base = fields.get("base_price", product.base_price)
+    if "original_price" not in updates and product.original_price is not None and product.original_price < new_base:
+        fields["original_price"] = None  # price raised above the old "was" price: the discount no longer exists
+    for field, val in fields.items():
+        setattr(product, field, val)
+    for field in ("category_id", "is_active"):
         if field in updates and updates[field] is not None:
-            val = updates[field]
-            if isinstance(val, str):
-                val = val.strip()
-            setattr(product, field, val)
+            setattr(product, field, updates[field])
 
-    if product.original_price is not None and product.original_price < product.base_price:
-        product.original_price = product.base_price
-
-    new_image_url = updates.get("primary_image_url")
+    new_image_url = validators.image_url(updates.get("primary_image_url"))
     image_meta = updates.get("image_metadata")
     if new_image_url or image_meta:
         meta = image_meta or {}
@@ -269,6 +301,53 @@ def delete_product(db: Session, product_id: int) -> None:
     db.commit()
 
 
+def add_color_image(
+    db: Session,
+    product_id: int,
+    color: str,
+    image_url: str = "",
+    image_metadata: dict | None = None,
+) -> ProductImage:
+    """Attach a photo to one color of a product so the storefront swaps images when that color is picked."""
+    product = get_product(db, product_id)
+    if not product:
+        raise ValueError("Không tìm thấy sản phẩm giày.")
+    clean_color = (color or "").strip()
+    if not clean_color:
+        raise ValueError("Vui lòng chọn phối màu cho ảnh.")
+    if clean_color not in {v.color for v in product.variants}:
+        raise ValueError(f"Sản phẩm chưa có phối màu '{clean_color}'. Hãy thêm biến thể màu này trước.")
+    meta = image_metadata or {}
+    url = (meta.get("image_url") or image_url or "").strip()
+    if not url:
+        raise ValueError("Vui lòng tải lên ảnh hoặc nhập URL ảnh.")
+    if not (url.startswith("https://") or url.startswith("http://") or url.startswith("/static/")):
+        raise ValueError("URL ảnh phải bắt đầu bằng http(s):// hoặc /static/.")
+    next_order = max((img.sort_order for img in product.images), default=0) + 1
+    img = ProductImage(
+        product_id=product_id,
+        image_url=url,
+        storage_path=meta.get("storage_path"),
+        mime_type=meta.get("mime_type"),
+        file_size_bytes=meta.get("file_size_bytes"),
+        is_primary=False,
+        sort_order=next_order,
+        color=clean_color,
+    )
+    db.add(img)
+    db.commit()
+    db.refresh(img)
+    return img
+
+
+def delete_color_image(db: Session, product_id: int, image_id: int) -> None:
+    img = db.get(ProductImage, image_id)
+    if not img or img.product_id != product_id or not img.color:
+        raise ValueError("Không tìm thấy ảnh theo màu cần xóa.")
+    db.delete(img)
+    db.commit()
+
+
 def add_or_update_variant(
     db: Session,
     product_id: int,
@@ -280,8 +359,8 @@ def add_or_update_variant(
 ) -> ProductVariant:
     if stock < 0:
         raise ValueError("Số lượng tồn kho không được âm.")
-    clean_size = shoe_size.strip()
-    clean_color = color.strip()
+    clean_size = validators.required_text(shoe_size, "Size giày", 20)
+    clean_color = validators.required_text(color, "Màu sắc", 50)
 
     existing = db.scalars(
         select(ProductVariant).where(

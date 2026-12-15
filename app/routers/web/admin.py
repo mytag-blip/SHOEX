@@ -15,6 +15,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.ai import cod_risk, forecast, sentiment
 from app.ai.ml_classifier import get_priority_classifier
 from app.core.config import BASE_DIR
 from app.core.database import get_db
@@ -22,7 +23,17 @@ from app.core.logging_config import logger
 from app.core.security import require_admin_session, verify_csrf_token
 from app.routers.web.helpers import add_flash, render_page
 from app.schemas.order_schema import MAX_ORDER_AMOUNT
-from app.services import auth_service, dashboard_service, order_service, product_service, storage_service
+from app.services import (
+    auth_service,
+    dashboard_service,
+    ml_monitor_service,
+    order_service,
+    payment_service,
+    product_service,
+    review_service,
+    roadmap_service,
+    storage_service,
+)
 
 router = APIRouter(prefix="/admin", tags=["Web Admin Portal"])
 
@@ -75,6 +86,7 @@ def admin_dashboard(
             "recent_orders": recent_orders,
             "recent_logs": recent_logs,
             "ml_report": ml_report,
+            "charts": dashboard_service.get_sales_charts(db),
         },
         db=db,
     )
@@ -90,6 +102,11 @@ def admin_orders_page(
     _admin: dict = Depends(require_admin_session),
     db: Session = Depends(get_db),
 ):
+    try:
+        payment_service.expire_unpaid_orders(db)
+    except Exception:
+        db.rollback()
+        logger.exception("Expiring unpaid VNPay orders failed")
     total_orders = order_service.count_orders(db, priority=priority, status=status_filter)
     total_pages = max(1, (total_orders + page_size - 1) // page_size)
     current_page = min(page, total_pages)
@@ -102,11 +119,17 @@ def admin_orders_page(
         offset=offset,
     )
     clf = get_priority_classifier()
+    try:
+        risk = cod_risk.score_orders(db, [o for o in orders if o.status in ("Pending", "Confirmed")])
+    except Exception:  # risk badges are advisory, never block the orders page
+        logger.exception("COD risk scoring failed on orders page")
+        risk = {}
     return render_page(
         request,
         "admin/orders.html",
         {
             "orders": orders,
+            "risk": risk,
             "total_orders": total_orders,
             "pagination": {
                 "page": current_page,
@@ -197,6 +220,12 @@ def admin_update_order(
                 request,
                 f"Đã cập nhật đơn hàng #{order_id} (Trạng thái: {updated.status}, Priority: {updated.priority}).",
                 "success",
+            )
+        if updated.status == "Cancelled" and updated.is_paid_online:
+            add_flash(
+                request,
+                f"Đơn #{order_id} đã được thanh toán online — nhớ hoàn tiền cho khách qua VNPay.",
+                "error",
             )
     except ValueError as exc:
         db.rollback()
@@ -296,15 +325,29 @@ def admin_retry_order_log(
 @router.get("/products")
 def admin_products_page(
     request: Request,
+    q: str = Query(default="", max_length=100),
+    page: int = Query(default=1, ge=1, le=10000),
     _admin: dict = Depends(require_admin_session),
     db: Session = Depends(get_db),
 ):
+    page_size = 12
     products = product_service.list_products(db, active_only=False)
+    needle = q.strip().lower()
+    if needle:
+        products = [p for p in products if needle in f"{p.name} {p.sku} {p.brand}".lower()]
+    total = len(products)
+    total_pages = max(1, (total + page_size - 1) // page_size)
+    current = min(page, total_pages)
     categories = product_service.list_categories(db, active_only=False)
     return render_page(
         request,
         "admin/products.html",
-        {"products": products, "categories": categories},
+        {
+            "products": products[(current - 1) * page_size: current * page_size],
+            "categories": categories,
+            "q": q,
+            "product_pages": {"page": current, "total_pages": total_pages, "total": total},
+        },
         db=db,
     )
 
@@ -328,12 +371,14 @@ async def admin_create_product(
     db: Session = Depends(get_db),
 ):
     try:
+        if stock < 0:
+            raise ValueError("Tồn kho ban đầu không được âm.")
         image_meta = None
         if image_file and image_file.filename:
             image_meta = await storage_service.upload_product_image_to_storage(image_file, sku)
 
-        bp = Decimal(base_price)
-        op = Decimal(original_price) if original_price.strip() else None
+        bp = base_price
+        op = original_price if original_price.strip() else None
         product = product_service.create_product(
             db=db,
             category_id=category_id,
@@ -352,7 +397,7 @@ async def admin_create_product(
                 product_id=product.product_id,
                 shoe_size=shoe_size,
                 color=color,
-                stock=max(0, stock),
+                stock=stock,
                 variant_sku=f"{product.sku}-{shoe_size.strip()}",
             )
         add_flash(request, f"Đã thêm sản phẩm giày {product.name} ({product.sku}).", "success")
@@ -406,15 +451,80 @@ def admin_add_variant(
     return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
 
 
+@router.post("/products/{product_id}/color-images", dependencies=[Depends(verify_csrf_token)])
+async def admin_add_color_image(
+    request: Request,
+    product_id: int,
+    color: str = Form(...),
+    image_url: str = Form(default=""),
+    image_file: UploadFile | None = File(default=None),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    if product_id <= 0:
+        add_flash(request, "Mã sản phẩm không hợp lệ.", "error")
+        return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
+    try:
+        product = product_service.get_product(db, product_id)
+        if not product:
+            raise ValueError("Không tìm thấy sản phẩm giày.")
+        image_meta = None
+        if image_file and image_file.filename:
+            image_meta = await storage_service.upload_product_image_to_storage(image_file, product.sku)
+        img = product_service.add_color_image(
+            db=db,
+            product_id=product_id,
+            color=color,
+            image_url=image_url,
+            image_metadata=image_meta,
+        )
+        add_flash(request, f"Đã thêm ảnh cho phối màu {img.color} của {product.name}.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, f"Không thể thêm ảnh theo màu: {exc}", "error")
+    except IntegrityError:
+        db.rollback()
+        add_flash(request, "Ảnh này đã tồn tại cho sản phẩm.", "error")
+    except Exception:
+        db.rollback()
+        logger.exception("Unexpected error in admin_add_color_image for product #%s", product_id)
+        add_flash(request, "Không thể thêm ảnh theo màu do lỗi hệ thống. Vui lòng thử lại.", "error")
+    return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/products/{product_id}/color-images/{image_id}/delete", dependencies=[Depends(verify_csrf_token)])
+def admin_delete_color_image(
+    request: Request,
+    product_id: int,
+    image_id: int,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    if product_id <= 0 or image_id <= 0:
+        add_flash(request, "Mã ảnh không hợp lệ.", "error")
+        return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
+    try:
+        product_service.delete_color_image(db, product_id, image_id)
+        add_flash(request, "Đã xóa ảnh theo màu.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    except Exception:
+        db.rollback()
+        logger.exception("Unexpected error deleting color image #%s", image_id)
+        add_flash(request, "Không thể xóa ảnh do lỗi hệ thống. Vui lòng thử lại.", "error")
+    return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
+
+
 @router.post("/products/{product_id}/update", dependencies=[Depends(verify_csrf_token)])
 def admin_update_product(
     request: Request,
     product_id: int,
-    name: str = Form(...),
-    brand: str = Form(...),
-    base_price: str = Form(...),
+    name: str = Form(default=""),
+    brand: str = Form(default=""),
+    base_price: str = Form(default=""),
     original_price: str = Form(default=""),
-    description: str = Form(...),
+    description: str = Form(default=""),
     is_active: str = Form(default="1"),
     _admin: dict = Depends(require_admin_session),
     db: Session = Depends(get_db),
@@ -423,15 +533,13 @@ def admin_update_product(
         add_flash(request, "Mã sản phẩm không hợp lệ.", "error")
         return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
     try:
-        bp = Decimal(base_price)
-        op = Decimal(original_price) if original_price.strip() else None
         product = product_service.update_product(
             db=db,
             product_id=product_id,
             name=name,
             brand=brand,
-            base_price=bp,
-            original_price=op,
+            base_price=base_price,
+            original_price=original_price if original_price.strip() else None,
             description=description,
             is_active=(is_active == "1"),
         )
@@ -473,6 +581,163 @@ def admin_delete_product(
         logger.exception("Unexpected error in admin_delete_product for product #%s", product_id)
         add_flash(request, "Không thể xóa sản phẩm do lỗi hệ thống.", "error")
     return RedirectResponse(url="/admin/products", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/ml")
+def admin_ml_monitoring_page(
+    request: Request,
+    priority_text: str = Query(default=""),
+    review_text: str = Query(default=""),
+    product_id: int | None = Query(default=None, ge=1),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    priority_text, review_text = priority_text[:1000], review_text[:250]  # same limits as real orders / reviews
+    data = ml_monitor_service.get_monitoring_data(db, product_id=product_id)
+    data.update(
+        {
+            "priority_text": priority_text,
+            "review_text": review_text,
+            "priority_result": ml_monitor_service.priority_playground(priority_text),
+            "sentiment_result": ml_monitor_service.sentiment_playground(review_text),
+        }
+    )
+    return render_page(request, "admin/ml.html", data, db=db)
+
+
+@router.get("/inventory-forecast")
+def admin_inventory_forecast_page(
+    request: Request,
+    show: str = Query(default="alerts"),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        payment_service.expire_unpaid_orders(db)
+    except Exception:
+        db.rollback()
+        logger.exception("Expiring unpaid VNPay orders failed")
+    data = forecast.build_forecast(db)
+    rows = data["alerts"] if show == "alerts" else [r for r in data["variants"] if r["level"] == 0] if show == "overstock" else data["variants"]
+    return render_page(
+        request,
+        "admin/inventory_forecast.html",
+        {"fc": data, "rows": rows[:150], "show": show},
+        db=db,
+    )
+
+
+@router.get("/cod-risk")
+def admin_cod_risk_page(
+    request: Request,
+    level: str = Query(default="flagged"),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    from sqlalchemy import select as sa_select
+
+    from app.models import Order
+
+    active = db.scalars(
+        sa_select(Order).where(Order.status.in_(["Pending", "Confirmed"]), Order.payment_method == "COD")
+    ).all()
+    scores = cod_risk.score_orders(db, active)
+    ranked = sorted(active, key=lambda o: (-scores[o.order_id]["score"], -o.order_id))
+    if level == "flagged":
+        ranked = [o for o in ranked if scores[o.order_id]["level"] != "low"]
+    elif level in {"high", "medium", "low"}:
+        ranked = [o for o in ranked if scores[o.order_id]["level"] == level]
+    state = cod_risk.get_state(db)
+    counts = {lv: sum(1 for s in scores.values() if s["level"] == lv) for lv in ("high", "medium", "low")}
+    value_at_risk = sum(o.total_amount for o in active if scores[o.order_id]["level"] != "low")
+    return render_page(
+        request,
+        "admin/cod_risk.html",
+        {
+            "orders": ranked[:120],
+            "scores": scores,
+            "state": state,
+            "counts": counts,
+            "active_total": len(active),
+            "value_at_risk": value_at_risk,
+            "level": level,
+            "thresholds": {"high": cod_risk.HIGH, "medium": cod_risk.MEDIUM, "ml_min_auc": cod_risk.ML_MIN_AUC},
+        },
+        db=db,
+    )
+
+
+@router.get("/roadmap")
+def admin_roadmap_page(
+    request: Request,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    return render_page(
+        request,
+        "admin/roadmap.html",
+        {
+            "snapshot": roadmap_service.get_project_snapshot(db),
+            "roadmap": roadmap_service.ROADMAP,
+            "summary": roadmap_service.roadmap_summary(),
+            "status_labels": roadmap_service.STATUS_LABELS,
+            "effort_labels": roadmap_service.EFFORT_LABELS,
+            "demo_script": roadmap_service.DEMO_SCRIPT,
+        },
+        db=db,
+    )
+
+
+@router.get("/reviews")
+def admin_reviews_page(
+    request: Request,
+    visible: str = Query(default=""),
+    sentiment_filter: str = Query(default="", alias="sentiment"),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    visible_filter = {"1": True, "0": False}.get(visible)
+    reviews = review_service.list_reviews(db, visible=visible_filter)
+    sentiments = sentiment.annotate_reviews(reviews)
+    summary = sentiment.summarize(reviews)
+    if sentiment_filter in {"positive", "neutral", "negative"}:
+        reviews = [r for r in reviews if sentiments.get(r.review_id, {}).get("label") == sentiment_filter]
+    elif sentiment_filter == "mismatch":
+        reviews = [r for r in reviews if sentiments.get(r.review_id, {}).get("mismatch")]
+    return render_page(
+        request,
+        "admin/reviews.html",
+        {
+            "reviews": reviews,
+            "stats": review_service.review_stats(db),
+            "visible": visible,
+            "sentiments": sentiments,
+            "sentiment_summary": summary,
+            "sentiment_filter": sentiment_filter,
+        },
+        db=db,
+    )
+
+
+@router.post("/reviews/{review_id}/visibility", dependencies=[Depends(verify_csrf_token)])
+def admin_toggle_review(
+    request: Request,
+    review_id: int,
+    visible: str = Form(...),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        review = review_service.set_review_visibility(db, review_id, visible == "1")
+        add_flash(
+            request,
+            f"Đã {'hiện' if review.is_visible else 'ẩn'} đánh giá #{review.review_id}.",
+            "success",
+        )
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    return RedirectResponse(url="/admin/reviews", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/categories")

@@ -19,7 +19,12 @@
 
 <div class="catalog-layout">
   <!-- LEFT SIDEBAR FILTER -->
-  <aside class="filter-sidebar" aria-label="Bộ lọc sản phẩm">
+  {% set active_filters = [filters.q, filters.category_id, filters.brand, filters.shoe_size, filters.color, filters.min_price, filters.max_price]|select|list|length %}
+  <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="catalog-filters">
+    <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>
+    Bộ lọc & sắp xếp{% if active_filters %} <span class="filter-count">{{ active_filters }}</span>{% endif %}
+  </button>
+  <aside class="filter-sidebar" id="catalog-filters" aria-label="Bộ lọc sản phẩm">
     <div class="filter-head">
       <strong><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg> Bộ Lọc Tìm Kiếm</strong>
       <a href="/products">Đặt lại</a>
@@ -27,13 +32,13 @@
 
     <form method="get" action="/products">
       <div class="filter-group">
-        <div class="filter-group-title">Từ khóa</div>
-        <input type="text" name="q" value="{{ filters.q }}" placeholder="Tên giày, thương hiệu...">
+        <label class="filter-group-title" for="f-q">Từ khóa</label>
+        <input type="text" id="f-q" name="q" value="{{ filters.q }}" placeholder="Tên giày, thương hiệu...">
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Danh mục</div>
-        <select name="category_id">
+        <label class="filter-group-title" for="f-category">Danh mục</label>
+        <select id="f-category" name="category_id">
           <option value="">Tất cả danh mục</option>
           {% for cat in categories %}
             <option value="{{ cat.category_id }}" {% if filters.category_id == cat.category_id %}selected{% endif %}>{{ cat.name }}</option>
@@ -42,8 +47,8 @@
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Thương hiệu</div>
-        <select name="brand">
+        <label class="filter-group-title" for="f-brand">Thương hiệu</label>
+        <select id="f-brand" name="brand">
           <option value="">Tất cả thương hiệu</option>
           {% for b in brands %}
             <option value="{{ b }}" {% if filters.brand == b %}selected{% endif %}>{{ b }}</option>
@@ -52,8 +57,8 @@
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Size giày còn hàng</div>
-        <select name="shoe_size">
+        <label class="filter-group-title" for="f-size">Size giày còn hàng</label>
+        <select id="f-size" name="shoe_size">
           <option value="">Tất cả Size (38 - 44)</option>
           {% for s in sizes %}
             <option value="{{ s }}" {% if filters.shoe_size == s %}selected{% endif %}>Size {{ s }}</option>
@@ -62,8 +67,8 @@
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Màu sắc</div>
-        <select name="color">
+        <label class="filter-group-title" for="f-color">Màu sắc</label>
+        <select id="f-color" name="color">
           <option value="">Tất cả phối màu</option>
           {% for c in colors %}
             <option value="{{ c }}" {% if filters.color == c %}selected{% endif %}>Phối màu {{ c }}</option>
@@ -72,16 +77,16 @@
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Khoảng giá (VNĐ)</div>
+        <label class="filter-group-title" for="f-min">Khoảng giá (VNĐ)</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input type="number" name="min_price" value="{{ filters.min_price }}" placeholder="Từ..." min="0">
-          <input type="number" name="max_price" value="{{ filters.max_price }}" placeholder="Đến..." min="0">
+          <input type="number" id="f-min" aria-label="Giá từ" name="min_price" value="{{ filters.min_price }}" placeholder="Từ..." min="0">
+          <input type="number" aria-label="Giá đến" name="max_price" value="{{ filters.max_price }}" placeholder="Đến..." min="0">
         </div>
       </div>
 
       <div class="filter-group">
-        <div class="filter-group-title">Sắp xếp theo</div>
-        <select name="sort">
+        <label class="filter-group-title" for="f-sort">Sắp xếp theo</label>
+        <select id="f-sort" name="sort">
           <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Phổ biến & Bán chạy nhất</option>
           <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Mới ra mắt</option>
           <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Giá: Thấp đến Cao</option>

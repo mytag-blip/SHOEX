@@ -2,7 +2,7 @@
 {% block title %}Hồ sơ & Lịch sử Đơn hàng{% endblock %}
 {% block content %}
 {% set status_vi = {'Pending': 'Chờ xác nhận', 'Confirmed': 'Đã xác nhận', 'Shipping': 'Đang giao hàng', 'Completed': 'Đã giao thành công', 'Cancelled': 'Đã hủy'} %}
-{% set pay_vi = {'COD': 'Thanh toán khi nhận hàng (COD)', 'BANK_TRANSFER': 'Chuyển khoản ngân hàng'} %}
+{% set pay_vi = {'COD': 'Thanh toán khi nhận hàng (COD)', 'BANK_TRANSFER': 'Chuyển khoản ngân hàng', 'VNPAY': 'Thanh toán online VNPay'} %}
 {% set steps = [('Pending', 'Đặt hàng', '🧾'), ('Confirmed', 'Xác nhận', '✓'), ('Shipping', 'Đang giao', '🚚'), ('Completed', 'Đã nhận', '👟')] %}
 {% set step_index = {'Pending': 0, 'Confirmed': 1, 'Shipping': 2, 'Completed': 3} %}
 
@@ -32,16 +32,16 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div class="form-grid">
         <div class="field">
-          <label>Họ và tên *</label>
-          <input type="text" name="full_name" value="{{ user_profile.full_name if user_profile else current_user.full_name }}" required maxlength="150">
+          <label for="fld-full-name">Họ và tên *</label>
+          <input type="text" id="fld-full-name" name="full_name" value="{{ user_profile.full_name if user_profile else current_user.full_name }}" required maxlength="150">
         </div>
         <div class="field">
-          <label>Số điện thoại</label>
-          <input type="text" name="phone" value="{{ user_profile.phone if user_profile and user_profile.phone else '' }}" maxlength="20" placeholder="VD: 0912345678">
+          <label for="fld-phone">Số điện thoại</label>
+          <input type="text" id="fld-phone" name="phone" value="{{ user_profile.phone if user_profile and user_profile.phone else '' }}" maxlength="20" placeholder="VD: 0912345678">
         </div>
         <div class="field">
-          <label>Địa chỉ giao giày mặc định</label>
-          <input type="text" name="default_address" value="{{ user_profile.default_address if user_profile and user_profile.default_address else '' }}" maxlength="500" placeholder="Số nhà, đường, quận/huyện, thành phố">
+          <label for="fld-default-address">Địa chỉ giao giày mặc định</label>
+          <input type="text" id="fld-default-address" name="default_address" value="{{ user_profile.default_address if user_profile and user_profile.default_address else '' }}" maxlength="500" placeholder="Số nhà, đường, quận/huyện, thành phố">
         </div>
       </div>
       <div style="margin-top:14px;display:flex;justify-content:flex-end;">
@@ -98,15 +98,31 @@
         <small><svg class="icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#i-wallet"/></svg> Thanh toán</small>
         {{ pay_vi.get(selected_order.payment_method, selected_order.payment_method) }}<br>
         <b style="font-size:17px;">{{ selected_order.total_amount|vnd }}</b>
+        {% if selected_order.payment_method == 'VNPAY' %}
+          {% set pm = selected_order.latest_payment %}
+          {% if selected_order.is_paid_online %}
+            <div class="pay-status pay-PAID">✔ Đã thanh toán{% if pm and pm.bank_code %} · {{ pm.bank_code }}{% endif %}</div>
+          {% else %}
+            <div class="pay-status pay-{{ pm.status if pm else 'PENDING' }}">{{ pm.status_vi if pm else 'Chờ thanh toán' }}</div>
+          {% endif %}
+        {% endif %}
       </div>
     </div>
+
+    {% if selected_order.awaiting_online_payment %}
+      <form class="pay-now" method="post" action="/my-orders/{{ selected_order.order_id }}/pay">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><b>Đơn hàng đang chờ thanh toán online</b><span>Thanh toán để SHOEX xác nhận và đóng gói ngay.</span></div>
+        <button class="btn btn-accent" type="submit">💳 Thanh toán {{ selected_order.total_amount|vnd }} qua VNPay</button>
+      </form>
+    {% endif %}
 
     {% if selected_order.details %}
       <h4 style="margin-bottom:4px;">Giày trong đơn</h4>
       {% for d in selected_order.details %}
         <div class="order-item-row">
           {% if d.variant and d.variant.product %}
-            <a href="/products/{{ d.variant.product.product_id }}"><img src="{{ d.variant.product.primary_image_url }}" alt="{{ d.product_name_snapshot }}"></a>
+            <a href="/products/{{ d.variant.product.product_id }}"><img src="{{ d.variant.product.image_for_color(d.variant.color) }}" alt="{{ d.product_name_snapshot }}"></a>
           {% endif %}
           <div class="grow">
             <b>{{ d.product_name_snapshot }}</b>
@@ -124,6 +140,65 @@
     {% else %}
       <div style="background:var(--bg);padding:14px 16px;border-radius:12px;font-size:13.5px;">
         {{ selected_order.product_description }}
+      </div>
+    {% endif %}
+
+    <!-- Product reviews: unlocked once the order is Completed -->
+    {% if selected_order.status != 'Cancelled' and selected_order.reviewable_items %}
+      <div class="review-panel" id="reviews">
+        <div class="review-panel-head">
+          <h4>⭐ Đánh giá sản phẩm</h4>
+          {% if selected_order.can_review %}
+            {% set pending = selected_order.pending_review_count(my_reviews) %}
+            <span>{% if pending %}Còn {{ pending }} sản phẩm chờ bạn đánh giá{% else %}Bạn đã đánh giá tất cả sản phẩm — cảm ơn bạn!{% endif %}</span>
+          {% endif %}
+        </div>
+
+        {% if not selected_order.can_review %}
+          <p class="review-locked">Bạn có thể chấm sao và viết nhận xét ngay khi đơn hàng được giao thành công (trạng thái <b>Hoàn thành</b>).</p>
+        {% else %}
+          {% for d in selected_order.reviewable_items %}
+            {% set p = d.variant.product %}
+            {% set rv = my_reviews.get(p.product_id) %}
+            <div class="review-item">
+              <img src="{{ p.image_for_color(d.color_snapshot) }}" alt="">
+              <div class="review-item-body">
+                <b>{{ d.product_name_snapshot }}</b>
+                <div class="review-item-meta">Size {{ d.shoe_size_snapshot }} · {{ d.color_snapshot }}</div>
+
+                {% if rv %}
+                  <div class="review-done">
+                    <span class="stars" aria-label="{{ rv.rating }} trên 5 sao">{% for i in range(1, 6) %}<span class="{{ 'on' if i <= rv.rating else '' }}">★</span>{% endfor %}</span>
+                    <p>{{ rv.comment }}</p>
+                    <small class="review-buy-again">{{ '👍 Sẽ mua lại' if rv.would_buy_again else '👎 Không mua lại' }}</small>
+                    {% if not rv.is_visible %}<small class="review-hidden-note">Đánh giá này đang được SHOEX xem xét.</small>{% endif %}
+                  </div>
+                {% endif %}
+
+                <details class="review-form-toggle" {% if not rv %}open{% endif %}>
+                  <summary>{{ 'Sửa đánh giá' if rv else 'Viết đánh giá' }}</summary>
+                  <form method="post" action="/my-orders/{{ selected_order.order_id }}/reviews" class="review-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                    <fieldset class="star-input" aria-label="Chọn số sao">
+                      {% for i in range(5, 0, -1) %}
+                        <input type="radio" id="star-{{ p.product_id }}-{{ i }}" name="rating" value="{{ i }}" {% if (rv and rv.rating == i) or (not rv and i == 5) %}checked{% endif %} required>
+                        <label for="star-{{ p.product_id }}-{{ i }}" title="{{ i }} sao">★</label>
+                      {% endfor %}
+                    </fieldset>
+                    <textarea name="comment" rows="3" maxlength="250" required class="input" data-char-counter placeholder="Giày có đúng size không? Êm chân, chất liệu, màu thực tế thế nào?">{{ rv.comment if rv else '' }}</textarea>
+                    <div class="review-form-row">
+                      <span class="review-question">Bạn có muốn mua lại sản phẩm này không?</span>
+                      <label class="choice-pill"><input type="radio" name="would_buy_again" value="1" {% if not rv or rv.would_buy_again %}checked{% endif %}> 👍 Có</label>
+                      <label class="choice-pill"><input type="radio" name="would_buy_again" value="0" {% if rv and not rv.would_buy_again %}checked{% endif %}> 👎 Không</label>
+                    </div>
+                    <button class="btn btn-primary btn-sm" type="submit">{{ 'Cập nhật đánh giá' if rv else 'Gửi đánh giá' }}</button>
+                  </form>
+                </details>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
       </div>
     {% endif %}
 
@@ -156,12 +231,12 @@
         {% set first = o.details[0] if o.details else None %}
         <a class="order-card {% if selected_order and selected_order.order_id == o.order_id %}is-active{% endif %}" href="/my-orders/{{ o.order_id }}">
           {% if first and first.variant and first.variant.product %}
-            <img class="order-card-thumb" src="{{ first.variant.product.primary_image_url }}" alt="">
+            <img class="order-card-thumb" src="{{ first.variant.product.image_for_color(first.variant.color) }}" alt="">
           {% else %}
             <span class="order-card-thumb" style="display:grid;place-items:center;font-size:22px;">👟</span>
           {% endif %}
           <div style="min-width:0;">
-            <b>Đơn #{{ o.order_id }}</b>
+            <b>Đơn #{{ o.order_id }}</b>{% if o.pending_review_count(my_reviews) %} <em class="review-pill">★ Chờ đánh giá</em>{% endif %}
             <div style="font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               {% if first %}{{ first.product_name_snapshot }}{% if o.details|length > 1 %} và {{ o.details|length - 1 }} sản phẩm khác{% endif %}{% else %}{{ o.product_description }}{% endif %}
               {% if o.created_at %} · {{ o.created_at.strftime('%d/%m/%Y') }}{% endif %}

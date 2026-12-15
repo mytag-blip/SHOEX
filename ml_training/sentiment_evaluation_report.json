@@ -1,0 +1,162 @@
+{
+  "task": "Review sentiment (positive / neutral / negative)",
+  "dataset_path": "ml_training\\dataset\\shoe_reviews_sentiment.csv",
+  "split_strategy": "Phrase-group split (StratifiedGroupKFold): test sentences use phrases never seen in training; 5-fold group CV on train",
+  "total_samples": 2100,
+  "train_samples": 1656,
+  "test_samples": 444,
+  "class_distribution": {
+    "positive": 700,
+    "neutral": 700,
+    "negative": 700
+  },
+  "features": "TF-IDF word 1-2 grams + char_wb 2-4 grams (FeatureUnion), fitted inside the pipeline",
+  "selected_best_model": "LogisticRegression",
+  "models_evaluation": {
+    "LogisticRegression": {
+      "test_accuracy": 0.9302,
+      "test_macro_f1": 0.9306,
+      "cv_5fold_macro_f1_mean": 0.8961,
+      "cv_5fold_macro_f1_std": 0.0314,
+      "per_class_metrics": {
+        "positive": {
+          "precision": 0.9295,
+          "recall": 0.9062,
+          "f1-score": 0.9177,
+          "support": 160.0
+        },
+        "neutral": {
+          "precision": 0.9296,
+          "recall": 0.9429,
+          "f1-score": 0.9362,
+          "support": 140.0
+        },
+        "negative": {
+          "precision": 0.9315,
+          "recall": 0.9444,
+          "f1-score": 0.9379,
+          "support": 144.0
+        }
+      },
+      "confusion_matrix_labels": [
+        "positive",
+        "neutral",
+        "negative"
+      ],
+      "confusion_matrix": [
+        [
+          145,
+          8,
+          7
+        ],
+        [
+          5,
+          132,
+          3
+        ],
+        [
+          6,
+          2,
+          136
+        ]
+      ]
+    },
+    "MultinomialNB": {
+      "test_accuracy": 0.7725,
+      "test_macro_f1": 0.7723,
+      "cv_5fold_macro_f1_mean": 0.7907,
+      "cv_5fold_macro_f1_std": 0.0207,
+      "per_class_metrics": {
+        "positive": {
+          "precision": 0.9279,
+          "recall": 0.6438,
+          "f1-score": 0.7601,
+          "support": 160.0
+        },
+        "neutral": {
+          "precision": 0.6702,
+          "recall": 0.9143,
+          "f1-score": 0.7734,
+          "support": 140.0
+        },
+        "negative": {
+          "precision": 0.7887,
+          "recall": 0.7778,
+          "f1-score": 0.7832,
+          "support": 144.0
+        }
+      },
+      "confusion_matrix_labels": [
+        "positive",
+        "neutral",
+        "negative"
+      ],
+      "confusion_matrix": [
+        [
+          103,
+          37,
+          20
+        ],
+        [
+          2,
+          128,
+          10
+        ],
+        [
+          6,
+          26,
+          112
+        ]
+      ]
+    },
+    "RandomForestClassifier": {
+      "test_accuracy": 0.8874,
+      "test_macro_f1": 0.8904,
+      "cv_5fold_macro_f1_mean": 0.8725,
+      "cv_5fold_macro_f1_std": 0.0311,
+      "per_class_metrics": {
+        "positive": {
+          "precision": 0.8816,
+          "recall": 0.8375,
+          "f1-score": 0.859,
+          "support": 160.0
+        },
+        "neutral": {
+          "precision": 1.0,
+          "recall": 0.9143,
+          "f1-score": 0.9552,
+          "support": 140.0
+        },
+        "negative": {
+          "precision": 0.8049,
+          "recall": 0.9167,
+          "f1-score": 0.8571,
+          "support": 144.0
+        }
+      },
+      "confusion_matrix_labels": [
+        "positive",
+        "neutral",
+        "negative"
+      ],
+      "confusion_matrix": [
+        [
+          134,
+          0,
+          26
+        ],
+        [
+          6,
+          128,
+          6
+        ],
+        [
+          12,
+          0,
+          132
+        ]
+      ]
+    }
+  },
+  "artifact": "app\\ai\\artifacts\\sentiment_model.pkl"
+}

@@ -83,82 +83,269 @@ document.addEventListener("DOMContentLoaded", () => {
     backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
 
-  // 3. PDP Image Gallery Switcher (with fade transition)
+  // 3. PDP Image Gallery Switcher (with fade transition) — thumbnails are rebuilt per color
   const mainImg = document.getElementById("pdp-main-image");
-  const thumbBtns = document.querySelectorAll(".pdp-thumb-btn");
-  if (mainImg && thumbBtns.length > 0) {
-    thumbBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const src = btn.getAttribute("data-src");
-        if (src && src !== mainImg.getAttribute("src")) {
-          mainImg.classList.add("is-swapping");
-          window.setTimeout(() => {
-            mainImg.src = src;
-            mainImg.classList.remove("is-swapping");
-          }, 180);
-          thumbBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-        }
-      });
+  const thumbsWrap = document.getElementById("pdp-thumbs");
+
+  const swapMainImage = (src) => {
+    if (!mainImg || !src || src === mainImg.getAttribute("src")) return;
+    mainImg.classList.add("is-swapping");
+    window.setTimeout(() => {
+      mainImg.src = src;
+      mainImg.classList.remove("is-swapping");
+    }, 180);
+  };
+
+  if (mainImg && thumbsWrap) {
+    thumbsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pdp-thumb-btn");
+      if (!btn) return;
+      swapMainImage(btn.getAttribute("data-src"));
+      thumbsWrap.querySelectorAll(".pdp-thumb-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
     });
   }
 
-  // 4. PDP Interactive Variant Pills + Hidden Select Synchronization
-  const variantSelect = document.getElementById("variant-select");
-  const variantPills = document.querySelectorAll(".variant-pill");
-  const stockDisplay = document.getElementById("variant-stock-display");
-  const priceDisplay = document.getElementById("variant-price-display");
-  const skuDisplay = document.getElementById("variant-sku-display");
-  const qtyInput = document.getElementById("pdp-qty-input");
+  // 4. PDP separate Color + Size pickers -> hidden variant_id
+  const variantDataEl = document.getElementById("pdp-variant-data");
+  if (variantDataEl) {
+    let data = { variants: [], gallery: {} };
+    try {
+      data = JSON.parse(variantDataEl.textContent || "{}");
+    } catch (err) {
+      data = { variants: [], gallery: {} };
+    }
+    const variants = data.variants || [];
+    const gallery = data.gallery || {};
+    const form = variantDataEl.closest("form");
+    const variantInput = document.getElementById("pdp-variant-id");
+    const swatches = document.querySelectorAll(".color-swatch");
+    const sizePills = document.querySelectorAll(".size-pill");
+    const colorName = document.getElementById("pdp-color-name");
+    const colorTag = document.getElementById("pdp-color-tag");
+    const sizeName = document.getElementById("pdp-size-name");
+    const sizeError = document.getElementById("pdp-size-error");
+    const stockDisplay = document.getElementById("variant-stock-display");
+    const priceDisplay = document.getElementById("variant-price-display");
+    const skuDisplay = document.getElementById("variant-sku-display");
+    const qtyInput = document.getElementById("pdp-qty-input");
+    const defaultPrice = priceDisplay ? priceDisplay.textContent.trim() : "";
+    const defaultSku = skuDisplay ? skuDisplay.textContent.trim() : "";
 
-  const syncVariantUI = (variantId) => {
-    if (!variantSelect) return;
-    if (variantId) {
-      variantSelect.value = variantId;
-    }
-    const opt = variantSelect.options[variantSelect.selectedIndex];
-    if (!opt) return;
+    const firstSelected = document.querySelector(".color-swatch.is-selected") || swatches[0];
+    let selectedColor = firstSelected ? firstSelected.getAttribute("data-color") : null;
+    let selectedSize = null;
 
-    const stock = parseInt(opt.getAttribute("data-stock") || "0", 10);
-    const price = opt.getAttribute("data-price");
-    const vsku = opt.getAttribute("data-vsku");
+    const findVariant = (color, size) =>
+      variants.find((v) => v.color === color && v.size === size) || null;
 
-    if (stockDisplay) {
-      stockDisplay.textContent = stock > 0 ? `Còn ${stock} đôi sẵn sàng giao ngay` : "Tạm hết hàng";
-      stockDisplay.style.color = stock > 0 ? "var(--success)" : "var(--danger)";
-    }
-    if (priceDisplay && price) {
-      priceDisplay.textContent = price;
-    }
-    if (skuDisplay && vsku) {
-      skuDisplay.textContent = vsku;
-    }
-    if (qtyInput && stock > 0) {
-      qtyInput.max = String(stock);
-      if (parseInt(qtyInput.value, 10) > stock) {
-        qtyInput.value = String(stock);
+    const renderGallery = (color) => {
+      const urls = gallery[color];
+      if (!urls || !urls.length || !thumbsWrap) return;
+      swapMainImage(urls[0]);
+      if (mainImg) mainImg.alt = mainImg.alt.replace(/ - màu .*$/, "") + " - màu " + color;
+      thumbsWrap.innerHTML = "";
+      urls.forEach((url, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pdp-thumb-btn" + (i === 0 ? " active" : "");
+        btn.setAttribute("data-src", url);
+        btn.setAttribute("aria-label", "Xem góc chụp " + (i + 1));
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = color + " góc " + (i + 1);
+        btn.appendChild(img);
+        thumbsWrap.appendChild(btn);
+      });
+    };
+
+    const render = () => {
+      swatches.forEach((sw) => {
+        const on = sw.getAttribute("data-color") === selectedColor;
+        sw.classList.toggle("is-selected", on);
+        sw.setAttribute("aria-checked", on ? "true" : "false");
+      });
+      if (colorName) colorName.textContent = selectedColor || "";
+      if (colorTag) colorTag.textContent = selectedColor || "";
+
+      sizePills.forEach((pill) => {
+        const v = findVariant(selectedColor, pill.getAttribute("data-size"));
+        const available = Boolean(v && v.stock > 0);
+        pill.disabled = !available;
+        pill.classList.toggle("is-out", !available);
+        pill.title = !v ? "Màu này không có size " + pill.getAttribute("data-size") : (v.stock > 0 ? "Còn " + v.stock + " đôi" : "Size này tạm hết hàng");
+        const on = available && pill.getAttribute("data-size") === selectedSize;
+        pill.classList.toggle("is-selected", on);
+        pill.setAttribute("aria-checked", on ? "true" : "false");
+      });
+
+      const v = selectedSize ? findVariant(selectedColor, selectedSize) : null;
+      const valid = Boolean(v && v.stock > 0);
+      if (variantInput) variantInput.value = valid ? String(v.id) : "";
+      if (sizeName) sizeName.textContent = valid ? selectedSize : "Chưa chọn";
+      if (priceDisplay) priceDisplay.textContent = valid ? v.price : defaultPrice;
+      const mbbPrice = document.getElementById("mbb-price");
+      const mbbSize = document.getElementById("mbb-size");
+      if (mbbPrice) mbbPrice.textContent = valid ? v.price : defaultPrice;
+      if (mbbSize) mbbSize.textContent = valid ? "Size " + selectedSize + " · " + selectedColor : "Chưa chọn size";
+      if (skuDisplay) skuDisplay.textContent = valid ? v.sku : defaultSku;
+
+      if (stockDisplay) {
+        if (valid) {
+          stockDisplay.textContent = v.stock <= 3 ? "Chỉ còn " + v.stock + " đôi!" : "Còn " + v.stock + " đôi";
+          stockDisplay.style.color = v.stock <= 3 ? "var(--danger)" : "var(--success)";
+        } else {
+          const colorStock = variants.filter((x) => x.color === selectedColor).reduce((n, x) => n + Math.max(0, x.stock), 0);
+          stockDisplay.textContent = colorStock > 0 ? "Màu này còn " + colorStock + " đôi" : "Màu này tạm hết hàng";
+          stockDisplay.style.color = colorStock > 0 ? "var(--success)" : "var(--danger)";
+        }
       }
-    }
-
-    variantPills.forEach((pill) => {
-      if (pill.getAttribute("data-variant-id") === variantSelect.value) {
-        pill.classList.add("is-selected");
-      } else {
-        pill.classList.remove("is-selected");
+      if (qtyInput && valid) {
+        qtyInput.max = String(v.stock);
+        if (parseInt(qtyInput.value, 10) > v.stock) qtyInput.value = String(v.stock);
       }
-    });
-  };
+    };
 
-  if (variantPills.length > 0 && variantSelect) {
-    variantPills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        if (pill.disabled) return;
-        const vid = pill.getAttribute("data-variant-id");
-        syncVariantUI(vid);
+    swatches.forEach((sw) => {
+      sw.addEventListener("click", () => {
+        const color = sw.getAttribute("data-color");
+        if (color === selectedColor) return;
+        selectedColor = color;
+        // Keep the chosen size if the new color has it in stock, otherwise ask again
+        const v = selectedSize ? findVariant(selectedColor, selectedSize) : null;
+        if (!v || v.stock <= 0) selectedSize = null;
+        renderGallery(color);
+        render();
       });
     });
-    variantSelect.addEventListener("change", () => syncVariantUI(variantSelect.value));
-    syncVariantUI(variantSelect.value);
+
+    sizePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        if (pill.disabled) return;
+        selectedSize = pill.getAttribute("data-size");
+        if (sizeError) sizeError.hidden = true;
+        render();
+      });
+    });
+
+    // Auto-pick the size when the selected color has exactly one size in stock
+    const inStockForColor = variants.filter((x) => x.color === selectedColor && x.stock > 0);
+    if (inStockForColor.length === 1) selectedSize = inStockForColor[0].size;
+
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        if (variantInput && !variantInput.value) {
+          e.preventDefault();
+          if (sizeError) sizeError.hidden = false;
+          const grid = document.querySelector(".size-pill-grid");
+          if (grid) grid.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (grid) {
+            grid.classList.remove("shake");
+            void grid.offsetWidth;
+            grid.classList.add("shake");
+          }
+        }
+      });
+    }
+
+    render();
+
+    // 4c. Size advisor: foot length + width + how this shoe fits (from buyers' reviews) -> suggested size
+    const advisorBtn = document.getElementById("size-advisor-btn");
+    const advisorResult = document.getElementById("size-advisor-result");
+    const footLength = document.getElementById("foot-length");
+    const footWidth = document.getElementById("foot-width");
+    const fit = data.fit || { fit_adjust: 0, fit_reason: "", is_running: false };
+    // upper bound of foot length (cm) for each EU size, from the size table on the page
+    const SIZE_TABLE = [["38", 24.0], ["39", 24.5], ["40", 25.0], ["41", 26.0], ["42", 26.5], ["43", 27.5], ["44", 28.0]];
+    if (advisorBtn && footLength && advisorResult) {
+      const suggest = () => {
+        const len = parseFloat(String(footLength.value).replace(",", "."));
+        if (!len || len < 21 || len > 31) {
+          advisorResult.hidden = false;
+          advisorResult.className = "size-advisor-result is-error";
+          advisorResult.textContent = "Nhập chiều dài bàn chân từ 21 đến 31 cm (đo từ gót tới đầu ngón dài nhất).";
+          return;
+        }
+        let effective = len;
+        const notes = [];
+        if (fit.is_running) { effective += 0.4; notes.push("giày chạy bộ nên dư ~0.5 cm ở mũi"); }
+        const width = parseInt(footWidth ? footWidth.value : "0", 10);
+        if (width === 1) { effective += 0.3; notes.push("chân bè nên nới thêm"); }
+        if (width === -1) { effective -= 0.2; }
+        if (fit.fit_adjust === 1) { effective += 0.4; notes.push(fit.fit_reason); }
+        if (fit.fit_adjust === -1) { effective -= 0.4; notes.push(fit.fit_reason); }
+        if (len < 23.0 || effective > 28.6) {
+          advisorResult.hidden = false;
+          advisorResult.className = "size-advisor-result is-error";
+          advisorResult.textContent = len < 23.0
+            ? "Bàn chân " + len + " cm nhỏ hơn size nhỏ nhất (38 ≈ 23.5–24 cm) của mẫu này. Hãy gọi 1900 6868 để được tư vấn."
+            : "Bàn chân " + len + " cm lớn hơn size lớn nhất (44 ≈ 27.6–28 cm) của mẫu này. Hãy gọi 1900 6868 để được tư vấn.";
+          return;
+        }
+        let idx = SIZE_TABLE.findIndex(([, max]) => effective <= max);
+        if (idx === -1) idx = SIZE_TABLE.length - 1;
+        const size = SIZE_TABLE[idx][0];
+        const nearEdge = SIZE_TABLE[idx][1] - effective < 0.15 && idx < SIZE_TABLE.length - 1;
+        const alt = nearEdge ? SIZE_TABLE[idx + 1][0] : null;
+        const v = findVariant(selectedColor, size);
+        const inStock = Boolean(v && v.stock > 0);
+        advisorResult.hidden = false;
+        advisorResult.className = "size-advisor-result";
+        advisorResult.innerHTML = "";
+        const head = document.createElement("b");
+        head.textContent = "Size phù hợp: " + size + (alt ? " (hoặc " + alt + ")" : "");
+        advisorResult.appendChild(head);
+        const detail = document.createElement("span");
+        detail.textContent = (notes.length ? " — " + notes.join("; ") + ". " : " ") +
+          (inStock ? "Đã chọn sẵn size " + size + " cho màu " + selectedColor + "." : "Màu " + selectedColor + " tạm hết size " + size + ", hãy thử màu khác.");
+        advisorResult.appendChild(detail);
+        if (inStock) {
+          selectedSize = size;
+          if (sizeError) sizeError.hidden = true;
+          render();
+        }
+      };
+      advisorBtn.addEventListener("click", suggest);
+      footLength.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); suggest(); }
+      });
+    }
+  }
+
+  // 4b. Character counter for review comments (max 250)
+  document.querySelectorAll("textarea[data-char-counter]").forEach((ta) => {
+    const max = parseInt(ta.getAttribute("maxlength") || "0", 10);
+    if (!max) return;
+    const counter = document.createElement("small");
+    counter.className = "char-counter";
+    ta.insertAdjacentElement("afterend", counter);
+    const update = () => {
+      counter.textContent = ta.value.length + "/" + max;
+      counter.classList.toggle("is-near", ta.value.length > max - 20);
+    };
+    ta.addEventListener("input", update);
+    update();
+  });
+
+  // 4e. Mobile: collapsible admin menu
+  const adminToggle = document.querySelector(".admin-menu-toggle");
+  const adminSidebar = document.getElementById("admin-sidebar");
+  if (adminToggle && adminSidebar) {
+    adminToggle.addEventListener("click", () => {
+      const open = adminSidebar.classList.toggle("is-open");
+      adminToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  // 4d. Mobile: collapsible catalogue filters
+  const filterToggle = document.querySelector(".filter-toggle");
+  const filterPanel = document.getElementById("catalog-filters");
+  if (filterToggle && filterPanel) {
+    filterToggle.addEventListener("click", () => {
+      const open = filterPanel.classList.toggle("is-open");
+      filterToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
   }
 
   // 5. Quantity Stepper Buttons (+/-)

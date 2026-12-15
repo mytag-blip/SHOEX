@@ -121,6 +121,7 @@ BEGIN
         file_size_bytes INT NULL,
         is_primary BIT NOT NULL CONSTRAINT df_product_images_is_primary DEFAULT 0,
         sort_order INT NOT NULL CONSTRAINT df_product_images_sort_order DEFAULT 0,
+        color NVARCHAR(50) NULL, -- Phối màu ảnh minh họa (khớp product_variants.color); NULL = ảnh chung
         created_at DATETIME2(3) NOT NULL CONSTRAINT df_product_images_created_at DEFAULT SYSUTCDATETIME(),
         CONSTRAINT pk_product_images PRIMARY KEY (image_id),
         CONSTRAINT fk_product_images_product_id FOREIGN KEY (product_id)
@@ -137,6 +138,14 @@ BEGIN
     );
 END;
 GO
+
+/* Nâng cấp CSDL đã tạo trước đó: bổ sung cột color (ảnh theo phối màu) nếu chưa có */
+IF COL_LENGTH(N'dbo.product_images', N'color') IS NULL
+    ALTER TABLE dbo.product_images ADD color NVARCHAR(50) NULL;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_product_images_product_color' AND object_id = OBJECT_ID(N'dbo.product_images'))
+    CREATE INDEX ix_product_images_product_color ON dbo.product_images(product_id, color);
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_product_images_one_primary_per_product' AND object_id = OBJECT_ID(N'dbo.product_images'))
     CREATE UNIQUE INDEX ux_product_images_one_primary_per_product
@@ -245,7 +254,7 @@ BEGIN
         CONSTRAINT ck_orders_product_description_not_blank CHECK (LEN(LTRIM(RTRIM(product_description))) > 0),
         CONSTRAINT ck_orders_priority CHECK (priority IN (N'High', N'Medium', N'Low')),
         CONSTRAINT ck_orders_status CHECK (status IN (N'Pending', N'Confirmed', N'Shipping', N'Completed', N'Cancelled')),
-        CONSTRAINT ck_orders_payment_method CHECK (payment_method IN (N'COD', N'BANK_TRANSFER')),
+        CONSTRAINT ck_orders_payment_method CHECK (payment_method IN (N'COD', N'BANK_TRANSFER', N'VNPAY')),
         CONSTRAINT ck_orders_total_amount_non_negative CHECK (total_amount >= 0)
     );
 END;
@@ -331,6 +340,105 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_order_logs_order_id_c
     CREATE INDEX ix_order_logs_order_id_created ON dbo.order_logs(order_id, created_at DESC);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_order_logs_status_created' AND object_id = OBJECT_ID(N'dbo.order_logs'))
     CREATE INDEX ix_order_logs_status_created ON dbo.order_logs(log_status, created_at ASC);
+GO
+
+/* 11. PRODUCT REVIEWS - Đánh giá sản phẩm sau khi đơn hàng hoàn thành */
+IF OBJECT_ID(N'dbo.product_reviews', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.product_reviews (
+        review_id INT IDENTITY(1,1) NOT NULL,
+        product_id INT NOT NULL,
+        user_id INT NOT NULL,
+        order_id INT NULL,
+        rating SMALLINT NOT NULL,
+        comment NVARCHAR(250) NOT NULL,
+        would_buy_again BIT NOT NULL CONSTRAINT df_product_reviews_would_buy_again DEFAULT 1,
+        image_url NVARCHAR(500) NULL,
+        storage_path NVARCHAR(255) NULL,
+        mime_type NVARCHAR(50) NULL,
+        file_size_bytes INT NULL,
+        is_visible BIT NOT NULL CONSTRAINT df_product_reviews_is_visible DEFAULT 1,
+        created_at DATETIME2(3) NOT NULL CONSTRAINT df_product_reviews_created_at DEFAULT SYSUTCDATETIME(),
+        updated_at DATETIME2(3) NOT NULL CONSTRAINT df_product_reviews_updated_at DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT pk_product_reviews PRIMARY KEY (review_id),
+        CONSTRAINT fk_product_reviews_product_id FOREIGN KEY (product_id)
+            REFERENCES dbo.products(product_id) ON DELETE CASCADE,
+        CONSTRAINT fk_product_reviews_user_id FOREIGN KEY (user_id)
+            REFERENCES dbo.users(user_id) ON DELETE CASCADE,
+        CONSTRAINT uq_product_reviews_product_user UNIQUE (product_id, user_id),
+        CONSTRAINT ck_product_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+        CONSTRAINT ck_product_reviews_comment_length CHECK (
+            LEN(LTRIM(RTRIM(comment))) > 0 AND LEN(comment) <= 250
+        ),
+        CONSTRAINT ck_product_reviews_mime_type CHECK (
+            mime_type IS NULL OR mime_type IN (N'image/jpeg', N'image/png', N'image/webp')
+        ),
+        CONSTRAINT ck_product_reviews_file_size CHECK (
+            file_size_bytes IS NULL OR (file_size_bytes > 0 AND file_size_bytes <= 5242880)
+        )
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_product_reviews_product_visible' AND object_id = OBJECT_ID(N'dbo.product_reviews'))
+    CREATE INDEX ix_product_reviews_product_visible
+        ON dbo.product_reviews(product_id, is_visible, created_at DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_product_reviews_user_id' AND object_id = OBJECT_ID(N'dbo.product_reviews'))
+    CREATE INDEX ix_product_reviews_user_id ON dbo.product_reviews(user_id);
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_product_reviews_updated_at
+ON dbo.product_reviews
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF TRIGGER_NESTLEVEL() > 1 RETURN;
+    UPDATE r SET updated_at = SYSUTCDATETIME()
+    FROM dbo.product_reviews r INNER JOIN inserted i ON i.review_id = r.review_id;
+END;
+GO
+
+/* 12. PAYMENT TRANSACTIONS - Thanh toán online VNPay (mỗi lần thanh toán là 1 dòng) */
+IF OBJECT_ID(N'dbo.payment_transactions', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.payment_transactions (
+        txn_id INT IDENTITY(1,1) NOT NULL,
+        order_id INT NOT NULL,
+        provider NVARCHAR(20) NOT NULL CONSTRAINT df_payment_transactions_provider DEFAULT N'VNPAY',
+        mode NVARCHAR(20) NOT NULL CONSTRAINT df_payment_transactions_mode DEFAULT N'demo',
+        txn_ref NVARCHAR(50) NOT NULL,
+        amount DECIMAL(12,2) NOT NULL,
+        status NVARCHAR(20) NOT NULL CONSTRAINT df_payment_transactions_status DEFAULT N'PENDING',
+        bank_code NVARCHAR(30) NULL,
+        response_code NVARCHAR(10) NULL,
+        provider_txn_no NVARCHAR(50) NULL,
+        paid_at DATETIME2(3) NULL,
+        created_at DATETIME2(3) NOT NULL CONSTRAINT df_payment_transactions_created_at DEFAULT SYSUTCDATETIME(),
+        updated_at DATETIME2(3) NOT NULL CONSTRAINT df_payment_transactions_updated_at DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT pk_payment_transactions PRIMARY KEY (txn_id),
+        CONSTRAINT fk_payment_transactions_order_id FOREIGN KEY (order_id)
+            REFERENCES dbo.orders(order_id) ON DELETE CASCADE,
+        CONSTRAINT uq_payment_transactions_txn_ref UNIQUE (txn_ref),
+        CONSTRAINT ck_payment_transactions_status CHECK (status IN (N'PENDING', N'PAID', N'FAILED', N'CANCELLED')),
+        CONSTRAINT ck_payment_transactions_mode CHECK (mode IN (N'sandbox', N'demo')),
+        CONSTRAINT ck_payment_transactions_amount_positive CHECK (amount > 0)
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_payment_transactions_order_id' AND object_id = OBJECT_ID(N'dbo.payment_transactions'))
+    CREATE INDEX ix_payment_transactions_order_id ON dbo.payment_transactions(order_id, txn_id DESC);
+GO
+
+/* Cho phép phương thức thanh toán online VNPAY (thay ràng buộc cũ COD / BANK_TRANSFER) */
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'ck_orders_payment_method'
+           AND parent_object_id = OBJECT_ID(N'dbo.orders')
+           AND definition NOT LIKE N'%VNPAY%')
+    ALTER TABLE dbo.orders DROP CONSTRAINT ck_orders_payment_method;
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'ck_orders_payment_method' AND parent_object_id = OBJECT_ID(N'dbo.orders'))
+    ALTER TABLE dbo.orders ADD CONSTRAINT ck_orders_payment_method
+        CHECK (payment_method IN (N'COD', N'BANK_TRANSFER', N'VNPAY'));
 GO
 
 /* Updated-at triggers: SQL Server triggers must handle multi-row UPDATEs */

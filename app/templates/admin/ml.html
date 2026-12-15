@@ -1,0 +1,247 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Giám sát Model AI{% endblock %}
+{% block heading %}Giám Sát Model AI (MLOps){% endblock %}
+{% block content %}
+
+{% macro model_panel(m, title, subtitle, labels_vi) %}
+  {% if m %}
+  <div class="ml-metrics">
+    <div><span>Model được chọn</span><b>{{ m.best }}</b></div>
+    <div><span>F1 kiểm tra chéo 5 lần</span><b>{{ m.cv_mean }} <small>± {{ m.cv_std }}</small></b></div>
+    <div><span>F1 trên tập test</span><b>{{ m.test_macro_f1 }}</b></div>
+    <div><span>Dữ liệu train / test</span><b>{{ m.train_samples }} / {{ m.test_samples }}</b></div>
+  </div>
+  <p class="ml-note"><b>Cách chia dữ liệu:</b> {{ m.split }}</p>
+  <div class="ml-two">
+    <div>
+      <h4>So sánh thuật toán (F1 kiểm tra chéo)</h4>
+      {% for c in m.comparison %}
+        <div class="ml-bar-row {% if c.name == m.best %}is-best{% endif %}">
+          <span>{{ c.name }}{% if c.name == m.best %} ★{% endif %}</span>
+          <div class="ml-bar"><i style="width:{{ (c.cv * 100)|round(1) }}%"></i></div>
+          <b>{{ c.cv }}</b>
+        </div>
+      {% endfor %}
+      <h4 style="margin-top:16px;">Chỉ số từng lớp (tập test)</h4>
+      <table class="ml-table">
+        <tr><th>Lớp</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+        {% for lab, v in m.per_class.items() %}
+          <tr><td><b>{{ labels_vi.get(lab, lab) }}</b></td><td>{{ v.precision }}</td><td>{{ v.recall }}</td><td>{{ v.get('f1_score', v.get('f1-score')) }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div>
+      <h4>Ma trận nhầm lẫn (thực tế ↓ / dự đoán →)</h4>
+      <table class="ml-matrix">
+        <tr><th></th>{% for l in m.matrix_labels %}<th>{{ labels_vi.get(l, l) }}</th>{% endfor %}</tr>
+        {% for row in m.matrix %}
+          {% set ri = loop.index0 %}
+          <tr>
+            <th>{{ labels_vi.get(m.matrix_labels[ri], m.matrix_labels[ri]) }}</th>
+            {% for v in row %}
+              <td class="{% if loop.index0 == ri %}diag{% endif %}" style="--a:{{ (v / m.matrix_max)|round(2) }}">{{ v }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </table>
+      <p class="ml-note">Ô đậm trên đường chéo = dự đoán đúng.</p>
+    </div>
+  </div>
+  {% else %}
+    <p class="ml-note">Chưa có báo cáo huấn luyện.</p>
+  {% endif %}
+{% endmacro %}
+
+<section class="ml-hero">
+  <div>
+    <span class="ml-eyebrow">3 model đang chạy trong SHOEX</span>
+    <h2>AI xuyên suốt hành trình mua hàng</h2>
+    <p>Đặt hàng → <b>phân loại ưu tiên</b> · Xem giày → <b>gợi ý giày tương tự</b> · Nhận hàng & đánh giá → <b>phân tích cảm xúc</b>. Mọi chỉ số dưới đây đọc từ báo cáo huấn luyện và dữ liệu thật trong CSDL.</p>
+  </div>
+  <div class="ml-hero-tags">
+    <a href="#priority">⚡ Ưu tiên đơn</a>
+    <a href="#sentiment">🧠 Cảm xúc</a>
+    <a href="#recommender">🎯 Gợi ý</a>
+  </div>
+</section>
+
+<!-- 1. PRIORITY MODEL -->
+<section class="card" id="priority">
+  <h3 class="ml-title">⚡ Model phân loại ưu tiên đơn hàng <small>TF-IDF + {{ priority.best }}</small></h3>
+  {{ model_panel(priority, '', '', {'High': 'High', 'Medium': 'Medium', 'Low': 'Low'}) }}
+
+  <h4>Đơn hàng mới theo tuần & mức ưu tiên AI gán (12 tuần gần nhất)</h4>
+  {% if weekly %}
+  <div class="ml-weeks">
+    {% for w in weekly %}
+      <div class="ml-week" title="Tuần {{ w.label }}: {{ w.total }} đơn — High {{ w.High }}, Medium {{ w.Medium }}, Low {{ w.Low }}">
+        <div class="ml-stack" style="height:{{ w.height }}%">
+          {% if w.total %}
+            <i class="p-high" style="flex:{{ w.High }}"></i>
+            <i class="p-medium" style="flex:{{ w.Medium }}"></i>
+            <i class="p-low" style="flex:{{ w.Low }}"></i>
+          {% endif %}
+        </div>
+        <span>{{ w.label }}</span>
+        <b>{{ w.total }}</b>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="ml-legend"><span><i class="p-high"></i>High</span><span><i class="p-medium"></i>Medium</span><span><i class="p-low"></i>Low</span></div>
+  {% else %}
+    <p class="ml-note">Chưa có đơn hàng trong 12 tuần gần nhất.</p>
+  {% endif %}
+
+  <form class="ml-try" method="get" action="/admin/ml#priority">
+    <label for="priority_text">🧪 Thử model: nhập mô tả đơn hàng / ghi chú của khách</label>
+    <div class="ml-try-row">
+      <input id="priority_text" name="priority_text" value="{{ priority_text }}" maxlength="1000" placeholder="VD: Nike Pegasus size 42 x1 đôi. Cần gấp trong ngày để kịp thi đấu!">
+      <button class="btn btn-primary" type="submit">Dự đoán</button>
+    </div>
+  </form>
+  {% if priority_result %}
+    <div class="ml-result">
+      <div class="ml-result-label">Kết quả: <b class="pill-{{ priority_result.label|lower }}">{{ priority_result.label }}</b> · tin cậy {{ (priority_result.confidence * 100)|round(1) }}%</div>
+      {% for b in priority_result.bars %}
+        <div class="ml-bar-row"><span>{{ b.label }}</span><div class="ml-bar"><i class="p-{{ b.label|lower }}" style="width:{{ b.value }}%"></i></div><b>{{ b.value }}%</b></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<!-- 2. SENTIMENT MODEL -->
+<section class="card" id="sentiment">
+  <h3 class="ml-title">🧠 Model phân tích cảm xúc đánh giá <small>TF-IDF từ + ký tự → {{ sentiment.best }}</small></h3>
+  {{ model_panel(sentiment, '', '', {'positive': 'Tích cực', 'neutral': 'Trung tính', 'negative': 'Tiêu cực'}) }}
+  {% if sentiment_live %}
+    <div class="ml-live">
+      <div><span>Đánh giá thật đã phân tích</span><b>{{ sentiment_live.total }}</b></div>
+      <div><span>Khớp với số sao khách chấm</span><b>{{ (sentiment_live.agreement_with_stars * 100)|round(1) }}%</b></div>
+      <div><span>Tích cực / Trung tính / Tiêu cực</span><b>{{ sentiment_live.percent.positive }}% · {{ sentiment_live.percent.neutral }}% · {{ sentiment_live.percent.negative }}%</b></div>
+      <div><span>Sao lệch với lời nhận xét</span><b><a href="/admin/reviews?sentiment=mismatch">{{ sentiment_live.mismatches }}</a></b></div>
+    </div>
+  {% endif %}
+  <form class="ml-try" method="get" action="/admin/ml#sentiment">
+    <label for="review_text">🧪 Thử model: gõ một lời nhận xét (có thể không dấu)</label>
+    <div class="ml-try-row">
+      <input id="review_text" name="review_text" value="{{ review_text }}" maxlength="250" placeholder="VD: dep nhung hoi chat, giao hang cham">
+      <button class="btn btn-primary" type="submit">Phân tích</button>
+    </div>
+  </form>
+  {% if sentiment_result %}
+    <div class="ml-result">
+      <div class="ml-result-label">Kết quả: <b class="pill-{{ sentiment_result.label }}">{{ sentiment_result.label_vi }}</b> · tin cậy {{ (sentiment_result.confidence * 100)|round(1) }}%</div>
+      {% for b in sentiment_result.bars %}
+        <div class="ml-bar-row"><span>{{ b.label }}</span><div class="ml-bar"><i class="s-{{ b.key }}" style="width:{{ b.value }}%"></i></div><b>{{ b.value }}%</b></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<!-- 3. RECOMMENDER -->
+<section class="card" id="recommender">
+  <h3 class="ml-title">🎯 Hệ gợi ý sản phẩm <small>Hybrid: nội dung + mua cùng + độ phổ biến</small></h3>
+  {% if recommender %}
+    <div class="ml-metrics">
+      <div><span>Gợi ý cùng dòng giày</span><b>{{ (recommender.same_category_rate * 100)|round(1) }}%</b></div>
+      <div><span>Độ phủ danh mục (coverage)</span><b>{{ (recommender.coverage * 100)|round(1) }}%</b></div>
+      <div><span>HitRate@{{ recommender.k }} (leave-one-out)</span><b>{{ recommender.hit_rate }} <small>vs {{ recommender.baseline_hit_rate }} bán chạy</small></b></div>
+      <div><span>Khách / lượt kiểm tra</span><b>{{ recommender.customers }} / {{ recommender.trials }}</b></div>
+    </div>
+    <p class="ml-note">
+      <b>Cách tính điểm:</b> 0.5 × độ giống mô tả (TF-IDF cosine) + 0.3 × cùng dòng giày + 0.1 × cùng hãng + 0.1 × giá gần nhau, kết hợp ma trận "mua cùng" từ order_details và độ phổ biến.
+      <b>Lưu ý trung thực:</b> đơn hàng demo được sinh ngẫu nhiên nên phần "mua cùng" chưa có tín hiệu thật — HitRate hiện thấp hơn mốc "gợi ý hàng bán chạy". Khi có dữ liệu mua hàng thật, chỉ số này sẽ phản ánh đúng sức mạnh phần cộng tác.
+    </p>
+    <form class="ml-try" method="get" action="/admin/ml#recommender">
+      <label for="product_id">🧪 Chọn một mẫu giày để xem model gợi ý gì và vì sao</label>
+      <div class="ml-try-row">
+        <select id="product_id" name="product_id" class="input">
+          {% for p in rec_products %}<option value="{{ p.product_id }}" {% if p.product_id == rec_chosen %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Gợi ý</button>
+      </div>
+    </form>
+    {% if rec_neighbours %}
+      <table class="ml-table ml-rec">
+        <tr><th>#</th><th>Giày được gợi ý</th><th>Điểm tổng</th><th>Nội dung</th><th>Mua cùng</th><th>Phổ biến</th></tr>
+        {% for n in rec_neighbours %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{% if n.product %}<img src="{{ n.product.primary_image_url }}" alt=""><a href="/products/{{ n.product.product_id }}" target="_blank">{{ n.product.name }}</a>{% endif %}</td>
+            <td><b>{{ n.score }}</b></td><td>{{ n.content }}</td><td>{{ n.copurchase }}</td><td>{{ n.popularity }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  {% else %}
+    <p class="ml-note">Chưa đánh giá được hệ gợi ý.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3 class="ml-title">🔁 Huấn luyện lại model</h3>
+  <p class="ml-note">Chạy trên máy chủ, model mới được nạp khi khởi động lại ứng dụng:</p>
+  <pre class="ml-cmd">python ml_training/train_priority_model.py
+python ml_training/train_sentiment_model.py</pre>
+  <p class="ml-note">Hệ gợi ý tự học lại từ dữ liệu đơn hàng mỗi 10 phút, không cần huấn luyện tay.</p>
+</section>
+
+<style>
+  .ml-hero { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; padding: 26px 28px; margin-bottom: 20px; border-radius: 22px; color: #fff;
+    background: radial-gradient(circle at 90% 10%, rgba(47, 198, 255, 0.5), transparent 45%), radial-gradient(circle at 0% 100%, rgba(215, 255, 58, 0.35), transparent 50%), #0B0B10; }
+  .ml-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #D7FF3A; }
+  .ml-hero h2 { color: #fff; margin: 6px 0 8px; font-size: clamp(22px, 2.4vw, 30px); font-style: italic; text-transform: uppercase; }
+  .ml-hero p { margin: 0; max-width: 680px; font-size: 14px; color: rgba(255, 255, 255, 0.8); line-height: 1.6; }
+  .ml-hero-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ml-hero-tags a { padding: 8px 14px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 800; font-size: 13px; text-decoration: none; }
+  .ml-hero-tags a:hover { background: #D7FF3A; color: #0B0B10; }
+  .ml-title { margin: 0 0 14px; font-size: 18px; }
+  .ml-title small { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); margin-left: 6px; }
+  .ml-metrics, .ml-live { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .ml-metrics div, .ml-live div { padding: 14px; border-radius: 14px; background: #F6F6F8; }
+  .ml-live div { background: #EEF9F2; }
+  .ml-metrics span, .ml-live span { display: block; font-size: 12px; color: var(--text-secondary); font-weight: 700; }
+  .ml-metrics b, .ml-live b { display: block; margin-top: 4px; font-size: 20px; font-weight: 900; }
+  .ml-metrics small { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
+  .ml-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; margin: 6px 0 12px; }
+  .ml-two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin: 8px 0 18px; }
+  .ml-two h4, .card > h4 { margin: 4px 0 10px; font-size: 14px; }
+  .ml-bar-row { display: grid; grid-template-columns: 170px 1fr 60px; gap: 10px; align-items: center; margin-bottom: 7px; font-size: 13px; }
+  .ml-bar-row.is-best span { font-weight: 900; }
+  .ml-bar-row b { text-align: right; }
+  .ml-bar { height: 12px; border-radius: 99px; background: #ECECF0; overflow: hidden; }
+  .ml-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7B5CFF, #2FC6FF); }
+  .ml-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ml-table th, .ml-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  .ml-matrix { border-collapse: separate; border-spacing: 4px; font-size: 13px; }
+  .ml-matrix th { font-size: 12px; padding: 4px 8px; text-align: center; }
+  .ml-matrix td { width: 64px; height: 48px; text-align: center; font-weight: 900; border-radius: 10px; background: rgba(229, 36, 47, calc(var(--a) * 0.55)); }
+  .ml-matrix td.diag { background: rgba(31, 157, 85, calc(0.15 + var(--a) * 0.75)); color: #fff; }
+  .ml-weeks { display: flex; gap: 8px; align-items: flex-end; height: 190px; padding: 10px 4px 0; border-bottom: 1px solid var(--border); }
+  .ml-week { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--text-secondary); }
+  .ml-week b { font-size: 11px; color: var(--text-primary); }
+  .ml-stack { width: 100%; max-width: 42px; min-height: 2px; display: flex; flex-direction: column; border-radius: 8px 8px 0 0; overflow: hidden; }
+  .ml-stack i { display: block; min-height: 0; }
+  .p-high { background: #FF5B1F; }
+  .p-medium { background: #7B5CFF; }
+  .p-low { background: #2FC6FF; }
+  .s-positive { background: #1F9D55 !important; }
+  .s-neutral { background: #9CA3AF !important; }
+  .s-negative { background: #E5242F !important; }
+  .ml-legend { display: flex; gap: 16px; margin: 8px 0 4px; font-size: 12px; font-weight: 700; }
+  .ml-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; }
+  .ml-try { margin-top: 18px; padding: 16px; border-radius: 16px; border: 2px dashed var(--border-strong); background: #FCFCF5; }
+  .ml-try label { display: block; font-weight: 800; font-size: 13.5px; margin-bottom: 8px; }
+  .ml-try-row { display: flex; gap: 10px; }
+  .ml-try-row input, .ml-try-row select { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 14px; }
+  .ml-result { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #0B0B10; color: #fff; }
+  .ml-result .ml-bar { background: rgba(255, 255, 255, 0.15); }
+  .ml-result .ml-bar-row span, .ml-result .ml-bar-row b { color: #fff; }
+  .ml-result-label { margin-bottom: 10px; font-size: 14px; }
+  .ml-result-label b { padding: 3px 10px; border-radius: 99px; background: #D7FF3A; color: #0B0B10; }
+  .ml-rec img { width: 52px; height: 39px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+  .ml-cmd { background: #0B0B10; color: #D7FF3A; padding: 14px 16px; border-radius: 12px; font-size: 13px; overflow-x: auto; }
+  @media (max-width: 1100px) { .ml-two { grid-template-columns: 1fr; } .ml-metrics, .ml-live { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+{% endblock %}
