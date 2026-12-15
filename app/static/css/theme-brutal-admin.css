@@ -1,0 +1,131 @@
+/* ============================================================================
+   SHOEX ADMIN — "NEO-BRUTALISM" layer
+   Loaded after store.css, admin.css and theme-brutal.css (which already sets the
+   tokens, buttons, badges, inputs and tables). This file only covers parts that
+   exist in the admin shell. Remove both theme <link>s in layouts/base_admin.html
+   to return to "Electric Street".
+   ============================================================================ */
+
+.admin-shell { background: #FFFFFF; }
+
+/* ---- Sidebar: flat black, yellow active item ------------------------------ */
+.admin-sidebar {
+  background: #000000;
+  color: #E6E6E6;
+  border-right: var(--bw) solid #000;
+}
+.admin-brand {
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  border-bottom: 2px solid #333333;
+}
+.admin-section-label { color: #FFD60A; }
+.admin-sidebar .nav-item { color: #E6E6E6; border-radius: 0; border: 2px solid transparent; }
+.admin-sidebar .nav-item > span:first-child { border-radius: 0; background: #1A1A1A; }
+.admin-sidebar .nav-item:hover { background: #1A1A1A; color: #FFFFFF; border-color: #FFFFFF; }
+.admin-sidebar .nav-item:hover > span:first-child { transform: none; }
+.admin-sidebar .nav-item.active {
+  background: #FFD60A;
+  color: #000000;
+  border-color: #FFD60A;
+  box-shadow: 4px 4px 0 #FF5FA2;
+}
+.admin-sidebar .nav-item.active > span:first-child { background: #000000; color: #FFD60A; }
+.admin-menu-toggle { border-radius: 0; border: 2px solid #FFFFFF; background: #000000; color: #FFFFFF; }
+
+/* ---- Top bar --------------------------------------------------------------- */
+.admin-topbar {
+  background: #FFFFFF;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: var(--bw) solid #000;
+}
+.admin-topbar input[type="search"] {
+  border: var(--bw) solid #000 !important;
+  border-radius: 0 !important;
+}
+.admin-topbar input[type="search"]:focus { outline: 3px solid #3D5AFE; outline-offset: 2px; box-shadow: none; }
+
+/* ---- KPI cards ------------------------------------------------------------- */
+.kpi-card {
+  border: var(--bw) solid #000;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000;
+}
+.kpi-card:nth-child(4n+1) { --kpi: #FFD60A; }
+.kpi-card:nth-child(4n+2) { --kpi: #FF5FA2; }
+.kpi-card:nth-child(4n+3) { --kpi: #3D5AFE; }
+.kpi-card:nth-child(4n+4) { --kpi: #7CF29A; }
+.kpi-card::after { display: none; }
+.kpi-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #000; }
+.kpi-card .label { color: #333333; }
+.kpi-card .value { color: #000; font-family: var(--font-display); }
+
+/* ---- Charts & chips: flat fills, square ends ------------------------------- */
+.priority-bar-track, .priority-bar-track > div { border-radius: 0; }
+.priority-bar-track { border: 2px solid #000; }
+.priority-seg-high { background: #B3141D; }
+.priority-seg-med  { background: #FFD60A; }
+.priority-seg-low  { background: #0F7A3D; }
+.risk-chip { border-radius: 0; border: 2px solid #000; }
+.risk-high { background: #FFD6D8; color: #8A0F16; }
+.risk-medium { background: #FFF1B8; color: #6B4200; }
+.risk-low { background: #D4F5DF; color: #0B5F2E; }
+
+/* ---- Generic admin surfaces built from store classes ----------------------- */
+.admin-main .card, .admin-main .panel, .admin-main .table-wrap, .admin-main table {
+  border-radius: 0;
+}
+.admin-main table th { background: #000; color: #FFD60A; }
+
+/* ---- Page-level charts (each admin template has its own <style>; .admin-main
+        raises specificity so these win without editing the templates) ------- */
+.admin-main .rev-col i { background: #000; border-radius: 0; }
+.admin-main .rev-col:hover i { background: #FF5FA2; }
+.admin-main .top-var-bar { border: 2px solid #000; border-radius: 0; }
+.admin-main .top-var-bar i { background: #FF5FA2; border-radius: 0; }
+.admin-main .size-curve i { background: #3D5AFE; border-radius: 0; }
+
+.admin-main .fc-mae em { background: #FFD60A; color: #000; border: 2px solid #000; border-radius: 0; }
+.admin-main .fc-reorder, .admin-main .fc-product-head span { color: #3D5AFE; }
+.admin-main .fc-spark i { background: #000; border-radius: 0; }
+.admin-main .fc-spark i.fc-next { background: repeating-linear-gradient(45deg, #FF5FA2, #FF5FA2 3px, #FFD60A 3px, #FFD60A 6px); }
+
+.admin-main .ml-eyebrow, .admin-main .rm-eyebrow, .admin-main .rm-hero h2 em, .admin-main .rm-hero-stats b { color: #FFD60A; }
+.admin-main .ml-hero-tags a:hover { background: #FFD60A; color: #000; }
+.admin-main .ml-bar i { background: #3D5AFE; border-radius: 0; }
+.admin-main .p-high { background: #B3141D; }
+.admin-main .p-medium { background: #FFD60A; }
+.admin-main .p-low { background: #3D5AFE; }
+.admin-main .ml-result-label b { background: #FFD60A; color: #000; border: 2px solid #000; border-radius: 0; }
+.admin-main .ml-cmd { border-radius: 0; color: #FFD60A; }
+
+.admin-main .rm-link { color: #3D5AFE; }
+.admin-main .rm-status-branch { background: #3D5AFE; color: #FFFFFF; }
+.admin-main .rm-status-proposed { background: #FFD60A; color: #000; }
+.admin-main .rm-time { border-radius: 0; color: #FFD60A; }
+.admin-main .rm-top-card { border: var(--bw) solid #000; border-radius: 0; box-shadow: 6px 6px 0 #FFD60A; }
+.admin-main .rm-top-rank { background: #FF5FA2; color: #000; border: 2px solid #000; border-radius: 0; }
+.admin-main .rm-effort { border-radius: 0; border: 2px solid #000; background: #FFFFFF; }
+/* the admin templates carry ~30 rounded corners in their own <style> blocks;
+   square everything in the content area (dots become small squares, on-style) */
+.admin-main *:not(svg):not(svg *) { border-radius: 0 !important; }
+/* code paths: one dark chip style everywhere (they sat on both light and dark cards) */
+.admin-main code { background: #000; color: #FFD60A; padding: 1px 6px; }
+:root { --warning: #9A5B00; }
+/* contrast fixes from the admin audit */
+.admin-main .ml-matrix td.diag { background: rgba(255, 214, 10, calc(0.25 + var(--a) * 0.75)); color: #000; font-weight: 800; }
+.admin-main .s-positive, .admin-main .sent-bar .pos, .admin-main .rm-status-done,
+.admin-main .rm-done-chip:hover, .admin-main .cr-score i.risk-low { background: #0F7A3D !important; color: #FFFFFF; }
+.admin-main .sent-bar .neu { background: #5E5E5E; }
+.admin-main .sent-bar .neg { background: #B3141D; }
+/* reviews.html colours its stars inline (#F5B301, 1.85:1 on white) */
+.admin-main [style*="F5B301"] { color: #000 !important; }
+/* dark page heroes (ML monitor, roadmap): flat black, hard yellow shadow */
+.admin-main .ml-hero, .admin-main .rm-hero {
+  background: #000 !important;
+  border: var(--bw) solid #000;
+  box-shadow: 8px 8px 0 #FFD60A;
+}
+/* 4 KPI cards fit one row at 1280px once the 3px borders are added */
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
