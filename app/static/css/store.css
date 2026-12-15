@@ -2122,6 +2122,8 @@ button, input, select, textarea {
 .chat-fab span[aria-hidden] { font-size: 20px; }
 .chat-fab:hover { transform: translateY(-2px); }
 .back-to-top { right: 20px; bottom: 82px; }
+/* the open chat panel covers this corner: hide back-to-top so it never sits on the Send button */
+body:has(.chat-panel:not([hidden])) .back-to-top { opacity: 0; pointer-events: none; }
 .chat-panel {
   position: fixed; right: 20px; bottom: 84px; z-index: 71; width: min(380px, calc(100vw - 24px));
   height: min(560px, calc(100vh - 120px)); display: flex; flex-direction: column;
