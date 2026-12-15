@@ -373,3 +373,14 @@ body :not(em):not(i):not(cite) { font-style: normal !important; }
 }
 .live-status-note { margin: -4px 0 14px; padding: 10px 14px; background: #FFD60A; border: 2px solid #000; font-weight: 700; }
 .live-status-note[hidden] { display: none; }
+/* mobile: countdown wraps instead of clipping; floating buttons stay clear of the compare bar */
+.flash-countdown { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 768px) {
+  body:has(.compare-bar:not([hidden])) .back-to-top { bottom: 150px; }
+  body:has(.mobile-buy-bar):has(.compare-bar:not([hidden])) .back-to-top { bottom: 224px; }
+}
+@media (max-width: 768px) {
+  .compare-bar { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+  .compare-bar > span { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .compare-bar .btn { white-space: nowrap; flex: none; }
+}
