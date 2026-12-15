@@ -170,6 +170,7 @@
                   <div class="review-done">
                     <span class="stars" aria-label="{{ rv.rating }} trên 5 sao">{% for i in range(1, 6) %}<span class="{{ 'on' if i <= rv.rating else '' }}">★</span>{% endfor %}</span>
                     <p>{{ rv.comment }}</p>
+                    {% if rv.image_url %}<a href="{{ rv.image_url }}" target="_blank" rel="noopener"><img class="review-photo" src="{{ rv.image_url }}" alt="Ảnh đánh giá của bạn"></a>{% endif %}
                     <small class="review-buy-again">{{ '👍 Sẽ mua lại' if rv.would_buy_again else '👎 Không mua lại' }}</small>
                     {% if not rv.is_visible %}<small class="review-hidden-note">Đánh giá này đang được SHOEX xem xét.</small>{% endif %}
                   </div>
@@ -177,7 +178,7 @@
 
                 <details class="review-form-toggle" {% if not rv %}open{% endif %}>
                   <summary>{{ 'Sửa đánh giá' if rv else 'Viết đánh giá' }}</summary>
-                  <form method="post" action="/my-orders/{{ selected_order.order_id }}/reviews" class="review-form">
+                  <form method="post" action="/my-orders/{{ selected_order.order_id }}/reviews" class="review-form" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <input type="hidden" name="product_id" value="{{ p.product_id }}">
                     <fieldset class="star-input" aria-label="Chọn số sao">
@@ -191,6 +192,16 @@
                       <span class="review-question">Bạn có muốn mua lại sản phẩm này không?</span>
                       <label class="choice-pill"><input type="radio" name="would_buy_again" value="1" {% if not rv or rv.would_buy_again %}checked{% endif %}> 👍 Có</label>
                       <label class="choice-pill"><input type="radio" name="would_buy_again" value="0" {% if rv and not rv.would_buy_again %}checked{% endif %}> 👎 Không</label>
+                    </div>
+                    <div class="review-photo-field">
+                      <label for="photo-{{ p.product_id }}">📷 Ảnh thực tế (không bắt buộc, JPG/PNG/WEBP ≤ 5 MB)</label>
+                      <input type="file" id="photo-{{ p.product_id }}" name="photo" accept="image/jpeg,image/png,image/webp" data-photo-preview>
+                      {% if rv and rv.image_url %}
+                        <div class="review-photo-current">
+                          <img src="{{ rv.image_url }}" alt="Ảnh bạn đã gửi">
+                          <label><input type="checkbox" name="remove_photo" value="1"> Xóa ảnh này</label>
+                        </div>
+                      {% endif %}
                     </div>
                     <button class="btn btn-primary btn-sm" type="submit">{{ 'Cập nhật đánh giá' if rv else 'Gửi đánh giá' }}</button>
                   </form>

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from urllib.parse import urlparse
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -23,7 +23,15 @@ from app.core.security import (
 )
 from app.models.user import User
 from app.routers.web.helpers import add_flash, format_vnd, render_page
-from app.services import auth_service, cart_service, order_service, payment_service, product_service, review_service
+from app.services import (
+    auth_service,
+    cart_service,
+    order_service,
+    payment_service,
+    product_service,
+    review_service,
+    storage_service,
+)
 
 router = APIRouter(tags=["Web Storefront"])
 
@@ -466,20 +474,25 @@ def update_my_profile(
 
 
 @router.post("/my-orders/{order_id}/reviews", dependencies=[Depends(verify_csrf_token)])
-def submit_product_review(
+async def submit_product_review(
     request: Request,
     order_id: int,
     product_id: int = Form(...),
     rating: int = Form(default=0),
     comment: str = Form(default=""),
     would_buy_again: str = Form(default="1"),
+    remove_photo: str = Form(default="0"),
+    photo: UploadFile | None = File(default=None),
     session_user: dict = Depends(require_customer_session),
     db: Session = Depends(get_db),
 ):
     if order_id <= 0 or product_id <= 0:
         add_flash(request, "Dữ liệu đánh giá không hợp lệ.", "error")
         return RedirectResponse(url="/my-orders", status_code=status.HTTP_303_SEE_OTHER)
+    image_meta = None
     try:
+        if photo is not None and photo.filename:
+            image_meta = await storage_service.upload_image(photo, f"reviews/{product_id}")
         _review, created = review_service.submit_review(
             db,
             user_id=session_user["user_id"],
@@ -488,6 +501,8 @@ def submit_product_review(
             rating=rating,
             comment=comment,
             would_buy_again=would_buy_again != "0",
+            image_meta=image_meta,
+            remove_photo=remove_photo == "1",
         )
         add_flash(
             request,
@@ -498,9 +513,11 @@ def submit_product_review(
         )
     except ValueError as exc:
         db.rollback()
+        storage_service.delete_local_upload(image_meta["image_url"] if image_meta else None)
         add_flash(request, str(exc), "error")
     except SQLAlchemyError:
         db.rollback()
+        storage_service.delete_local_upload(image_meta["image_url"] if image_meta else None)
         logger.exception("Database error submitting review for order #%s", order_id)
         add_flash(request, "Không thể lưu đánh giá do lỗi hệ thống. Vui lòng thử lại.", "error")
     return RedirectResponse(url=f"/my-orders/{order_id}#reviews", status_code=status.HTTP_303_SEE_OTHER)

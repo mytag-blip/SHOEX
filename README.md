@@ -1,5 +1,7 @@
 # SHOEX – Website Thương Mại Điện Tử Bán Giày Tích Hợp AI (ITA203 Assignment)
 
+[![CI](https://github.com/mytag-blip/SHOEX/actions/workflows/ci.yml/badge.svg)](https://github.com/mytag-blip/SHOEX/actions/workflows/ci.yml)
+
 Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tuệ Nhân tạo (**Machine Learning Phân loại Độ ưu tiên Đơn hàng `.pkl`** & **OpenAI API Tự động Soạn Email qua `FastAPI BackgroundTasks`**), đáp ứng đầy đủ 100% yêu cầu của đề bài **ITA203 – Phát triển ứng dụng AI với Python**.
 
 ---
@@ -20,7 +22,7 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
   - Bảo mật REST API (`/api/v1/...`) bằng Header **`X-API-Key`** và bảo mật giao diện Web SSR bằng **HttpOnly Signed Session Cookie + CSRF Token**.
 
 ### 1.2. Chức năng Thương mại Điện tử Bán Giày SHOEX
-- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size/Màu/Giá, Chi tiết sản phẩm với **chọn Màu và Size riêng** (ảnh đổi theo màu, 4 góc chụp mỗi màu), **gợi ý size** theo chiều dài bàn chân, **giày tương tự** (hệ gợi ý ML), Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho, Thanh toán **COD / chuyển khoản / VNPay**, Theo dõi đơn hàng, **Đánh giá sản phẩm** sau khi nhận hàng.
+- **Khách hàng (Storefront)**: Trang chủ, Danh sách sản phẩm, Tìm kiếm & Lọc theo Danh mục/Thương hiệu/Size/Màu/Giá, Chi tiết sản phẩm với **chọn Màu và Size riêng** (ảnh đổi theo màu, 4 góc chụp mỗi màu), **gợi ý size** theo chiều dài bàn chân, **giày tương tự** (hệ gợi ý ML), Giỏ hàng (quan hệ `1-1` với User), Đặt hàng tự động trừ tồn kho, Thanh toán **COD / chuyển khoản / VNPay**, Theo dõi đơn hàng, **Đánh giá sản phẩm kèm ảnh** sau khi nhận hàng, **trợ lý chat “Hỏi SHOEX”**.
 - **Quản trị viên (Admin Portal)**: Dashboard doanh thu & biểu đồ bán hàng, Quản lý Đơn hàng + tạo nhanh đơn hàng AI (`ASM Direct Mode`), Nhật ký `OrderLogs` & nút Thử lại (`Retry`), CRUD Sản phẩm & Tồn kho theo Size/Màu (ảnh theo màu, upload **Supabase Storage**), CRUD Danh mục, Quản lý Khách hàng, Kiểm duyệt đánh giá, **Giám sát Model AI** (`/admin/ml`), **Dự báo & Nhập hàng**, **Rủi ro đơn COD**, Đề xuất phát triển.
 
 ### 1.3. Các mô hình AI trong dự án
@@ -32,6 +34,7 @@ Hệ thống thương mại điện tử chuyên bán giày tích hợp Trí tu�
 | Gợi ý lai (nội dung + mua cùng + độ phổ biến) | “Giày tương tự”, “Gợi ý cho bạn” | `app/ai/recommender.py` |
 | Holt / trung bình trượt (tự chọn bằng backtest) | Dự báo nhu cầu & đề xuất nhập hàng | `app/ai/forecast.py` |
 | Điểm luật + LogisticRegression kiểm chứng | Rủi ro đơn COD (bom hàng) | `app/ai/cod_risk.py` |
+| OpenAI function calling + bộ nhận diện ý định dự phòng | Trợ lý chat “Hỏi SHOEX” (tìm giày, size, đơn hàng, chính sách) | `app/ai/chatbot.py` |
 
 ---
 
@@ -129,7 +132,7 @@ uvicorn app.main:app --reload
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Kết quả mong đợi: **82 tests OK**. (Một số test tích hợp dùng `SHOEX_DB` thật và tài khoản `admin@shoex.vn`.)
+Kết quả mong đợi: **tất cả test OK** (GitHub Actions cũng tự chạy toàn bộ test trên PostgreSQL ở mỗi lần push / Pull Request — xem tab **Actions**). (Một số test tích hợp dùng `SHOEX_DB` thật và tài khoản `admin@shoex.vn`.)
 
 ### 3.7. Dùng chung một CSDL trên Supabase (không cần cài SQL Server)
 1. Một thành viên tạo project Supabase, vào **SQL Editor** chạy `database/postgres/SHOEX_DATABASE_SCHEMA.sql` rồi `database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql`.

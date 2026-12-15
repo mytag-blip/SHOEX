@@ -23,6 +23,8 @@ def submit_review(
     rating: int,
     comment: str | None,
     would_buy_again: bool = True,
+    image_meta: dict | None = None,
+    remove_photo: bool = False,
 ) -> tuple[ProductReview, bool]:
     """Create or update the customer's review of a product. Returns (review, created)."""
     if rating < 1 or rating > 5:
@@ -53,6 +55,11 @@ def submit_review(
         existing.comment = clean_comment
         existing.would_buy_again = would_buy_again
         existing.order_id = order_id
+        if image_meta or remove_photo:
+            from app.services.storage_service import delete_local_upload
+
+            delete_local_upload(existing.image_url)
+            _set_photo(existing, image_meta)
         db.commit()
         db.refresh(existing)
         return existing, False
@@ -66,10 +73,19 @@ def submit_review(
         would_buy_again=would_buy_again,
         is_visible=True,
     )
+    _set_photo(review, image_meta)
     db.add(review)
     db.commit()
     db.refresh(review)
     return review, True
+
+
+def _set_photo(review: ProductReview, meta: dict | None) -> None:
+    meta = meta or {}
+    review.image_url = meta.get("image_url")
+    review.storage_path = meta.get("storage_path")
+    review.mime_type = meta.get("mime_type")
+    review.file_size_bytes = meta.get("file_size_bytes")
 
 
 def reviews_by_product(db: Session, user_id: int) -> dict[int, ProductReview]:

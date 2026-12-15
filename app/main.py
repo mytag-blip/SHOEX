@@ -18,7 +18,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.core.config import APP_DIR, settings
 from app.core.logging_config import logger
 from app.routers.api import orders as api_orders, products as api_products
-from app.routers.web import admin as web_admin, auth as web_auth, payment as web_payment, store as web_store
+from app.routers.web import admin as web_admin, auth as web_auth, chat as web_chat, payment as web_payment, store as web_store
 
 STATIC_DIR = APP_DIR / "static"
 if not STATIC_DIR.exists():
@@ -55,7 +55,7 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: https:",
+        "img-src 'self' data: blob: https:",
         "connect-src 'self'",
         f"form-action 'self' {_vnpay_origin}".strip(),
         "frame-ancestors 'none'",
@@ -97,6 +97,7 @@ app.include_router(api_products.router)
 app.include_router(web_auth.router)
 app.include_router(web_store.router)
 app.include_router(web_payment.router)
+app.include_router(web_chat.router)
 app.include_router(web_admin.router)
 
 

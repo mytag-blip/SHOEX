@@ -328,6 +328,172 @@ document.addEventListener("DOMContentLoaded", () => {
     update();
   });
 
+  // 4g. Review photo: client-side size check + preview before upload
+  document.querySelectorAll("input[data-photo-preview]").forEach((inputEl) => {
+    inputEl.addEventListener("change", () => {
+      const file = inputEl.files && inputEl.files[0];
+      let preview = inputEl.parentElement.querySelector(".review-photo-preview");
+      if (!file) {
+        if (preview) preview.remove();
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ảnh tối đa 5 MB. Vui lòng chọn ảnh nhỏ hơn.");
+        inputEl.value = "";
+        if (preview) preview.remove();
+        return;
+      }
+      if (!preview) {
+        preview = document.createElement("img");
+        preview.className = "review-photo-preview";
+        preview.alt = "Xem trước ảnh";
+        inputEl.insertAdjacentElement("afterend", preview);
+      }
+      preview.src = URL.createObjectURL(file);
+    });
+  });
+
+  // 4f. Support chat widget (answers are rendered as text, never as HTML)
+  const chatFab = document.querySelector(".chat-fab");
+  const chatPanel = document.getElementById("chat-panel");
+  if (chatFab && chatPanel) {
+    const log = document.getElementById("chat-log");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+    const suggestionsBox = document.getElementById("chat-suggestions");
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const STORE_KEY = "shoex-chat-v1";
+    let history = [];
+    try {
+      history = JSON.parse(sessionStorage.getItem(STORE_KEY) || "[]");
+    } catch (err) {
+      history = [];
+    }
+
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const scroll = () => { log.scrollTop = log.scrollHeight; };
+    const save = () => sessionStorage.setItem(STORE_KEY, JSON.stringify(history.slice(-20)));
+
+    const renderBot = (data) => {
+      log.appendChild(el("div", "chat-msg bot", data.reply || ""));
+      if (Array.isArray(data.products) && data.products.length) {
+        const cards = el("div", "chat-cards");
+        data.products.slice(0, 4).forEach((p) => {
+          if (!p || typeof p.url !== "string" || !p.url.startsWith("/")) return;
+          const a = el("a", "chat-card");
+          a.href = p.url;
+          const img = document.createElement("img");
+          img.src = typeof p.image === "string" ? p.image : "";
+          img.alt = "";
+          img.loading = "lazy";
+          const info = el("div");
+          info.appendChild(el("b", null, p.name));
+          info.appendChild(el("em", null, p.price));
+          if (Array.isArray(p.sizes) && p.sizes.length) info.appendChild(el("span", null, " · Size " + p.sizes.join(", ")));
+          a.appendChild(img);
+          a.appendChild(info);
+          cards.appendChild(a);
+        });
+        log.appendChild(cards);
+      }
+      if (Array.isArray(data.links) && data.links.length) {
+        const links = el("div", "chat-links");
+        data.links.forEach((l) => {
+          if (!l || typeof l.url !== "string" || !l.url.startsWith("/")) return;
+          const a = el("a", null, l.label);
+          a.href = l.url;
+          links.appendChild(a);
+        });
+        log.appendChild(links);
+      }
+      renderSuggestions(data.suggestions);
+      scroll();
+    };
+
+    const renderSuggestions = (items) => {
+      suggestionsBox.innerHTML = "";
+      (Array.isArray(items) ? items : []).slice(0, 4).forEach((text) => {
+        const b = el("button", null, text);
+        b.type = "button";
+        b.addEventListener("click", () => send(text));
+        suggestionsBox.appendChild(b);
+      });
+    };
+
+    const restore = () => {
+      log.innerHTML = "";
+      if (!history.length) {
+        renderBot({ reply: "Chào bạn 👋 Mình là trợ lý SHOEX. Bạn cần tìm giày, tư vấn size hay kiểm tra đơn hàng?",
+          suggestions: ["Giày chạy bộ dưới 4 triệu", "Tư vấn size cho chân 25.5 cm", "Kiểm tra đơn hàng của tôi", "Chính sách đổi size"] });
+        return;
+      }
+      history.forEach((m) => {
+        if (m.role === "user") log.appendChild(el("div", "chat-msg user", m.content));
+        else renderBot(m.data || { reply: m.content });
+      });
+      renderSuggestions([]);
+      scroll();
+    };
+
+    let busy = false;
+    const send = async (text) => {
+      const message = (text || "").trim().slice(0, 500);
+      if (!message || busy) return;
+      busy = true;
+      log.appendChild(el("div", "chat-msg user", message));
+      const typing = el("div", "chat-msg bot typing", "Đang trả lời…");
+      log.appendChild(typing);
+      renderSuggestions([]);
+      scroll();
+      const prior = history.slice(-8).map((m) => ({ role: m.role, content: m.content }));
+      history.push({ role: "user", content: message });
+      try {
+        const resp = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfMeta ? csrfMeta.content : "" },
+          body: JSON.stringify({ message, history: prior }),
+          credentials: "same-origin",
+        });
+        const data = await resp.json().catch(() => ({ reply: "Xin lỗi, có lỗi kết nối. Bạn thử lại nhé." }));
+        typing.remove();
+        renderBot(data);
+        history.push({ role: "assistant", content: data.reply || "", data });
+        save();
+      } catch (err) {
+        typing.remove();
+        renderBot({ reply: "Không kết nối được tới SHOEX. Bạn kiểm tra mạng rồi thử lại nhé." });
+      } finally {
+        busy = false;
+      }
+    };
+
+    chatFab.addEventListener("click", () => {
+      const open = chatPanel.hidden;
+      chatPanel.hidden = !open;
+      chatFab.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        if (!log.childElementCount) restore();
+        input.focus();
+      }
+    });
+    chatPanel.querySelector(".chat-close").addEventListener("click", () => {
+      chatPanel.hidden = true;
+      chatFab.setAttribute("aria-expanded", "false");
+      chatFab.focus();
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value;
+      input.value = "";
+      send(text);
+    });
+  }
+
   // 4e. Mobile: collapsible admin menu
   const adminToggle = document.querySelector(".admin-menu-toggle");
   const adminSidebar = document.getElementById("admin-sidebar");

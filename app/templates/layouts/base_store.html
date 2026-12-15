@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0B0B10">
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}SHOEX{% endblock %} — Premium Sneaker & Performance Footwear Store</title>
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,6 +225,23 @@
       </div>
     </div>
   </footer>
+
+  <!-- Support chat widget -->
+  <button class="chat-fab" type="button" aria-expanded="false" aria-controls="chat-panel">
+    <span aria-hidden="true">💬</span><span class="chat-fab-label">Hỏi SHOEX</span>
+  </button>
+  <section class="chat-panel" id="chat-panel" role="dialog" aria-label="Trợ lý SHOEX" hidden>
+    <header class="chat-head">
+      <div><b>Trợ lý SHOEX</b><span>Tư vấn giày, size, đơn hàng · 24/7</span></div>
+      <button type="button" class="chat-close" aria-label="Đóng khung chat">✕</button>
+    </header>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-suggestions" id="chat-suggestions"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input type="text" id="chat-input" maxlength="500" placeholder="Hỏi về giày, size, đơn hàng..." aria-label="Nội dung tin nhắn" required>
+      <button type="submit" aria-label="Gửi">➤</button>
+    </form>
+  </section>
 
   <button class="back-to-top" type="button" aria-label="Lên đầu trang">
     <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>

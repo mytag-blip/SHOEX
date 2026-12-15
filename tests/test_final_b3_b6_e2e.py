@@ -516,15 +516,25 @@ class TestFinalDeliveryB3ToB6AndE2E(unittest.TestCase):
         with self.assertRaises(ValueError):
             asyncio.run(storage_service.upload_product_image_to_storage(spoofed, "SHX-SEC"))
 
-        # Valid PNG magic signature is accepted
-        valid_png = UploadFile(
+        # A PNG signature followed by garbage is not an image: rejected (the file is fully decoded now)
+        fake_png = UploadFile(
             file=io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 32),
             filename="shoe.png",
             headers={"content-type": "image/png"},
         )
+        with self.assertRaises(ValueError):
+            asyncio.run(storage_service.upload_product_image_to_storage(fake_png, "SHX-SEC"))
+
+        # A real PNG is accepted (re-encoded, metadata stripped)
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 30), (200, 30, 30)).save(buf, "PNG")
+        valid_png = UploadFile(file=io.BytesIO(buf.getvalue()), filename="shoe.png", headers={"content-type": "image/png"})
         meta = asyncio.run(storage_service.upload_product_image_to_storage(valid_png, "SHX-SEC"))
         self.assertEqual(meta["mime_type"], "image/png")
         self.assertGreater(meta["file_size_bytes"], 0)
+        storage_service.delete_local_upload(meta["image_url"])
 
     # --- Full 14-Step End-to-End Flow ---
     def test_09_full_14_step_e2e_storefront_ai_and_admin_flow(self) -> None:

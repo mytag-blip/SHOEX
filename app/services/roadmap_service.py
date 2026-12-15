@@ -55,9 +55,9 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Chatbot chăm sóc khách hàng (OpenAI function calling)",
-                "status": "proposed", "effort": "L", "top": True,
+                "status": "done", "effort": "L", "link": "/",
                 "why": "Demo trực quan, tương tác ngay trước hội đồng.",
-                "how": "Chatbot gọi các hàm tra đơn hàng, tồn kho theo size/màu, chính sách đổi trả; có fallback khi không có API key giống mailer hiện tại.",
+                "how": "Khung “Hỏi SHOEX” trên mọi trang: 5 công cụ chỉ-đọc (tìm giày, còn size/màu, đơn hàng của chính khách, chính sách, tư vấn size). Có API key thì OpenAI tự gọi công cụ; không có thì bộ nhận diện ý định tiếng Việt (có/không dấu) dùng cùng công cụ. CSRF + giới hạn 20 tin/5 phút.",
             },
             {
                 "title": "Dự báo nhu cầu & cảnh báo nhập hàng",
@@ -98,19 +98,19 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Theo dõi đơn hàng thời gian thực + email thật",
-                "status": "proposed", "effort": "M",
+                "status": "proposed", "effort": "M", "top": True,
                 "why": "Khách thấy trạng thái đổi ngay khi admin cập nhật.",
                 "how": "Server-Sent Events / WebSocket cho trang đơn hàng; gửi email qua SMTP (Gmail App Password hoặc SendGrid) thay vì chỉ lưu nội dung.",
             },
             {
                 "title": "Đánh giá kèm ảnh khách chụp",
-                "status": "proposed", "effort": "S", "top": True,
+                "status": "done", "effort": "S", "link": "/admin/reviews",
                 "why": "Tăng độ tin cậy, bảng product_reviews đã có sẵn cột ảnh.",
-                "how": "Thêm ô tải ảnh vào form đánh giá, kiểm tra định dạng/dung lượng như ảnh sản phẩm, lưu Supabase Storage.",
+                "how": "Ảnh được giải mã lại bằng Pillow: xóa EXIF/GPS, xoay đúng chiều, thu nhỏ ≤ 1600px, chặn file giả ảnh; lưu Supabase Storage (máy dev lưu tạm static/uploads). Khách thay/xóa ảnh được.",
             },
             {
                 "title": "Wishlist, so sánh giày, mã giảm giá & flash sale",
-                "status": "proposed", "effort": "M",
+                "status": "proposed", "effort": "M", "top": True,
                 "why": "Tính năng thương mại điện tử quen thuộc, dễ demo.",
                 "how": "Bảng wishlist, coupon (phần trăm / số tiền, hạn dùng, giới hạn lượt), đếm ngược flash sale trên trang chủ.",
             },
@@ -141,7 +141,7 @@ ROADMAP: list[dict[str, Any]] = [
             },
             {
                 "title": "Phân quyền nhân viên (kho, CSKH) + nhật ký thao tác",
-                "status": "proposed", "effort": "M",
+                "status": "proposed", "effort": "M", "top": True,
                 "why": "Thể hiện tư duy bảo mật và vận hành nhiều người dùng.",
                 "how": "Thêm vai trò staff_warehouse / staff_support, kiểm tra quyền theo route, bảng audit_logs ghi ai sửa gì lúc nào.",
             },
@@ -160,9 +160,9 @@ ROADMAP: list[dict[str, Any]] = [
         "items": [
             {
                 "title": "CI/CD với GitHub Actions",
-                "status": "proposed", "effort": "S", "top": True,
+                "status": "done", "effort": "S",
                 "why": "Mỗi lần đẩy code tự chạy toàn bộ test — bằng chứng chất lượng rõ ràng.",
-                "how": "Workflow chạy unittest trên SQLite + kiểm tra lint (ruff), hiển thị badge trạng thái trên README.",
+                "how": "Mỗi push/PR: ruff bắt lỗi cú pháp & tên chưa định nghĩa, rồi chạy toàn bộ test trên PostgreSQL 16 thật dựng từ chính các file SQL của dự án; badge trạng thái trên README.",
             },
             {
                 "title": "Docker Compose (app + database)",
@@ -187,7 +187,7 @@ ROADMAP: list[dict[str, Any]] = [
 ]
 
 DEMO_SCRIPT: list[dict[str, str]] = [
-    {"time": "0:00", "title": "Mở cửa hàng", "detail": "Trang chủ → chọn 1 mẫu giày, đổi màu để ảnh đổi theo, size hết hàng bị gạch."},
+    {"time": "0:00", "title": "Mở cửa hàng", "detail": "Trang chủ → chọn 1 mẫu giày, đổi màu để ảnh đổi theo, size hết hàng bị gạch; hỏi “Hỏi SHOEX”: “giày chạy bộ dưới 4 triệu”, “chân 26 cm chân bè mua Vomero size nào”."},
     {"time": "1:00", "title": "Đặt đơn gấp & trả tiền online", "detail": "Ghi chú “cần gấp trong ngày”, chọn VNPay → cổng thanh toán (kiểm tra chữ ký HMAC) → đơn tự chuyển Đã xác nhận; model ML chấm High ngay khi đặt."},
     {"time": "2:00", "title": "AI làm việc phía sau", "detail": "Admin → OrderLogs: email VIP do AI soạn tự động trong BackgroundTask (có cơ chế dự phòng & retry)."},
     {"time": "3:00", "title": "Hoàn tất & đánh giá", "detail": "Admin chuyển đơn Hoàn thành → khách đánh giá 5 sao → điểm trung bình trên trang sản phẩm cập nhật."},

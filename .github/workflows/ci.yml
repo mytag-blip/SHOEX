@@ -1,0 +1,67 @@
+name: CI
+
+# Runs on every push to main and on every pull request:
+#   1. lint  - ruff: syntax errors and undefined names (bugs that would crash the app)
+#   2. test  - the full unittest suite against a real PostgreSQL 16 database (same engine as Supabase),
+#              created from database/postgres/*.sql exactly like a teammate or the deployment would.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Ruff (syntax errors / undefined names)
+        run: ruff check --select E9,F63,F7,F82 --output-format github .
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shoex
+          POSTGRES_PASSWORD: shoex-ci-password
+          POSTGRES_DB: shoex
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shoex"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shoex:shoex-ci-password@localhost:5432/shoex
+      APP_ENV: development
+      PGPASSWORD: shoex-ci-password
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Create schema and sample data
+        run: |
+          psql -h localhost -U shoex -d shoex -v ON_ERROR_STOP=1 -f database/postgres/SHOEX_DATABASE_SCHEMA.sql
+          psql -h localhost -U shoex -d shoex -v ON_ERROR_STOP=1 -f database/postgres/SHOEX_SAMPLE_DATA_POSTGRES.sql
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
