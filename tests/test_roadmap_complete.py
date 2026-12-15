@@ -26,6 +26,8 @@ from decimal import Decimal
 
 from app.models import AdminAuditLog, CartItem, Category, Coupon, CouponRedemption, Order, Product, ProductVariant, User, Wishlist
 from app.core.config import settings
+from app.ai import chatbot
+from app.routers.web import chat as chat_router
 from app.services import email_service, order_service, promotion_service
 from scripts.seed_demo_data import seed
 
@@ -416,6 +418,65 @@ class TestLiveStatusAndEmail(RoadmapCase):
             admin.post("/admin/email/test", data={"csrf_token": token}, follow_redirects=False)
         msg = server.send_message.call_args.args[0]
         self.assertEqual(msg["To"], "rm_admin@shoex.vn")
+
+
+class TestNaturalLanguageOrdering(RoadmapCase):
+    def pick(self):
+        """A product with one colour in stock for some size, and a size that has two colours (if any)."""
+        with self.S() as db:
+            for p in db.scalars(select(Product).where(Product.is_active == True)).all():  # noqa: E712
+                by_size = {}
+                for v in p.variants:
+                    if v.is_active and v.stock > 2:
+                        by_size.setdefault(v.shoe_size, set()).add(v.color)
+                single = next((sz for sz, cs in by_size.items() if len(cs) == 1), None)
+                if single:
+                    return p.name, single, next(iter(by_size[single]))
+        self.skipTest("no single-colour size in the seed")
+
+    def ask(self, text: str, user_id: int | None):
+        with self.S() as db:
+            return chatbot.answer(db, text, [], user_id)
+
+    def cart_qty(self, user_id: int) -> int:
+        with self.S() as db:
+            return sum(i.quantity for i in db.scalars(select(CartItem)).all() if i.cart.user_id == user_id)
+
+    def test_order_by_sentence_adds_to_the_customers_cart(self) -> None:
+        name, size, color = self.pick()
+        self.assertIn("đăng nhập", self.ask(f"mua {name} size {size}", None)["reply"])
+        r = self.ask(f"mua 2 đôi {name} size {size}", self.b_id)
+        self.assertIn("Đã thêm 2 đôi", r["reply"])
+        self.assertIn(color, r["reply"])
+        self.assertEqual(r["cart_count"], 2)
+        self.assertIn("/checkout", [link["url"] for link in r["links"]])
+        self.assertEqual(self.cart_qty(self.b_id), 2)
+        self.assertEqual(self.cart_qty(self.evil_id), 0)
+        with self.S() as db:
+            self.assertEqual(db.scalar(select(Order).where(Order.user_id == self.b_id, Order.status == "Pending")), None)  # never ordered
+
+    def test_missing_size_or_colour_is_asked_back(self) -> None:
+        name, _size, _color = self.pick()
+        r = self.ask(f"mình muốn mua {name}", self.b_id)
+        self.assertIn("Bạn muốn lấy size nào", r["reply"])
+        self.assertTrue(r["suggestions"])
+        self.assertEqual(self.cart_qty(self.b_id), 0)
+        self.assertIn("còn", self.ask(f"{name} còn size 42 không", self.b_id)["reply"])  # stock question is not an order
+        self.assertEqual(self.cart_qty(self.b_id), 0)
+
+    def test_quantity_is_capped_and_stock_checked(self) -> None:
+        name, size, _ = self.pick()
+        r = self.ask(f"đặt 99 đôi {name} size {size}", self.b_id)  # "99" is not parsed beyond 2 digits; capped at 5
+        self.assertLessEqual(self.cart_qty(self.b_id), 5)
+        self.assertIn("reply", r)
+
+    def test_chat_endpoint_returns_cart_count(self) -> None:
+        name, size, _ = self.pick()
+        chat_router.reset_rate_limit()
+        c = self.client("b@shoex.vn")
+        token = re.search(r'name="csrf-token" content="([^"]+)"', c.get("/").text).group(1)
+        r = c.post("/chat", json={"message": f"thêm {name} size {size} vào giỏ"}, headers={"X-CSRF-Token": token})
+        self.assertEqual(r.json()["cart_count"], 1)
 
 
 if __name__ == "__main__":

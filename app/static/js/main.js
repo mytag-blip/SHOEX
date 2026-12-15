@@ -411,6 +411,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         log.appendChild(links);
       }
+      if (Number.isInteger(data.cart_count)) {
+        document.querySelectorAll(".cart-badge").forEach((b) => { b.textContent = String(data.cart_count); });
+      }
       renderSuggestions(data.suggestions);
       scroll();
     };
@@ -429,7 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
       log.innerHTML = "";
       if (!history.length) {
         renderBot({ reply: "Chào bạn 👋 Mình là trợ lý SHOEX. Bạn cần tìm giày, tư vấn size hay kiểm tra đơn hàng?",
-          suggestions: ["Giày chạy bộ dưới 4 triệu", "Tư vấn size cho chân 25.5 cm", "Kiểm tra đơn hàng của tôi", "Chính sách đổi size"] });
+          suggestions: ["Giày chạy bộ dưới 4 triệu", "Tư vấn size cho chân 25.5 cm", "Kiểm tra đơn hàng của tôi", "Mua Nike Vomero 17 size 42"] });
         return;
       }
       history.forEach((m) => {
