@@ -87,6 +87,9 @@
 
       <div class="header-actions">
         {% if current_user %}
+          <a class="action-pill hide-on-mobile" href="/wishlist" title="Giày yêu thích" aria-label="Giày yêu thích">
+            <span aria-hidden="true">♥</span>
+          </a>
           <a class="action-pill hide-on-mobile" href="/my-orders" title="Hồ sơ & Đơn hàng của tôi">
             <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
             <span>{{ current_user.full_name.split(' ')[-1] }}</span>
@@ -126,6 +129,7 @@
         <a class="nav-link" href="/">Trang chủ</a>
         <a class="nav-link" href="/products">Tất cả Giày Chính Hãng</a>
         <a class="nav-link" href="/my-orders">Hồ sơ & Đơn hàng của tôi</a>
+        <a class="nav-link" href="/wishlist">Giày yêu thích ♥</a>
         <a class="nav-link" href="/#size-guide">Hướng dẫn chọn size</a>
         <a class="nav-link" href="/#faq">Câu hỏi thường gặp</a>
         {% if current_user and current_user.role == 'admin' %}
@@ -245,6 +249,11 @@
     </form>
   </section>
 
+  <div class="compare-bar" id="compare-bar" hidden>
+    <span><b id="compare-count">0</b> đôi đang chọn để so sánh</span>
+    <a class="btn btn-accent btn-sm" id="compare-go" href="/compare">So sánh ngay →</a>
+    <button class="btn btn-secondary btn-sm" type="button" data-compare-clear>Xóa</button>
+  </div>
   <button class="back-to-top" type="button" aria-label="Lên đầu trang">
     <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
   </button>

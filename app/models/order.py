@@ -43,6 +43,8 @@ class Order(Base):
     customer_phone: Mapped[str | None] = mapped_column(Unicode(20), nullable=True)
     shipping_address: Mapped[str | None] = mapped_column(Unicode(500), nullable=True)
     payment_method: Mapped[str] = mapped_column(Unicode(30), nullable=False, default="COD")
+    coupon_code: Mapped[str | None] = mapped_column(Unicode(30), nullable=True)
+    discount_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0.00"))
     total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0.00"))
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())

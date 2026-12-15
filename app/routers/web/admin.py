@@ -31,6 +31,7 @@ from app.services import (
     order_service,
     payment_service,
     product_service,
+    promotion_service,
     review_service,
     roadmap_service,
     storage_service,
@@ -126,6 +127,69 @@ def admin_export(
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f'attachment; filename="{export_service.export_filename(kind)}"'},
     )
+
+
+@router.get("/coupons")
+def admin_coupons(
+    request: Request,
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    return render_page(
+        request,
+        "admin/coupons.html",
+        {"coupons": promotion_service.list_coupons(db), "flash_sale": promotion_service.active_flash_sale(db)},
+        db=db,
+    )
+
+
+@router.post("/coupons/create", dependencies=[Depends(verify_csrf_token)])
+def admin_coupon_create(
+    request: Request,
+    code: str = Form(...),
+    description: str = Form(default=""),
+    discount_type: str = Form(default="percent"),
+    discount_value: str = Form(...),
+    max_discount: str = Form(default=""),
+    min_order_amount: str = Form(default=""),
+    starts_at: str = Form(default=""),
+    ends_at: str = Form(default=""),
+    usage_limit: str = Form(default=""),
+    per_user_limit: str = Form(default="1"),
+    is_flash_sale: str = Form(default=""),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        coupon = promotion_service.create_coupon(
+            db, code=code, description=description, discount_type=discount_type, discount_value=discount_value,
+            max_discount=max_discount, min_order_amount=min_order_amount, starts_at=starts_at, ends_at=ends_at,
+            usage_limit=usage_limit, per_user_limit=per_user_limit, is_flash_sale=is_flash_sale == "1",
+        )
+        add_flash(request, f"Đã tạo mã {coupon.code} ({coupon.label}).", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    except IntegrityError:
+        db.rollback()
+        add_flash(request, "Mã giảm giá đã tồn tại hoặc dữ liệu không hợp lệ.", "error")
+    return RedirectResponse(url="/admin/coupons", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/coupons/{coupon_id}/active", dependencies=[Depends(verify_csrf_token)])
+def admin_coupon_active(
+    request: Request,
+    coupon_id: int,
+    active: str = Form(...),
+    _admin: dict = Depends(require_admin_session),
+    db: Session = Depends(get_db),
+):
+    try:
+        coupon = promotion_service.set_coupon_active(db, coupon_id, active == "1")
+        add_flash(request, f"Mã {coupon.code} đã {'bật' if coupon.is_active else 'tắt'}.", "success")
+    except ValueError as exc:
+        add_flash(request, str(exc), "error")
+    return RedirectResponse(url="/admin/coupons", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/orders")

@@ -22,6 +22,7 @@ from app.models.order import Order, OrderDetail
 from app.models.order_log import OrderLog
 from app.models.product import Product, ProductVariant
 from app.schemas.order_schema import EMAIL_REGEX, MAX_ORDER_AMOUNT
+from app.services import promotion_service
 from app.services.cart_service import compute_cart_summary, get_or_create_user_cart
 from app.tasks.order_background import (
     process_high_priority_order_task,
@@ -69,6 +70,7 @@ def release_stock(db: Session, order: Order) -> int:
         if product is not None:
             product.sold_count = max(0, (product.sold_count or 0) - detail.quantity)
         released += detail.quantity
+    promotion_service.release_coupon(db, order)  # the coupon slot goes back with the pairs
     return released
 VALID_PAYMENT_METHODS = {"COD", "BANK_TRANSFER", "VNPAY"}
 
@@ -264,6 +266,7 @@ def checkout_cart_to_order(
     payment_method: str,
     customer_note: str | None = None,
     background_tasks: BackgroundTasks | None = None,
+    coupon_code: str | None = None,
 ) -> Order:
     """
     Convert a customer's shopping cart into an Order inside a single atomic transaction:
@@ -287,7 +290,13 @@ def checkout_cart_to_order(
 
     summary = compute_cart_summary(cart)
     items_for_desc = summary["items"]
-    total_amount: Decimal = summary["total_amount"]
+    subtotal: Decimal = summary["total_amount"]
+    coupon = None
+    discount = Decimal("0.00")
+    if promotion_service.normalize_code(coupon_code):
+        # re-checked here: the code shown on the checkout page is never trusted
+        coupon, discount = promotion_service.evaluate_coupon(db, coupon_code, user_id, subtotal)
+    total_amount: Decimal = (subtotal - discount).quantize(Decimal("0.01"))
 
     for cart_item in cart.items:
         product = cart_item.variant.product if cart_item.variant else None
@@ -323,6 +332,13 @@ def checkout_cart_to_order(
                 .values(sold_count=Product.sold_count + cart_item.quantity)
             )
 
+    if coupon is not None:
+        try:
+            promotion_service.claim_coupon(db, coupon)
+        except ValueError:
+            db.rollback()
+            raise
+
     synthesized_description = build_product_description_from_items(
         items=items_for_desc,
         total_amount=float(total_amount),
@@ -340,10 +356,15 @@ def checkout_cart_to_order(
         customer_phone=customer_phone,
         shipping_address=shipping_address,
         payment_method=payment_method,
+        coupon_code=coupon.code if coupon else None,
+        discount_amount=discount,
         total_amount=total_amount,
     )
     db.add(order)
     db.flush()
+    if coupon is not None:
+        db.add(promotion_service.CouponRedemption(
+            coupon_id=coupon.coupon_id, user_id=user_id, order_id=order.order_id, discount_amount=discount))
 
     for item_info in items_for_desc:
         detail = OrderDetail(

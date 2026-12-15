@@ -155,6 +155,17 @@
           </div>
         </div>
       </form>
+      <div class="pdp-secondary-actions">
+        <form method="post" action="/wishlist/{{ product.product_id }}/toggle">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="/products/{{ product.product_id }}">
+          <button class="btn btn-secondary" type="submit" aria-pressed="{{ 'true' if is_wishlisted else 'false' }}">
+            {% if is_wishlisted %}♥ Đã yêu thích{% else %}♡ Thêm vào yêu thích{% endif %}
+          </button>
+        </form>
+        <button class="btn btn-secondary" type="button" data-compare-add="{{ product.product_id }}"
+                data-compare-name="{{ product.name }}">⇄ So sánh</button>
+      </div>
       <!-- Mobile: always-visible buy bar (the form above is far down on small screens) -->
       <div class="mobile-buy-bar" aria-label="Mua nhanh">
         <div><b id="mbb-price">{{ product.base_price|vnd }}</b><span id="mbb-size">Chưa chọn size</span></div>

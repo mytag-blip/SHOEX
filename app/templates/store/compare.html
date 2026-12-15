@@ -1,0 +1,50 @@
+{% extends "layouts/base_store.html" %}
+{% block title %}So sánh giày{% endblock %}
+{% block content %}
+
+<section class="page-hero" data-watermark="VS" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+  <div>
+    <div class="section-eyebrow">Chọn đôi phù hợp nhất</div>
+    <h1>So Sánh Giày</h1>
+  </div>
+  <button class="btn btn-ghost-light btn-sm" type="button" data-compare-clear>Xóa danh sách so sánh</button>
+</section>
+
+{% if rows|length < 2 %}
+  <div class="card" style="text-align:center;padding:48px 24px;">
+    <h2 style="margin-top:0;">Chọn ít nhất 2 đôi để so sánh</h2>
+    <p style="color:var(--text-secondary);">Ở trang sản phẩm, bấm “⇄ So sánh” (tối đa {{ max_compare }} đôi), rồi mở thanh so sánh ở cuối màn hình.</p>
+    <a class="btn btn-primary" href="/products">Chọn giày →</a>
+  </div>
+{% else %}
+  <div class="table-wrap compare-table">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Tiêu chí</th>
+          {% for r in rows %}
+            <th scope="col">
+              <a href="/products/{{ r.product.product_id }}">
+                <img src="{{ r.product.primary_image_url }}" alt="{{ r.product.name }}" style="width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:8px;">
+                {{ r.product.name }}
+              </a>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Giá bán</th>{% for r in rows %}<td><b>{{ r.product.base_price|vnd }}</b>{% if r.product.original_price and r.product.original_price > r.product.base_price %}<br><s>{{ r.product.original_price|vnd }}</s> (−{{ r.product.discount_percent }}%){% endif %}</td>{% endfor %}</tr>
+        <tr><th scope="row">Thương hiệu</th>{% for r in rows %}<td>{{ r.product.brand }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Dòng giày</th>{% for r in rows %}<td>{{ r.product.category.name if r.product.category else '' }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Size còn hàng</th>{% for r in rows %}<td>{{ r.sizes|join(' · ') if r.sizes else 'Tạm hết' }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Màu còn hàng</th>{% for r in rows %}<td>{{ r.colors|join(', ') if r.colors else '—' }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Tồn kho</th>{% for r in rows %}<td>{{ r.stock }} đôi</td>{% endfor %}</tr>
+        <tr><th scope="row">Đánh giá</th>{% for r in rows %}<td>{% if r.rating %}{{ r.rating }} ★ ({{ r.reviews }}){% else %}Chưa có{% endif %}</td>{% endfor %}</tr>
+        <tr><th scope="row">Đã bán</th>{% for r in rows %}<td>{{ r.product.sold_count }}</td>{% endfor %}</tr>
+        <tr><th scope="row"></th>{% for r in rows %}<td><a class="btn btn-accent btn-sm" href="/products/{{ r.product.product_id }}">Chọn size →</a></td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% endblock %}

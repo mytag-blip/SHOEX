@@ -51,8 +51,9 @@
         </div>
       </div>
 
+      {% if coupon %}<input type="hidden" name="coupon_code" value="{{ coupon.code }}">{% endif %}
       <button class="btn btn-accent btn-lg" type="submit" style="width:100%;">
-        Đặt Hàng · {{ cart.total_amount|vnd }} <span class="arrow">→</span>
+        Đặt Hàng · {{ grand_total|vnd }} <span class="arrow">→</span>
       </button>
     </form>
   </div>
@@ -73,12 +74,36 @@
       </div>
     {% endfor %}
 
+    <form class="coupon-form" method="get" action="/checkout">
+      <label for="fld-coupon">Mã giảm giá</label>
+      <div class="coupon-row">
+        <input id="fld-coupon" name="coupon" type="text" maxlength="30" autocomplete="off" spellcheck="false"
+               value="{{ coupon_code }}" placeholder="VD: SHOEX10">
+        <button class="btn btn-secondary" type="submit">Áp dụng</button>
+      </div>
+      {% if coupon %}
+        <p class="coupon-ok">✔ {{ coupon.code }} · {{ coupon.label }} — <a href="/checkout">bỏ mã</a></p>
+      {% elif coupon_error %}
+        <p class="coupon-error" role="alert">{{ coupon_error }}</p>
+      {% elif flash_sale %}
+        <p class="coupon-hint">⚡ Đang có flash sale: nhập <b>{{ flash_sale.code }}</b> để {{ flash_sale.label|lower }}.</p>
+      {% endif %}
+    </form>
+
     <div style="display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;color:var(--text-secondary);">
+      <span>Tạm tính</span><b>{{ cart.total_amount|vnd }}</b>
+    </div>
+    {% if coupon %}
+    <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:13.5px;">
+      <span>Giảm giá ({{ coupon.code }})</span><b style="color:var(--success);">−{{ discount|vnd }}</b>
+    </div>
+    {% endif %}
+    <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:13.5px;color:var(--text-secondary);">
       <span>Phí vận chuyển</span><b style="color:var(--success);">Miễn phí</b>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;font-size:20px;font-weight:900;">
       <span>Tổng thanh toán</span>
-      <span>{{ cart.total_amount|vnd }}</span>
+      <span>{{ grand_total|vnd }}</span>
     </div>
   </div>
 </div>

@@ -327,3 +327,47 @@ body :not(em):not(i):not(cite) { font-style: normal !important; }
 .chat-form button:active { transform: translate(3px, 3px); box-shadow: none; }
 .chat-suggestions button { border-radius: 0; border: 2px solid #000; }
 .chat-suggestions button:hover { background: #FFD60A; }
+
+/* ---- Promotions: flash sale band, coupon box, wishlist / compare ----------- */
+.flash-sale-band {
+  margin: 28px 0 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+  background: #FF5FA2; color: #000;
+  border: var(--bw) solid #000; box-shadow: 8px 8px 0 #000;
+  padding: 24px 28px;
+}
+.flash-sale-band h2 { margin: 8px 0 4px; font-size: clamp(22px, 2.6vw, 32px); }
+.flash-sale-band p { margin: 0; font-weight: 500; }
+.flash-code { background: #FFD60A; border: 2px solid #000; padding: 0 8px; }
+.flash-countdown { display: flex; align-items: baseline; gap: 6px; font-family: var(--font-display); }
+.flash-countdown span {
+  min-width: 52px; text-align: center; font-size: 30px; font-weight: 700;
+  background: #000; color: #FFD60A; padding: 6px 8px; border: 2px solid #000;
+}
+.flash-countdown small { font-weight: 700; margin-right: 6px; }
+.coupon-form { margin-top: 16px; padding-top: 16px; border-top: 2px dashed #000; }
+.coupon-form label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+.coupon-row { display: flex; gap: 8px; }
+.coupon-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; text-transform: uppercase; font-family: var(--font-display); }
+.coupon-ok { margin: 8px 0 0; color: #0F7A3D; font-weight: 700; font-size: 13.5px; }
+.coupon-error { margin: 8px 0 0; color: #B3141D; font-weight: 700; font-size: 13.5px; }
+.coupon-hint { margin: 8px 0 0; font-size: 13.5px; }
+.pdp-secondary-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.pdp-secondary-actions form { margin: 0; }
+.pdp-secondary-actions [aria-pressed="true"] { background: #FFD60A; }
+.wishlist-item { display: flex; flex-direction: column; gap: 10px; }
+.compare-table th[scope="row"] { white-space: nowrap; background: #FFF6CC; color: #000; text-align: left; }
+.compare-table td, .compare-table thead th { vertical-align: top; min-width: 180px; }
+.compare-table thead th a { color: #000; font-weight: 700; }
+.compare-bar {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 65;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  background: #FFFFFF; border: var(--bw) solid #000; box-shadow: 6px 6px 0 #000; padding: 10px 14px;
+  max-width: calc(100vw - 180px);
+}
+.compare-bar[hidden] { display: none; }
+@media (max-width: 768px) {
+  .compare-bar { left: 12px; right: 12px; transform: none; max-width: none; bottom: 76px; }
+  body:has(.mobile-buy-bar) .compare-bar { bottom: 150px; }
+  .flash-countdown span { min-width: 40px; font-size: 22px; }
+}

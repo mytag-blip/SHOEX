@@ -1,0 +1,70 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Mã giảm giá & Flash sale{% endblock %}
+{% block heading %}Mã Giảm Giá & Flash Sale{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="label">Tổng số mã</div><div class="value">{{ coupons|length }}</div></div>
+  <div class="kpi-card"><div class="label">Đang bật</div><div class="value">{{ coupons|selectattr('is_active')|list|length }}</div></div>
+  <div class="kpi-card"><div class="label">Lượt đã dùng</div><div class="value">{{ coupons|sum(attribute='used_count') }}</div></div>
+  <div class="kpi-card"><div class="label">Flash sale đang chạy</div><div class="value">{{ flash_sale.code if flash_sale else '—' }}</div>
+    {% if flash_sale %}<div style="font-size:12.5px;margin-top:6px;">Kết thúc {{ flash_sale.ends_at.strftime('%H:%M %d/%m') }}</div>{% endif %}</div>
+</div>
+
+<div style="display:grid;gap:20px;">
+  <section class="card">
+    <h3 style="margin-top:0;">➕ Tạo mã mới</h3>
+    <form method="post" action="/admin/coupons/create" class="form-grid" style="display:grid;gap:12px;max-width:760px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field"><label for="c-code">Mã (chữ in hoa, số, “-”)</label><input id="c-code" name="code" required maxlength="30" placeholder="VD: TET2027"></div>
+      <div class="field"><label for="c-desc">Mô tả hiển thị cho khách</label><input id="c-desc" name="description" maxlength="200"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field"><label for="c-type">Loại giảm</label>
+          <select id="c-type" name="discount_type"><option value="percent">Theo %</option><option value="fixed">Số tiền cố định</option></select></div>
+        <div class="field"><label for="c-value">Mức giảm (% hoặc ₫)</label><input id="c-value" name="discount_value" required inputmode="numeric" placeholder="10"></div>
+        <div class="field"><label for="c-max">Giảm tối đa (₫)</label><input id="c-max" name="max_discount" inputmode="numeric" placeholder="300000"></div>
+        <div class="field"><label for="c-min">Đơn tối thiểu (₫)</label><input id="c-min" name="min_order_amount" inputmode="numeric" placeholder="1000000"></div>
+        <div class="field"><label for="c-start">Bắt đầu</label><input id="c-start" name="starts_at" type="datetime-local"></div>
+        <div class="field"><label for="c-end">Kết thúc</label><input id="c-end" name="ends_at" type="datetime-local"></div>
+        <div class="field"><label for="c-limit">Tổng lượt dùng</label><input id="c-limit" name="usage_limit" inputmode="numeric" placeholder="Bỏ trống = không giới hạn"></div>
+        <div class="field"><label for="c-per">Lượt / khách</label><input id="c-per" name="per_user_limit" inputmode="numeric" value="1"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:700;"><input type="checkbox" name="is_flash_sale" value="1"> Là flash sale (hiện banner đếm ngược trên trang chủ, cần thời gian kết thúc)</label>
+      <button class="btn btn-primary" type="submit">Tạo mã giảm giá</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0;">📋 Danh sách mã</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mã</th><th>Ưu đãi</th><th>Điều kiện</th><th>Đã dùng</th><th>Hiệu lực</th><th></th></tr></thead>
+        <tbody>
+          {% for c in coupons %}
+            <tr>
+              <td><b>{{ c.code }}</b>{% if c.is_flash_sale %}<br><span class="badge badge-High">Flash sale</span>{% endif %}</td>
+              <td>{{ c.label }}<div style="font-size:12px;color:var(--text-secondary);">{{ c.description }}</div></td>
+              <td>{% if c.min_order_amount %}Đơn từ {{ c.min_order_amount|vnd }}{% else %}Mọi đơn{% endif %}<br>{{ c.per_user_limit }} lượt/khách</td>
+              <td>{{ c.used_count }}{% if c.usage_limit %} / {{ c.usage_limit }}{% endif %}</td>
+              <td style="font-size:12.5px;">
+                {% if c.starts_at %}Từ {{ c.starts_at.strftime('%d/%m %H:%M') }}<br>{% endif %}
+                {% if c.ends_at %}Đến {{ c.ends_at.strftime('%d/%m %H:%M') }}{% else %}Không hết hạn{% endif %}
+              </td>
+              <td>
+                <form method="post" action="/admin/coupons/{{ c.coupon_id }}/active" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="active" value="{{ '0' if c.is_active else '1' }}">
+                  <button class="btn btn-sm {{ 'btn-secondary' if c.is_active else 'btn-primary' }}" type="submit">{{ 'Tắt' if c.is_active else 'Bật' }}</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">Chưa có mã giảm giá.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

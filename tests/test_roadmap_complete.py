@@ -20,7 +20,11 @@ from app.core import login_guard
 from app.core.database import Base, get_db
 from app.core.security import hash_password
 from app.main import app
-from app.models import CartItem, Category, Order, Product, ProductVariant, User
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+from app.models import CartItem, Category, Coupon, CouponRedemption, Order, Product, ProductVariant, User, Wishlist
+from app.services import order_service, promotion_service
 from scripts.seed_demo_data import seed
 
 
@@ -90,6 +94,27 @@ class RoadmapCase(unittest.TestCase):
             return db.scalars(select(ProductVariant).join(Product).where(
                 ProductVariant.stock >= min_stock, Product.is_active == True)).first()  # noqa: E712
 
+    def add_to_cart(self, c: TestClient, variant_id: int, qty: int = 1):
+        return c.post("/cart/add", data={"csrf_token": self.csrf(c.get("/cart").text), "variant_id": str(variant_id),
+                                         "quantity": str(qty)}, follow_redirects=False)
+
+    def checkout(self, c: TestClient, **overrides):
+        data = {"csrf_token": self.csrf(c.get("/checkout").text), "customer_name": "Khách B",
+                "customer_email": "b@shoex.vn", "customer_phone": "0903333333",
+                "shipping_address": "3 Lê Lợi, Quận 1, HCM", "payment_method": "COD", "customer_note": ""}
+        data.update(overrides)
+        return c.post("/checkout", data=data, follow_redirects=False)
+
+    def coupon(self, **kw) -> Coupon:
+        defaults = dict(description="test", discount_type="percent", discount_value=Decimal("10"),
+                        min_order_amount=Decimal("0"), per_user_limit=1, is_active=True, is_flash_sale=False)
+        defaults.update(kw)
+        with self.S() as db:
+            c = Coupon(**defaults)
+            db.add(c)
+            db.commit()
+            return c
+
 
 class TestExports(RoadmapCase):
     def test_excel_exports_need_admin(self) -> None:
@@ -117,6 +142,118 @@ class TestExports(RoadmapCase):
         self.assertIn("Báo cáo tổng hợp kinh doanh", html)
         self.assertIn("@media print", html)
         self.assertIn("/admin/export/inventory", html)
+
+
+class TestPromotions(RoadmapCase):
+    def test_wishlist_toggle_and_page(self) -> None:
+        anon = self.client()
+        r = anon.post("/wishlist/1/toggle", data={"csrf_token": self.csrf(anon.get("/login").text)}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("/login", r.headers["location"])
+        c = self.client("b@shoex.vn")
+        pid = self.variant().product_id
+        token = self.csrf(c.get(f"/products/{pid}").text)
+        self.assertEqual(c.post(f"/wishlist/{pid}/toggle", data={"next": "/wishlist"}, follow_redirects=False).status_code, 403)
+        r = c.post(f"/wishlist/{pid}/toggle", data={"csrf_token": token, "next": "//evil.example"}, follow_redirects=False)
+        self.assertEqual(r.headers["location"], f"/products/{pid}")  # open redirect blocked
+        page = c.get("/wishlist").text
+        self.assertIn(f"/products/{pid}", page)
+        self.assertIn("♥ Đã yêu thích", c.get(f"/products/{pid}").text)
+        c.post(f"/wishlist/{pid}/toggle", data={"csrf_token": token}, follow_redirects=False)
+        with self.S() as db:
+            self.assertEqual(db.scalar(select(Wishlist).where(Wishlist.user_id == self.b_id)), None)
+        self.assertEqual(c.post("/wishlist/999999/toggle", data={"csrf_token": token}, follow_redirects=False).status_code, 303)
+
+    def test_compare_page(self) -> None:
+        with self.S() as db:
+            ids = [p.product_id for p in db.scalars(select(Product).where(Product.is_active == True)).all()[:4]]  # noqa: E712
+        self.assertEqual(promotion_service.parse_compare_ids("3,x,3,-1,5, 7 ,9"), [3, 5, 7])
+        html = self.client().get(f"/compare?ids={ids[0]},{ids[1]},{ids[2]},{ids[3]}").text
+        self.assertIn("Size còn hàng", html)
+        self.assertEqual(html.count('href="/products/'), 6)  # 3 products x (header link + button), 4th dropped
+        self.assertIn("Chọn ít nhất 2 đôi", self.client().get(f"/compare?ids={ids[0]}").text)
+        self.assertNotEqual(self.client().get("/compare?ids=" + "9" * 80).status_code, 200)  # over max_length
+
+    def test_coupon_rules(self) -> None:
+        now = datetime.now()
+        self.coupon(code="PCT20", discount_value=Decimal("20"), max_discount=Decimal("100000"), min_order_amount=Decimal("500000"))
+        self.coupon(code="FIX50", discount_type="fixed", discount_value=Decimal("50000"))
+        self.coupon(code="OLD", ends_at=now - timedelta(minutes=1))
+        self.coupon(code="SOON", starts_at=now + timedelta(hours=1))
+        self.coupon(code="OFF", is_active=False)
+        self.coupon(code="GONE", usage_limit=3, used_count=3)
+        with self.S() as db:
+            ev = promotion_service.evaluate_coupon
+            self.assertEqual(ev(db, " pct20 ", self.b_id, Decimal("400000") + Decimal("200000"))[1], Decimal("100000"))
+            self.assertEqual(ev(db, "PCT20", self.b_id, Decimal("600000"))[1], Decimal("100000"))  # capped
+            self.assertEqual(ev(db, "FIX50", self.b_id, Decimal("30000"))[1], Decimal("30000"))  # never above subtotal
+            for code, msg in (("PCT20", "từ 500.000"), ("OLD", "hết hạn"), ("SOON", "chưa đến"), ("OFF", "không tồn tại"),
+                              ("GONE", "hết lượt"), ("NOPE", "không tồn tại"), ("", "Vui lòng")):
+                with self.assertRaises(ValueError) as ctx:
+                    ev(db, code, self.b_id, Decimal("100000"))
+                self.assertIn(msg, str(ctx.exception), code)
+
+    def test_checkout_with_coupon_limits_and_release_on_cancel(self) -> None:
+        self.coupon(code="ONCE10", discount_value=Decimal("10"), usage_limit=5)
+        c = self.client("b@shoex.vn")
+        v = self.variant()
+        self.add_to_cart(c, v.variant_id)
+        page = c.get("/checkout?coupon=once10").text
+        self.assertIn("✔ ONCE10", page)
+        self.assertIn('name="coupon_code" value="ONCE10"', page)
+        r = self.checkout(c, coupon_code="ONCE10")
+        self.assertEqual(r.status_code, 303)
+        order_id = int(r.headers["location"].rsplit("/", 1)[1])
+        with self.S() as db:
+            order = db.get(Order, order_id)
+            self.assertEqual(order.coupon_code, "ONCE10")
+            self.assertEqual(order.discount_amount + order.total_amount, db.get(ProductVariant, v.variant_id).effective_price)
+            self.assertGreater(order.discount_amount, 0)
+            self.assertEqual(db.scalars(select(Coupon).where(Coupon.code == "ONCE10")).one().used_count, 1)
+        self.assertIn("−", c.get(f"/my-orders/{order_id}").text)
+        # same customer cannot use it twice; the cart is kept and the code shown again
+        self.add_to_cart(c, v.variant_id)
+        r = self.checkout(c, coupon_code="ONCE10")
+        self.assertEqual(r.headers["location"], "/checkout?coupon=ONCE10")
+        with self.S() as db:
+            self.assertEqual(len(db.scalars(select(CartItem)).all()), 1)
+            order_service.update_order(db, order_id, status="Cancelled")
+            self.assertEqual(db.scalars(select(Coupon).where(Coupon.code == "ONCE10")).one().used_count, 0)
+            self.assertIsNone(db.scalars(select(CouponRedemption).where(CouponRedemption.order_id == order_id)).first())
+        self.assertEqual(self.checkout(c, coupon_code="ONCE10").status_code, 303)  # usable again after cancel
+
+    def test_last_coupon_slot_cannot_be_taken_twice(self) -> None:
+        coupon = self.coupon(code="LAST1", usage_limit=1)
+        with self.S() as db1, self.S() as db2:
+            promotion_service.claim_coupon(db1, coupon)
+            db1.commit()
+            with self.assertRaises(ValueError):
+                promotion_service.claim_coupon(db2, coupon)
+
+    def test_flash_sale_band_and_admin_coupons(self) -> None:
+        self.assertNotIn("flash-sale-band", self.client().get("/").text)
+        admin = self.admin()
+        token = self.csrf(admin.get("/admin/coupons").text)
+        end = (datetime.now() + timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M")
+        r = admin.post("/admin/coupons/create", data={"csrf_token": token, "code": "flash-30", "discount_value": "30",
+                                                       "max_discount": "400000", "ends_at": end, "usage_limit": "10",
+                                                       "is_flash_sale": "1"}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        home = self.client().get("/").text
+        self.assertIn("flash-sale-band", home)
+        self.assertIn("FLASH-30", home)
+        for bad in ({"code": "x", "discount_value": "10"}, {"code": "BAD CODE!", "discount_value": "10"},
+                    {"code": "TOOBIG", "discount_value": "95"}, {"code": "FLASHNOEND", "discount_value": "10", "is_flash_sale": "1"},
+                    {"code": "FLASH-30", "discount_value": "10"}):
+            admin.post("/admin/coupons/create", data={"csrf_token": token, **bad}, follow_redirects=False)
+        with self.S() as db:
+            codes = {c.code for c in db.scalars(select(Coupon)).all()}
+            self.assertNotIn("TOOBIG", codes)
+            self.assertNotIn("FLASHNOEND", codes)
+            cid = db.scalars(select(Coupon).where(Coupon.code == "FLASH-30")).one().coupon_id
+        admin.post(f"/admin/coupons/{cid}/active", data={"csrf_token": token, "active": "0"}, follow_redirects=False)
+        self.assertNotIn("flash-sale-band", self.client().get("/").text)
+        self.assertEqual(self.client("b@shoex.vn").get("/admin/coupons", follow_redirects=False).status_code, 403)
 
 
 if __name__ == "__main__":

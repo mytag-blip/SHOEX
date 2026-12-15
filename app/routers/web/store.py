@@ -6,7 +6,7 @@ Web SSR Storefront Router for SHOEX Customers:
 from __future__ import annotations
 
 from decimal import Decimal
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import SQLAlchemyError
@@ -29,6 +29,7 @@ from app.services import (
     order_service,
     payment_service,
     product_service,
+    promotion_service,
     review_service,
     storage_service,
 )
@@ -61,6 +62,7 @@ def home_page(request: Request, db: Session = Depends(get_db)):
             "newest_products": newest_products,
             "hero_product": hero_product,
             "personal_picks": personal_picks,
+            "flash_sale": promotion_service.active_flash_sale(db),
         },
         db=db,
     )
@@ -228,6 +230,8 @@ def product_detail_page(request: Request, product_id: int, db: Session = Depends
             "variant_payload": _variant_payload(product),
             "review_sentiment": _safe_sentiment(product.visible_reviews),
             "related_products": related,
+            "is_wishlisted": product.product_id in promotion_service.wishlist_product_ids(
+                db, viewer["user_id"] if viewer else None),
         },
         db=db,
     )
@@ -331,6 +335,7 @@ def cart_remove_submit(
 @router.get("/checkout")
 def checkout_page(
     request: Request,
+    coupon: str = Query(default="", max_length=40),
     session_user: dict = Depends(require_customer_session),
     db: Session = Depends(get_db),
 ):
@@ -342,6 +347,14 @@ def checkout_page(
         return RedirectResponse(url="/products", status_code=status.HTTP_303_SEE_OTHER)
 
     user_obj = db.get(User, session_user["user_id"])
+    coupon_code = promotion_service.normalize_code(coupon)
+    coupon_obj, discount, coupon_error = None, Decimal("0"), None
+    if coupon_code:
+        try:
+            coupon_obj, discount = promotion_service.evaluate_coupon(
+                db, coupon_code, session_user["user_id"], summary["total_amount"])
+        except ValueError as exc:
+            coupon_error = str(exc)
     return render_page(
         request,
         "store/checkout.html",
@@ -349,6 +362,12 @@ def checkout_page(
             "cart": summary,
             "user_profile": user_obj,
             "vnpay_available": _vnpay_usable(request),
+            "coupon_code": coupon_code,
+            "coupon": coupon_obj,
+            "coupon_error": coupon_error,
+            "discount": discount,
+            "grand_total": summary["total_amount"] - discount,
+            "flash_sale": promotion_service.active_flash_sale(db),
         },
         db=db,
     )
@@ -374,9 +393,12 @@ def checkout_submit(
     shipping_address: str = Form(...),
     payment_method: str = Form(default="COD"),
     customer_note: str = Form(default=""),
+    coupon_code: str = Form(default="", max_length=40),
     session_user: dict = Depends(require_customer_session),
     db: Session = Depends(get_db),
 ):
+    code = promotion_service.normalize_code(coupon_code)
+    back = "/checkout" + (f"?coupon={quote(code, safe='')}" if code else "")
     if payment_method == "VNPAY" and not _vnpay_usable(request):
         add_flash(request, "Thanh toán online VNPay hiện chưa khả dụng. Vui lòng chọn COD hoặc chuyển khoản.", "error")
         return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
@@ -391,6 +413,7 @@ def checkout_submit(
             payment_method=payment_method,
             customer_note=customer_note,
             background_tasks=background_tasks,
+            coupon_code=coupon_code,
         )
         if order.payment_method == "VNPAY":
             try:
@@ -410,7 +433,7 @@ def checkout_submit(
     except ValueError as exc:
         db.rollback()
         add_flash(request, str(exc), "error")
-        return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
+        return RedirectResponse(url=back, status_code=status.HTTP_303_SEE_OTHER)
     except SQLAlchemyError:
         db.rollback()
         logger.exception("Database error in checkout_submit for user #%s", session_user["user_id"])
@@ -420,6 +443,44 @@ def checkout_submit(
             "error",
         )
         return RedirectResponse(url="/checkout", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/wishlist/{product_id}/toggle", dependencies=[Depends(verify_csrf_token)])
+def wishlist_toggle(
+    request: Request,
+    product_id: int,
+    next_url: str = Form(default="", alias="next"),
+    session_user: dict = Depends(require_customer_session),
+    db: Session = Depends(get_db),
+):
+    target = sanitize_redirect_url(next_url, fallback=f"/products/{product_id}")
+    try:
+        saved = promotion_service.toggle_wishlist(db, session_user["user_id"], product_id)
+        add_flash(request, "Đã lưu vào danh sách yêu thích ♥" if saved else "Đã bỏ khỏi danh sách yêu thích.", "success")
+    except ValueError as exc:
+        db.rollback()
+        add_flash(request, str(exc), "error")
+    return RedirectResponse(url=target, status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/wishlist")
+def wishlist_page(
+    request: Request,
+    session_user: dict = Depends(require_customer_session),
+    db: Session = Depends(get_db),
+):
+    return render_page(
+        request,
+        "store/wishlist.html",
+        {"products": promotion_service.list_wishlist(db, session_user["user_id"])},
+        db=db,
+    )
+
+
+@router.get("/compare")
+def compare_page(request: Request, ids: str = Query(default="", max_length=60), db: Session = Depends(get_db)):
+    rows = promotion_service.compare_rows(db, promotion_service.parse_compare_ids(ids))
+    return render_page(request, "store/compare.html", {"rows": rows, "max_compare": promotion_service.MAX_COMPARE}, db=db)
 
 
 @router.get("/my-orders")

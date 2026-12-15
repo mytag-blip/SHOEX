@@ -74,6 +74,20 @@
   </div>
 </section>
 
+{% if flash_sale %}
+<section class="flash-sale-band" aria-label="Flash sale">
+  <div>
+    <div class="section-eyebrow">⚡ Flash sale · số lượng có hạn</div>
+    <h2>{{ flash_sale.label }} — nhập mã <span class="flash-code">{{ flash_sale.code }}</span></h2>
+    <p>{{ flash_sale.description }}{% if flash_sale.remaining is not none %} · Còn {{ flash_sale.remaining }} lượt{% endif %}</p>
+  </div>
+  <div class="flash-countdown" data-countdown-to="{{ flash_sale.ends_at.strftime('%Y-%m-%dT%H:%M:%S') }}">
+    <span data-unit="d">0</span><small>ngày</small><span data-unit="h">00</span><small>giờ</small><span data-unit="m">00</span><small>phút</small><span data-unit="s">00</span><small>giây</small>
+  </div>
+  <a class="btn btn-primary" href="/products?sort=popular">Săn deal ngay →</a>
+</section>
+{% endif %}
+
 <!-- 2. SERVICE PROMISES -->
 <div class="service-bar">
   <div class="service-item reveal">

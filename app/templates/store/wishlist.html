@@ -1,0 +1,35 @@
+{% extends "layouts/base_store.html" %}
+{% from "store/_macros.html" import product_card %}
+{% block title %}Giày yêu thích{% endblock %}
+{% block content %}
+
+<section class="page-hero" data-watermark="LOVE" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+  <div>
+    <div class="section-eyebrow">Danh sách của bạn</div>
+    <h1>Giày Yêu Thích ({{ products|length }})</h1>
+  </div>
+  <a class="btn btn-ghost-light btn-sm" href="/products">← Xem thêm giày</a>
+</section>
+
+{% if products %}
+  <div class="product-grid">
+    {% for p in products %}
+      <div class="wishlist-item">
+        {{ product_card(p, loop.index0) }}
+        <form method="post" action="/wishlist/{{ p.product_id }}/toggle">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="/wishlist">
+          <button class="btn btn-secondary btn-sm" type="submit" style="width:100%;">Bỏ khỏi yêu thích</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:48px 24px;">
+    <h2 style="margin-top:0;">Chưa có đôi giày nào</h2>
+    <p style="color:var(--text-secondary);">Bấm “♡ Thêm vào yêu thích” ở trang sản phẩm để lưu lại mẫu bạn thích.</p>
+    <a class="btn btn-primary" href="/products">Khám phá giày ngay →</a>
+  </div>
+{% endif %}
+
+{% endblock %}

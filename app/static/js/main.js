@@ -559,4 +559,83 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 0);
     });
   });
+
+  // 8. Compare up to 3 shoes (kept in localStorage; the /compare page is rendered by the server)
+  const COMPARE_KEY = "shoex-compare-v1";
+  const COMPARE_MAX = 3;
+  const readCompare = () => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(COMPARE_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter((x) => x && Number.isInteger(x.id)).slice(0, COMPARE_MAX) : [];
+    } catch (_e) {
+      return [];
+    }
+  };
+  const writeCompare = (list) => {
+    try { window.localStorage.setItem(COMPARE_KEY, JSON.stringify(list)); } catch (_e) { /* private mode */ }
+  };
+  const compareBar = document.getElementById("compare-bar");
+  const renderCompareBar = () => {
+    if (!compareBar) return;
+    const list = readCompare();
+    const path = window.location.pathname;
+    const busyPage = path === "/compare" || path === "/cart" || path === "/checkout" || path.startsWith("/my-orders") || path.startsWith("/payment");
+    compareBar.hidden = list.length === 0 || busyPage; // never cover the order / pay buttons
+    const count = document.getElementById("compare-count");
+    if (count) count.textContent = String(list.length);
+    const go = document.getElementById("compare-go");
+    if (go) go.setAttribute("href", "/compare?ids=" + list.map((x) => x.id).join(","));
+  };
+  document.querySelectorAll("[data-compare-add]").forEach((btn) => {
+    const id = Number.parseInt(btn.getAttribute("data-compare-add") || "", 10);
+    if (!Number.isInteger(id)) return;
+    const sync = () => {
+      const on = readCompare().some((x) => x.id === id);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "✓ Đang so sánh" : "⇄ So sánh";
+    };
+    sync();
+    btn.addEventListener("click", () => {
+      let list = readCompare();
+      if (list.some((x) => x.id === id)) {
+        list = list.filter((x) => x.id !== id);
+      } else {
+        if (list.length >= COMPARE_MAX) list = list.slice(1); // drop the oldest
+        list.push({ id, name: (btn.getAttribute("data-compare-name") || "").slice(0, 80) });
+      }
+      writeCompare(list);
+      sync();
+      renderCompareBar();
+    });
+  });
+  document.querySelectorAll("[data-compare-clear]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      writeCompare([]);
+      renderCompareBar();
+      if (window.location.pathname === "/compare") window.location.href = "/compare";
+    });
+  });
+  renderCompareBar();
+
+  // 9. Flash sale countdown (server renders the end time; the band simply hides when it is over)
+  document.querySelectorAll("[data-countdown-to]").forEach((box) => {
+    const end = new Date(box.getAttribute("data-countdown-to") || "").getTime();
+    if (Number.isNaN(end)) return;
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      const parts = { d: Math.floor(left / 86400), h: Math.floor((left % 86400) / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
+      Object.entries(parts).forEach(([unit, value]) => {
+        const el = box.querySelector(`[data-unit="${unit}"]`);
+        if (el) el.textContent = unit === "d" ? String(value) : pad(value);
+      });
+      if (left === 0) {
+        const band = box.closest(".flash-sale-band");
+        if (band) band.hidden = true;
+        return;
+      }
+      window.setTimeout(tick, 1000);
+    };
+    tick();
+  });
 });

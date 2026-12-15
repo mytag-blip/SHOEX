@@ -131,6 +131,11 @@
           <b>{{ d.line_total|vnd }}</b>
         </div>
       {% endfor %}
+      {% if selected_order.coupon_code %}
+      <div style="display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;">
+        <span>Mã giảm giá {{ selected_order.coupon_code }}</span><b style="color:var(--success);">−{{ selected_order.discount_amount|vnd }}</b>
+      </div>
+      {% endif %}
       <div style="display:flex;justify-content:space-between;padding-top:14px;font-size:13.5px;color:var(--text-secondary);">
         <span>Phí vận chuyển</span><b style="color:var(--success);">Miễn phí</b>
       </div>
